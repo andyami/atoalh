@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0c0e0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BIFL">
+<title>ATOALH — BIFL Shopping</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="../../vendor/msal-browser-4.30.0.min.js"></script>
+<script src="../../vendor/xlsx-0.18.5.core.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0c0e0d;--panel:#131614;--panel2:#181c19;--line:#1f2520;--text:#dde6df;--muted:#7d887f;--dim:#4c564f;--gold:#c8a97a;
+  --acc:#FF6B5C;--acc2:#B8362B;--blue:#4a9eff;--ess:#f18a59;--soon:#e0b84a;--later:#4a9eff;--opt:#7d887f;--ok:#5fbf7f}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Instrument Sans',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;font-size:15px;
+  padding:calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 40px) calc(env(safe-area-inset-left) + 14px)}
+button{font:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:720px;margin:0 auto}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.top h1{font-size:22px;font-weight:500;letter-spacing:-.01em}
+.top .spacer{flex:1}
+.back{border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:7px 14px;font-size:13px;text-decoration:none;white-space:nowrap}
+
+/* sticky search + rooms */
+.stick{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -14px;padding:8px 14px 8px;border-bottom:1px solid transparent}
+.stick.shadow{border-bottom-color:var(--line)}
+.sr{display:flex;gap:8px}
+.search{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 6px 0 12px;height:46px}
+.search:focus-within{border-color:var(--acc)}
+.search svg{width:18px;height:18px;flex:none;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round}
+.search input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--text);font:inherit;font-size:16px}
+.search input::placeholder{color:var(--dim)}
+.search input::-webkit-search-cancel-button{display:none}
+.qx{background:none;border:0;color:var(--muted);width:34px;height:34px;border-radius:8px;font-size:20px;line-height:1}
+.fbtn{flex:none;height:46px;padding:0 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.fbtn.on{border-color:var(--acc);color:var(--text)}
+.fbtn i{font-style:normal;background:var(--acc);color:#1a0806;border-radius:999px;font-size:11px;font-weight:600;padding:1px 6px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:8px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.chip b{font-weight:500;color:var(--dim);margin-left:4px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#1a0806;font-weight:500}
+.chip.on b{color:#5a1a12}
+
+/* filter panel */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.panel h3{font-size:12px;font-weight:500;color:var(--muted);margin:2px 0 6px}
+.panel h3:not(:first-child){margin-top:12px}
+.panel .chips{flex-wrap:wrap;overflow:visible;margin-top:0}
+.panel .chip{background:var(--panel2)}
+.panel .chip.on{background:var(--acc)}
+.panel .clear{margin-top:12px;background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline}
+
+.summary{display:flex;gap:8px;margin:12px 0 4px}
+.sum{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.sum .l{font-size:11.5px;color:var(--muted)}
+.sum .v{font-size:19px;font-weight:500;margin-top:1px}
+
+.room{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:18px 2px 8px;display:flex;justify-content:space-between}
+.room span:last-child{font-weight:500;letter-spacing:0;text-transform:none}
+
+/* item cards */
+.item{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;overflow:hidden}
+.ih{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:12px 12px 12px 14px;min-height:58px}
+.ih .nm{font-size:16px;font-weight:500;line-height:1.25}
+.ih .nm small{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:3px}
+.ih .rt{text-align:right;white-space:nowrap}
+.ih .rt b{display:block;font-size:15px;font-weight:500}
+.ih .rt small{font-size:11.5px;color:var(--muted)}
+.pr{display:inline-block;font-size:11px;border-radius:6px;padding:1px 7px;border:1px solid currentColor;margin-right:6px;font-weight:500;vertical-align:1px}
+.pr.Essential{color:var(--ess)}.pr.Soon{color:var(--soon)}.pr.Later{color:var(--later)}.pr.Optional{color:var(--opt)}
+.wh{display:inline-block;font-size:11px;color:var(--muted);border:1px dashed var(--dim);border-radius:6px;padding:0 6px;margin-left:2px}
+.chev{display:inline-block;width:8px;height:8px;border-right:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:rotate(45deg);margin-left:8px;vertical-align:3px;transition:transform .15s}
+.item.open .chev{transform:rotate(-135deg);vertical-align:-1px}
+.opts{display:none;border-top:1px solid var(--line)}
+.item.open .opts{display:block}
+.opt{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:12px 14px 12px 12px;border-top:1px solid var(--line)}
+.opt:first-child{border-top:0}
+.rk{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+.opt.r1 .rk{background:var(--acc);color:#1a0806;border-color:var(--acc)}
+.md{font-size:15px;line-height:1.35;font-weight:500}
+.mt{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:5px;font-size:13px;color:var(--muted)}
+.mt b{color:var(--text);font-weight:500}
+.why{font-size:13.5px;color:#b9c4bb;line-height:1.45;margin-top:6px}
+.nt{margin-top:6px}
+.nt summary{font-size:12.5px;color:var(--muted);cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:4px;padding:4px 0}
+.nt summary::-webkit-details-marker{display:none}
+.nt summary::before{content:'+';display:inline-block;width:12px;color:var(--dim)}
+.nt[open] summary::before{content:'−'}
+.nt div{font-size:13px;color:var(--muted);line-height:1.5;background:var(--panel2);border-radius:10px;padding:8px 10px;margin-top:2px}
+mark{background:color-mix(in srgb,var(--acc) 35%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+
+.empty{color:var(--muted);text-align:center;padding:36px 12px;font-size:14px;line-height:1.5}
+.more{display:block;width:100%;margin:4px 0 8px;background:none;border:1px dashed var(--dim);border-radius:12px;padding:11px;color:var(--text);font-size:14px}
+.more b{color:var(--acc);font-weight:500}
+.empty button{margin-top:10px;background:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;color:var(--muted);font-size:13px}
+.status{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:22px;justify-content:center;text-align:center}
+.status button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 12px;font-size:12px}
+.note{width:100%;font-size:12px;color:var(--ess)}
+.note button{margin-left:6px}
+.done{font-size:12.5px;color:var(--muted);text-align:center;margin-top:14px}
+.done b{color:var(--ok);font-weight:500}
+
+/* gate */
+.gate{max-width:420px;margin:40px auto;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px 22px}
+.gate h2{font-size:20px;font-weight:500;margin-bottom:8px}
+.gate p{color:var(--muted);font-size:14px;line-height:1.5;margin-bottom:20px}
+.gate .primary{background:var(--acc);color:#1a0806;border:0;border-radius:12px;padding:13px 20px;font-size:15px;font-weight:500;width:100%}
+.gate .secondary{margin-top:12px;background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline}
+.gate .err{color:var(--ess);font-size:13px;margin-bottom:16px;line-height:1.5;text-align:left;white-space:pre-wrap}
+.gate input[type=text]{width:100%;background:#0f1210;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px 12px;font:inherit;font-size:16px;margin-bottom:10px}
+.spin{width:28px;height:28px;border:3px solid #232a24;border-top-color:var(--acc);border-radius:50%;margin:0 auto 14px;animation:s .9s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.hide{display:none!important}
+@media(min-width:760px){body{padding-left:26px;padding-right:26px}.stick{margin:0;padding-left:0;padding-right:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>BIFL Shopping</h1><span class="spacer"></span><a class="back" href="../../menu/index.html">← Menu</a></div>
+
+  <div class="gate" id="gate">
+    <div id="gateBody"><div class="spin"></div><p>Loading…</p></div>
+    <input type="file" id="fileIn" accept=".xlsx" class="hide">
+  </div>
+
+  <div id="app" class="hide">
+    <div class="stick" id="stick">
+      <div class="sr">
+        <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input id="q" type="search" placeholder="Search A Product Or Brand" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+          <button class="qx hide" id="qx" aria-label="Clear search">×</button></label>
+        <button class="fbtn" id="fbtn">Filters</button>
+      </div>
+      <div class="chips" id="rooms"></div>
+    </div>
+    <div class="panel hide" id="panel"></div>
+    <div class="summary" id="summary"></div>
+    <div id="list"></div>
+    <div class="done" id="done"></div>
+    <div class="status" id="status"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   CONFIG
+   ========================================================================= */
+const CLIENT_ID    = '4224ec7d-8604-4ecb-99d0-f8c88e7723d6';
+const AUTHORITY    = 'https://login.microsoftonline.com/consumers';
+const SCOPES       = ['Files.Read'];
+const FILE_NAME    = 'BIFL 43 Crosshall Brow.xlsx';
+const DEFAULT_PATH = '/Documents/Life/First Home/BIFL/BIFL 43 Crosshall Brow.xlsx';
+const GRAPH        = 'https://graph.microsoft.com/v1.0';
+const LS_FILE_ID   = 'atoalh.bifl.fileId';
+const LS_PATH      = 'atoalh.bifl.filePath';
+const LS_UI        = 'atoalh.bifl.ui';
+const LS_CACHE     = 'atoalh.bifl.cache';
+const PRIOS        = ['Essential','Soon','Later','Optional'];
+const MON          = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+/* =========================================================================
+   HELPERS
+   ========================================================================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tc = s => String(s ?? '').replace(/(^|[\s(\-–·/"&+])([a-z])(?![0-9])/g, (m,a,b) => a + b.toUpperCase());
+const norm = s => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g,'');
+const txt = v => v == null ? '' : String(v).trim();
+const num = v => typeof v === 'number' ? v : (v == null || v === '' ? null : (isFinite(+String(v).replace(/[£,]/g,'')) ? +String(v).replace(/[£,]/g,'') : null));
+const gbp = v => v == null ? '' : '£' + (Math.abs(v - Math.round(v)) < .005 ? Math.round(v).toLocaleString('en-GB') : v.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2}));
+const when = d => { const t = new Date(d); return `${t.getDate()} ${MON[t.getMonth()]} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`; };
+const ID_RE = /^[A-Z]{2,4}-\d{2,3}\b/;
+
+/* =========================================================================
+   READ THE WORKBOOK
+   Purchased status is worked out here from the Purchased List itself,
+   so it's right even if Excel hasn't recalculated the Master List flags.
+   ========================================================================= */
+function buildModel(wb){
+  const ws = wb.Sheets['Master List'];
+  if (!ws) throw new Error("No 'Master List' Sheet");
+  const rows = XLSX.utils.sheet_to_json(ws, {header:1, raw:true, defval:null, blankrows:false});
+  const hi = rows.findIndex(r => r && r.some(c => norm(c) === 'itemid'));
+  if (hi < 0) throw new Error("Can't Find The Header Row On Master List");
+  const H = rows[hi].map(norm);
+  const col = (...names) => { for (const n of names){ const i = H.indexOf(n); if (i >= 0) return i; } for (const n of names){ const i = H.findIndex(h => h.startsWith(n)); if (i >= 0) return i; } return -1; };
+  const C = {id:col('itemid'), room:col('room'), cat:col('category'), item:col('item'), model:col('brandnameitemname','brand'),
+             rank:col('recommendationrank','rank'), prio:col('priority'), price:col('estimatedprice'), period:col('buyingperiod'),
+             why:col('whyitsrecommended','why'), notes:col('notes'), wait:col('waitforhouse'), bought:col('purchased')};
+  for (const k of ['id','room','item','model']) if (C[k] < 0) throw new Error(`Master List Is Missing The '${k}' Column`);
+
+  /* purchased item IDs from the Purchased List */
+  const bought = new Set();
+  const pl = wb.Sheets['Purchased List'];
+  if (pl){
+    const pr = XLSX.utils.sheet_to_json(pl, {header:1, raw:true, defval:null, blankrows:false});
+    const ph = pr.findIndex(r => r && r.some(c => norm(c) === 'itemid'));
+    const idc = ph >= 0 ? pr[ph].findIndex(c => norm(c) === 'itemid') : -1;
+    for (let i = ph + 1; i < pr.length; i++){
+      const r = pr[i] || [];
+      const a = txt(r[0]).match(ID_RE), b = idc >= 0 ? txt(r[idc]).match(ID_RE) : null;
+      if (a) bought.add(a[0]); if (b) bought.add(b[0]);
+    }
+  }
+
+  const map = new Map(), roomOrder = [];
+  for (let i = hi + 1; i < rows.length; i++){
+    const r = rows[i]; if (!r) continue;
+    const id = txt(r[C.id]); if (!ID_RE.test(id)) continue;
+    const room = txt(r[C.room]) || 'Other';
+    if (!roomOrder.includes(room)) roomOrder.push(room);
+    if (C.bought >= 0 && /^purchased$/i.test(txt(r[C.bought]))) bought.add(id);
+    let it = map.get(id);
+    if (!it){
+      it = {id, room, cat:txt(r[C.cat]), name:txt(r[C.item]), prio:txt(r[C.prio]), wait:false, opts:[], order:map.size};
+      map.set(id, it);
+    }
+    if (/^y/i.test(txt(r[C.wait]))) it.wait = true;
+    if (!it.prio && C.prio >= 0) it.prio = txt(r[C.prio]);
+    const model = txt(r[C.model]); if (!model) continue;
+    it.opts.push({rank:num(r[C.rank]), model, price:num(r[C.price]), period:txt(r[C.period]), why:txt(r[C.why]), notes:txt(r[C.notes])});
+  }
+  const all = [...map.values()];
+  for (const it of all){
+    it.opts.sort((a,b) => (a.rank ?? 99) - (b.rank ?? 99));
+    const r1 = it.opts.find(o => o.rank === 1) || it.opts[0];
+    it.price = r1 ? r1.price : null;
+    it.periods = [...new Set(it.opts.map(o => o.period).filter(Boolean))];
+  }
+  const items = all.filter(it => !bought.has(it.id) && it.opts.length);
+  const rm = wb.Sheets['Read Me'];
+  const version = rm && rm.A1 ? txt(rm.A1.v) : '';
+  return {items, rooms:roomOrder.filter(r => items.some(it => it.room === r)), total:all.length, boughtCount:all.length - items.length, version};
+}
+
+/* =========================================================================
+   UI STATE
+   ========================================================================= */
+let UI = {room:'All', prios:[], period:'', ready:false};
+try { Object.assign(UI, JSON.parse(localStorage.getItem(LS_UI)) || {}); } catch(e){}
+const saveUI = () => { try { localStorage.setItem(LS_UI, JSON.stringify(UI)); } catch(e){} };
+let MODEL = null, META = null, Q = '', OPEN = new Set(), PANEL = false, NOTE = '';
+
+/* =========================================================================
+   SEARCH
+   ========================================================================= */
+function terms(q){
+  return q.toLowerCase().split(/\s+/).map(t => t.replace(/[^a-z0-9.£-]/g,'')).filter(Boolean)
+          .map(t => t.length > 3 && t.endsWith('s') && !t.endsWith('ss') ? t.slice(0,-1) : t);
+}
+function hay(it){
+  return (it._hay ||= [it.name, it.cat, it.room, it.id, ...it.opts.map(o => o.model)].join(' ').toLowerCase());
+}
+function score(it, ts){
+  if (!ts.length) return 1;
+  const h = hay(it); if (!ts.every(t => h.includes(t))) return 0;
+  const head = (it.name + ' ' + it.cat).toLowerCase();
+  return ts.every(t => head.includes(t)) ? (it.name.toLowerCase().startsWith(ts[0]) ? 3 : 2) : 1;
+}
+function hl(s, ts){
+  s = String(s ?? '');
+  if (!ts.length) return esc(s);
+  const re = new RegExp('(' + ts.map(t => t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|') + ')', 'ig');
+  return s.split(re).map((p,i) => i % 2 ? `<mark>${esc(p)}</mark>` : esc(p)).join('');
+}
+
+/* =========================================================================
+   RENDER
+   ========================================================================= */
+function filtered(ignoreRoom){
+  const ts = terms(Q);
+  return MODEL.items.map(it => ({it, s:score(it, ts)})).filter(({it, s}) =>
+    s > 0 &&
+    (ignoreRoom || UI.room === 'All' || it.room === UI.room) &&
+    (!UI.prios.length || UI.prios.includes(it.prio)) &&
+    (!UI.period || it.periods.includes(UI.period)) &&
+    (!UI.ready || !it.wait));
+}
+const pIdx = p => { const i = PRIOS.indexOf(p); return i < 0 ? 9 : i; };
+
+function render(){
+  const ts = terms(Q);
+  /* rooms (counts reflect search + other filters) */
+  const base = filtered(true);
+  const cnt = r => base.filter(x => x.it.room === r).length;
+  if (UI.room !== 'All' && !MODEL.rooms.includes(UI.room)) UI.room = 'All';
+  $('rooms').innerHTML = [`<button class="chip${UI.room==='All'?' on':''}" data-room="All">All Rooms<b>${base.length}</b></button>`]
+    .concat(MODEL.rooms.map(r => { const n = cnt(r); return n || UI.room === r ? `<button class="chip${UI.room===r?' on':''}" data-room="${esc(r)}">${esc(tc(r))}<b>${n}</b></button>` : ''; })).join('');
+
+  /* filter button + panel */
+  const nf = UI.prios.length + (UI.period ? 1 : 0) + (UI.ready ? 1 : 0);
+  $('fbtn').classList.toggle('on', nf > 0 || PANEL);
+  $('fbtn').innerHTML = 'Filters' + (nf ? `<i>${nf}</i>` : '');
+  $('panel').classList.toggle('hide', !PANEL);
+  if (PANEL){
+    const periods = [...new Set(MODEL.items.flatMap(it => it.periods))];
+    $('panel').innerHTML =
+      `<h3>Priority</h3><div class="chips">${PRIOS.map(p => `<button class="chip${UI.prios.includes(p)?' on':''}" data-prio="${p}">${p}</button>`).join('')}</div>
+       <h3>Buying Period</h3><div class="chips"><button class="chip${!UI.period?' on':''}" data-period="">All</button>${periods.map(p => `<button class="chip${UI.period===p?' on':''}" data-period="${esc(p)}">${esc(tc(p))}</button>`).join('')}</div>
+       <h3>The House</h3><div class="chips"><button class="chip${!UI.ready?' on':''}" data-ready="0">Show Everything</button><button class="chip${UI.ready?' on':''}" data-ready="1">Hide Wait For House</button></div>
+       ${nf ? '<button class="clear" data-act="clear">Clear Filters</button>' : ''}`;
+  }
+
+  /* list */
+  let list = filtered(false);
+  if (ts.length) list.sort((a,b) => b.s - a.s || pIdx(a.it.prio) - pIdx(b.it.prio) || a.it.order - b.it.order);
+  else list.sort((a,b) => MODEL.rooms.indexOf(a.it.room) - MODEL.rooms.indexOf(b.it.room) || pIdx(a.it.prio) - pIdx(b.it.prio) || a.it.order - b.it.order);
+  const tot = list.reduce((s,x) => s + (x.it.price || 0), 0);
+  $('summary').innerHTML = `<div class="sum"><div class="l">Still To Buy</div><div class="v">${list.length} ${list.length===1?'Item':'Items'}</div></div>
+    <div class="sum"><div class="l">If We Bought Every Rank 1</div><div class="v">${gbp(Math.round(tot))}</div></div>`;
+
+  const autoOpen = ts.length && list.length <= 3;
+  const group = !ts.length && UI.room === 'All';
+  let html = '', last = null;
+  for (const {it} of list){
+    if (group && it.room !== last){
+      const inRoom = list.filter(x => x.it.room === it.room);
+      html += `<div class="room"><span>${esc(tc(it.room))}</span><span>${inRoom.length} · ${gbp(Math.round(inRoom.reduce((s,x)=>s+(x.it.price||0),0)))}</span></div>`;
+      last = it.room;
+    }
+    html += card(it, ts, autoOpen || OPEN.has(it.id), !group && UI.room === 'All');
+  }
+  const elsewhere = ts.length && UI.room !== 'All' ? base.length - list.length : 0;
+  if (!list.length){
+    html = `<div class="empty">${ts.length ? `Nothing Still To Buy${UI.room!=='All' ? ' In ' + esc(tc(UI.room)) : ''} Matches “${esc(Q)}”.` : 'Nothing Left To Buy With These Filters.'}${!elsewhere && (ts.length||nf||UI.room!=='All') ? '<br><button data-act="reset">Show Everything</button>' : ''}</div>`;
+  }
+  if (elsewhere) html += `<button class="more" data-room="All"><b>+${elsewhere}</b> More In Other Rooms · Search All Rooms</button>`;
+  $('list').innerHTML = html;
+  $('done').innerHTML = MODEL.boughtCount ? `<b>✓ ${MODEL.boughtCount} Of ${MODEL.total}</b> Items Already Bought And Hidden` : '';
+  renderStatus();
+}
+
+function card(it, ts, open, showRoom){
+  const n = it.opts.length;
+  const sub = [showRoom ? tc(it.room) : '', tc(it.cat)].filter(Boolean).join(' · ');
+  const opts = it.opts.map(o => `
+    <div class="opt${o.rank===1?' r1':''}">
+      <div class="rk">${o.rank ?? '–'}</div>
+      <div>
+        <div class="md">${hl(o.model, ts)}</div>
+        <div class="mt">${o.price != null ? `<span>Target <b>${gbp(o.price)}</b></span>` : ''}${o.period ? `<span>${esc(tc(o.period))}</span>` : ''}</div>
+        ${o.why ? `<div class="why">${esc(o.why)}</div>` : ''}
+        ${o.notes ? `<details class="nt"><summary>Notes</summary><div>${esc(o.notes)}</div></details>` : ''}
+      </div>
+    </div>`).join('');
+  return `<div class="item${open?' open':''}" data-id="${esc(it.id)}">
+    <button class="ih" data-toggle="${esc(it.id)}">
+      <span class="nm">${hl(tc(it.name), ts)}<small><span class="pr ${esc(it.prio)}">${esc(it.prio || '—')}</span>${esc(sub)}${it.wait ? ' <span class="wh">Wait For House</span>' : ''}</small></span>
+      <span class="rt"><b>${it.price != null ? gbp(it.price) : ''}</b><small>${n} ${n===1?'Option':'Options'}<span class="chev"></span></small></span>
+    </button>
+    <div class="opts">${opts}</div>
+  </div>`;
+}
+
+function renderStatus(){
+  const src = META ? (META.source === 'device' ? `From ${esc(META.name)} On This Device` : `${esc(META.name)} · Saved ${when(META.modified)}`) : '';
+  const ver = MODEL && MODEL.version ? ` · ${esc(MODEL.version.replace(/\s*\(.*\)\s*$/,''))}` : '';
+  $('status').innerHTML = `<span>${src}${ver}</span><button data-act="refresh">↻ Refresh</button>${account ? '<button data-act="signout">Sign Out</button>' : ''}${NOTE ? `<div class="note">${NOTE}</div>` : ''}`;
+}
+
+/* =========================================================================
+   EVENTS
+   ========================================================================= */
+let qT = null;
+$('q').addEventListener('input', e => {
+  $('qx').classList.toggle('hide', !e.target.value);
+  clearTimeout(qT); qT = setTimeout(() => { Q = e.target.value.trim(); render(); }, 120);
+});
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+$('qx').addEventListener('click', e => { e.preventDefault(); $('q').value = ''; Q = ''; $('qx').classList.add('hide'); render(); });
+$('fbtn').addEventListener('click', () => { PANEL = !PANEL; render(); });
+window.addEventListener('scroll', () => $('stick').classList.toggle('shadow', scrollY > 8), {passive:true});
+
+document.addEventListener('click', async ev => {
+  const t = ev.target.closest('[data-room],[data-prio],[data-period],[data-ready],[data-toggle],[data-act]'); if (!t) return;
+  const d = t.dataset;
+  if (d.room != null){ UI.room = d.room; saveUI(); render(); t.scrollIntoView({block:'nearest', inline:'center', behavior:'smooth'}); scrollTo({top:0, behavior:'smooth'}); return; }
+  if (d.prio){ UI.prios = UI.prios.includes(d.prio) ? UI.prios.filter(p => p !== d.prio) : [...UI.prios, d.prio]; saveUI(); return render(); }
+  if (d.period != null){ UI.period = d.period; saveUI(); return render(); }
+  if (d.ready != null){ UI.ready = d.ready === '1'; saveUI(); return render(); }
+  if (d.toggle){
+    const el = t.closest('.item'); const open = !el.classList.contains('open');
+    el.classList.toggle('open', open); open ? OPEN.add(d.toggle) : OPEN.delete(d.toggle); return;
+  }
+  const act = d.act;
+  if (act === 'clear'){ UI.prios = []; UI.period = ''; UI.ready = false; saveUI(); return render(); }
+  if (act === 'reset'){ UI = {room:'All', prios:[], period:'', ready:false}; saveUI(); Q = ''; $('q').value = ''; $('qx').classList.add('hide'); PANEL = false; return render(); }
+  if (act === 'signin'){ try { await pca.loginRedirect({scopes:SCOPES, prompt:'select_account'}); } catch(e){ showGate('signin', null, e.message); } return; }
+  if (act === 'retry') return loadFromOneDrive(false);
+  if (act === 'refresh') return MODEL ? loadFromOneDrive(true) : loadFromOneDrive(false);
+  if (act === 'file') return $('fileIn').click();
+  if (act === 'path'){ const v = $('pathIn').value.trim(); if (v) localStorage.setItem(LS_PATH, v); localStorage.removeItem(LS_FILE_ID); return loadFromOneDrive(false); }
+  if (act === 'signout'){ localStorage.removeItem(LS_FILE_ID); localStorage.removeItem(LS_PATH); localStorage.removeItem(LS_CACHE);
+    if (account && pca) await pca.logoutRedirect({account, postLogoutRedirectUri: location.origin + location.pathname}); else { MODEL = null; showGate('signin'); } }
+});
+$('fileIn').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { useWorkbook(await f.arrayBuffer(), {name:f.name, modified:f.lastModified, source:'device'}); }
+  catch(err){ showGate('error', null, 'Couldn\'t Read That File: ' + err.message); }
+  e.target.value = '';
+});
+
+/* =========================================================================
+   MICROSOFT SIGN-IN + ONEDRIVE  (same pattern as the Bills and House pages)
+   ========================================================================= */
+let pca = null, account = null;
+async function initAuth(){
+  pca = new msal.PublicClientApplication({
+    auth: { clientId: CLIENT_ID, authority: AUTHORITY, redirectUri: location.origin + location.pathname, navigateToLoginRequestUrl: false },
+    cache: { cacheLocation: 'localStorage' }
+  });
+  await pca.initialize();
+  const res = await pca.handleRedirectPromise();
+  if (res && res.account) pca.setActiveAccount(res.account);
+  account = pca.getActiveAccount() || pca.getAllAccounts()[0] || null;
+  if (account) pca.setActiveAccount(account);
+}
+async function token(quiet){
+  try { return (await pca.acquireTokenSilent({scopes:SCOPES, account})).accessToken; }
+  catch (e) {
+    if (e instanceof msal.InteractionRequiredAuthError || /interaction|login_required|consent/i.test(e.errorCode||'')){
+      if (quiet){ const x = new Error('signin'); x.needSignIn = true; throw x; }
+      await pca.acquireTokenRedirect({scopes:SCOPES, account}); return new Promise(()=>{});
+    }
+    throw e;
+  }
+}
+async function graph(path, tk){
+  const r = await fetch(GRAPH + path, {headers:{Authorization:'Bearer '+tk}});
+  if (!r.ok){ const err = new Error(`Microsoft Graph ${r.status}`); err.status = r.status; throw err; }
+  return r.json();
+}
+function cleanPath(p){
+  if (!p) return null;
+  let s = String(p).trim().replace(/^["']|["']$/g,'').replace(/\\/g,'/');
+  const i = s.toLowerCase().lastIndexOf('/onedrive');
+  if (i >= 0) s = s.slice(s.indexOf('/', i+1));
+  if (!/\.xlsx$/i.test(s)) s = s.replace(/\/+$/,'') + '/' + FILE_NAME;
+  return s.startsWith('/') ? s : '/' + s;
+}
+async function findFile(tk){
+  const id = localStorage.getItem(LS_FILE_ID);
+  if (id){ try { return await graph(`/me/drive/items/${encodeURIComponent(id)}`, tk); } catch(e){ if (e.status !== 404) throw e; localStorage.removeItem(LS_FILE_ID); } }
+  const paths = [cleanPath(localStorage.getItem(LS_PATH)), DEFAULT_PATH, `/${FILE_NAME}`, `/Documents/${FILE_NAME}`].filter(Boolean);
+  for (const p of paths){
+    try { return await graph(`/me/drive/root:${encodeURI(p)}`, tk); }
+    catch(e){ if (e.status !== 404) throw e; }
+  }
+  const s = await graph(`/me/drive/root/search(q='${encodeURIComponent(FILE_NAME.replace(/\.xlsx$/,''))}')?$select=id,name,lastModifiedDateTime&$top=50`, tk);
+  const hits = (s.value||[]).filter(f => (f.name||'').toLowerCase() === FILE_NAME.toLowerCase())
+                            .sort((a,b) => new Date(b.lastModifiedDateTime) - new Date(a.lastModifiedDateTime));
+  if (!hits.length){ const e = new Error('notfound'); e.notFound = true; throw e; }
+  return graph(`/me/drive/items/${encodeURIComponent(hits[0].id)}`, tk);
+}
+/* quiet = there's already a list on screen, so keep it and just refresh underneath */
+async function loadFromOneDrive(quiet){
+  if (!pca){ if (quiet){ NOTE = 'Microsoft Sign-In Didn\'t Load. Showing The Saved Copy.'; return renderStatus(); } return showGate('error', null, 'Microsoft Sign-In Didn\'t Load. Check The Connection And Try Again.'); }
+  if (!account){ if (quiet){ NOTE = 'Not Signed In, So This Is The Saved Copy. <button data-act="signin">Sign In</button>'; return renderStatus(); } return showGate('signin'); }
+  if (quiet){ NOTE = 'Checking OneDrive For Updates…'; renderStatus(); }
+  else showGate('loading', `Fetching ${FILE_NAME} From OneDrive…`);
+  try {
+    const tk = await token(quiet);
+    const meta = await findFile(tk);
+    localStorage.setItem(LS_FILE_ID, meta.id);
+    const url = meta['@microsoft.graph.downloadUrl'];
+    const r = url ? await fetch(url) : await fetch(`${GRAPH}/me/drive/items/${encodeURIComponent(meta.id)}/content`, {headers:{Authorization:'Bearer '+tk}});
+    if (!r.ok) throw new Error('Download Failed (' + r.status + ')');
+    NOTE = '';
+    useWorkbook(await r.arrayBuffer(), {name:meta.name, modified:new Date(meta.lastModifiedDateTime).getTime(), source:'onedrive'});
+  } catch (e) {
+    console.error(e);
+    if (quiet){
+      NOTE = e.needSignIn ? 'Microsoft Needs You To Sign In Again. Showing The Saved Copy. <button data-act="signin">Sign In</button>'
+           : `Couldn't Reach OneDrive (${esc(e.message || e)}). Showing The Saved Copy.`;
+      return renderStatus();
+    }
+    if (e.notFound) return showGate('notfound');
+    if (e.status === 401 || e.status === 403) return showGate('signin', null, 'Microsoft Said No Access (' + e.status + '). Try Signing In Again.');
+    showGate('error', null, 'Couldn\'t Load The Workbook: ' + (e.message || String(e)));
+  }
+}
+function useWorkbook(buf, meta){
+  const wb = XLSX.read(buf, {type:'array', cellDates:false});
+  let m;
+  try { m = buildModel(wb); }
+  catch (e) { console.error(e); return showGate('error', null, 'That Workbook Doesn\'t Look Like The BIFL Guide: ' + e.message); }
+  MODEL = m; META = meta;
+  try { localStorage.setItem(LS_CACHE, JSON.stringify({model:m, meta, saved:Date.now()})); } catch(e){}
+  showApp();
+}
+function showApp(){ $('gate').classList.add('hide'); $('app').classList.remove('hide'); render(); }
+
+/* =========================================================================
+   GATE
+   ========================================================================= */
+function showGate(kind, msg, err){
+  $('app').classList.add('hide'); $('gate').classList.remove('hide');
+  const e = err ? `<div class="err">${esc(err)}</div>` : '';
+  const fileBtn = `<button class="secondary" data-act="file">Or Open The File From This Device</button>`;
+  let h = '';
+  if (kind === 'loading') h = `<div class="spin"></div><p>${esc(msg)}</p>`;
+  else if (kind === 'signin') h = `<h2>Connect To OneDrive</h2><p>Sign In With The Microsoft Account That Holds <b>${FILE_NAME}</b>. You'll Only Need To Do This Once On Each Phone.</p>${e}<button class="primary" data-act="signin">Sign In With Microsoft</button>${fileBtn}`;
+  else if (kind === 'notfound') h = `<h2>Can't Find The BIFL File</h2><p>Signed In As ${esc(account && account.username)}, But ${FILE_NAME} Isn't In The BIFL Folder. If It's Been Renamed Or Moved, Enter Where It Is Now:</p><input type="text" id="pathIn" placeholder="${DEFAULT_PATH}" value="${esc(localStorage.getItem(LS_PATH)||'')}"><button class="primary" data-act="path">Look Here</button><button class="secondary" data-act="retry">Try Search Again</button><br>${fileBtn}<br><button class="secondary" data-act="signout">Use A Different Microsoft Account</button>`;
+  else h = `<h2>Something Went Wrong</h2>${e}<button class="primary" data-act="retry">Try Again</button>${fileBtn}<br><button class="secondary" data-act="signout">Sign Out</button>`;
+  $('gateBody').innerHTML = h;
+}
+
+/* =========================================================================
+   START: show the saved copy straight away (handy with poor signal in a shop),
+   then fetch the latest from OneDrive underneath it.
+   ========================================================================= */
+(async function boot(){
+  let cached = null;
+  try { cached = JSON.parse(localStorage.getItem(LS_CACHE)); } catch(e){}
+  if (cached && cached.model && cached.model.items){ MODEL = cached.model; META = cached.meta; NOTE = 'Checking OneDrive For Updates…'; showApp(); }
+  try { await initAuth(); }
+  catch (e) { console.error(e); pca = null; if (!MODEL) return showGate('error', null, 'Microsoft Sign-In Couldn\'t Start: ' + (e.message || e)); }
+  loadFromOneDrive(!!MODEL);
+})();
+</script>
+</body>
+</html>
