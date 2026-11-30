@@ -2,730 +2,905 @@
 <html lang="en-GB">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>House Calculator</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>ATOALH — House</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="../../vendor/msal-browser-4.30.0.min.js"></script>
+<script src="../../vendor/xlsx-0.18.5.core.min.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-:root{
-  --bg:#0c0e0d;--card:#141714;--card2:#1c201c;--border:#222822;--border2:#2e362e;
-  --text:#dde6df;--soft:#a9b6af;--muted:#8a9a92;
-  --blue:#4a9eff;--blue-bg:rgba(74,158,255,0.1);--blue-border:rgba(74,158,255,0.45);
-  --green:#3ddc84;--amber:#f0b429;--red:#ff7a7a;
-  --mono:'DM Mono',monospace;--sans:'Inter',sans-serif;
-}
-html,body{background:var(--bg);color:var(--text);font-family:var(--mono);-webkit-font-smoothing:antialiased}
-body{padding:24px 32px 56px;min-height:100vh}
-button{font-family:inherit}
-.wrap{max-width:1360px;margin:0 auto}
-.num{font-family:var(--sans);font-variant-numeric:tabular-nums lining-nums}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0c0e0d;--panel:#131614;--panel2:#181c19;--line:#1f2520;--text:#dde6df;--muted:#7d887f;--dim:#4c564f;--gold:#c8a97a;--blue:#4a9eff;--up:#f18a59;--down:#5fbf7f;--plan:#e0b84a;--dad:#b48cf2;
+  --ato:#C99B14;--alh:#2F9E57;--jnt:#8C6A4A}
+body{font-family:'Instrument Sans',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);padding:22px 26px 48px;min-height:100vh;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.wrap{max-width:1320px;margin:0 auto}
+button{font:inherit;cursor:pointer}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.top h1{font-size:22px;font-weight:500;letter-spacing:-.01em}
+.top .sub{color:var(--muted);font-size:13px}
+.spacer{flex:1}
+.back{border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:7px 14px;font-size:13px;text-decoration:none}
+.warn{border:1px solid color-mix(in srgb,var(--up) 50%,transparent);background:color-mix(in srgb,var(--up) 8%,var(--panel));color:var(--text);border-radius:12px;padding:9px 12px;font-size:12.5px;margin-bottom:12px;line-height:1.5}
+.warn b{color:var(--up);font-weight:500}
 
-/* top */
-.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}
-.pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid rgba(74,158,255,0.4);color:var(--blue);border-radius:999px;padding:8px 16px;font-size:12px;text-decoration:none;background:none;cursor:pointer}
-.pill:hover{background:rgba(74,158,255,0.08)}
-.pill.grey{border-color:var(--border2);color:var(--soft)}
-.pill.danger{border-color:rgba(255,87,87,0.4);color:var(--red)}
-.house-select{appearance:none;-webkit-appearance:none;border:1px solid var(--border2);background:var(--card) url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 7L11 1' stroke='%238a9a92' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center;color:var(--text);border-radius:999px;padding:8px 36px 8px 16px;font-size:12px;font-family:var(--mono);cursor:pointer}
-.house-select:focus{outline:none;border-color:var(--blue)}
-.hero{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px;padding-bottom:24px;border-bottom:1px solid var(--border);margin-bottom:24px}
-.eyebrow{font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
-.title{font-family:var(--sans);font-size:40px;font-weight:700;line-height:1.1;letter-spacing:-0.025em}
-.title span{color:var(--blue)}
-.sub{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.6}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-width:0}
+.kpi .l{font-size:11px;color:var(--muted)}
+.kpi .v{font-size:19px;font-weight:500;letter-spacing:-.01em;margin-top:2px}
+.kpi .n{font-size:11px;color:var(--muted);margin-top:1px;line-height:1.3}
+.kpi.hero{border-color:color-mix(in srgb,var(--blue) 55%,transparent);background:color-mix(in srgb,var(--blue) 7%,var(--panel))}
+.kpi.hero .v{color:var(--blue)}
+.kpi.bad .v{color:var(--up)}
 
-/* layout */
-.layout{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
-.side{flex:1 1 340px;max-width:380px;display:flex;flex-direction:column;gap:14px}
-.main{flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:24px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px}
-.lbl{font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;font-weight:400}
-.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;padding:6px 0}
-.row .k{color:var(--soft)}
-.row .v{font-family:var(--sans);font-variant-numeric:tabular-nums lining-nums;font-size:14px;font-weight:500;white-space:nowrap}
-.divider{height:1px;background:var(--border);margin:8px 0}
-.big{font-family:var(--sans);font-weight:600;letter-spacing:-0.02em;line-height:1;font-variant-numeric:tabular-nums lining-nums}
-.note{font-size:11px;color:var(--muted);line-height:1.6}
-.note b{color:var(--text);font-weight:500}
-.chip{display:inline-flex;align-items:center;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:500;white-space:nowrap;font-family:var(--sans)}
-.c-green{background:rgba(61,220,132,0.1);border:1px solid rgba(61,220,132,0.3);color:var(--green)}
-.c-amber{background:rgba(240,180,41,0.1);border:1px solid rgba(240,180,41,0.3);color:var(--amber)}
-.c-red{background:rgba(255,87,87,0.1);border:1px solid rgba(255,87,87,0.3);color:var(--red)}
-.c-blue{background:var(--blue-bg);border:1px solid rgba(74,158,255,0.3);color:var(--blue)}
-.c-grey{background:var(--card2);border:1px solid var(--border2);color:var(--soft)}
-.t-green{color:var(--green)}.t-amber{color:var(--amber)}.t-red{color:var(--red)}.t-blue{color:var(--blue)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-width:0;margin-bottom:12px}
+.card h2{font-size:13px;font-weight:500;color:var(--muted);margin-bottom:10px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card h2 b{color:var(--text);font-weight:500}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.two.wide{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.two .card{margin-bottom:12px}
+.pos{color:var(--down)}.neg{color:var(--up)}.mut{color:var(--muted)}.amb{color:var(--plan)}
+.r{text-align:right}
+.empty{color:var(--muted);font-size:13px;padding:6px 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:11.5px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 
-/* inputs */
-.range{width:100%;accent-color:var(--blue);margin:10px 0 2px;cursor:pointer}
-.scale{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);font-family:var(--sans);font-variant-numeric:tabular-nums}
-.slhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.slhead .t{font-size:12px;color:var(--soft)}
-.slhead .val{font-family:var(--sans);font-variant-numeric:tabular-nums;font-size:16px;font-weight:600;color:var(--blue)}
-.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.segbtn{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:9px 4px;color:var(--text);text-align:center;cursor:pointer}
-.segbtn:hover{border-color:var(--border2)}
-.segbtn.on{background:var(--blue-bg);border-color:var(--blue-border)}
-.segbtn .l{display:block;font-size:9px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted)}
-.segbtn .n{display:block;font-size:13px;font-weight:500;margin-top:3px;font-family:var(--sans);font-variant-numeric:tabular-nums}
-.segbtn.on .l,.segbtn.on .n{color:var(--blue)}
-.seg2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.field{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:5px 0}
-.field label{font-size:12px;color:var(--soft);line-height:1.35}
-.field label small{display:block;font-size:10px;color:var(--muted);margin-top:2px}
-.inbox{display:flex;align-items:center;border:1px solid var(--border2);border-radius:8px;background:var(--card2);width:112px;flex-shrink:0}
-.inbox:focus-within{border-color:var(--blue)}
-.inbox span{font-size:12px;color:var(--muted);padding:0 0 0 9px;font-family:var(--sans)}
-.inbox span.suf{padding:0 9px 0 0}
-.inbox input{width:100%;min-width:0;border:none;background:transparent;color:var(--text);padding:7px 9px 7px 4px;font-family:var(--sans);font-variant-numeric:tabular-nums;font-size:14px;text-align:right}
-.inbox input:focus{outline:none}
-.inbox.wide{width:100%}
-.inbox.wide input{text-align:left;font-family:var(--mono);font-size:13px;padding-left:10px}
-.inbox.locked{border-style:dashed;background:transparent}
-.inbox.locked input{color:var(--muted)}
-input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-input[type=number]{-moz-appearance:textfield}
+#wf{position:relative;height:250px}
+#wf svg,#tl svg{width:100%;height:100%;display:block;overflow:visible}
+#tl{position:relative;height:210px}
 
-/* main */
-.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-.kpi{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px}
-.kpi .l{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted)}
-.kpi .n{font-family:var(--sans);font-weight:600;font-size:28px;letter-spacing:-0.02em;margin-top:10px;line-height:1;font-variant-numeric:tabular-nums lining-nums}
-.kpi .s{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5}
-.kpi.bad{border-color:rgba(255,87,87,0.4)}
-.kpi.warn{border-color:rgba(240,180,41,0.4)}
-.kpi.good{border-color:rgba(61,220,132,0.35)}
-.secrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px;flex-wrap:wrap}
-.sech{font-family:var(--sans);font-size:18px;font-weight:600;letter-spacing:-0.01em}
-.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.opt{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;cursor:pointer;text-align:left;color:var(--text)}
-.opt:hover{border-color:var(--border2)}
-.opt.on{border-color:var(--blue-border);background:#151a1f}
-.opt.static{cursor:default}
-.opt-h{display:flex;align-items:center;gap:10px}
-.opt-letter{display:inline-flex;width:24px;height:24px;border-radius:7px;align-items:center;justify-content:center;font-size:12px;background:var(--card2);border:1px solid var(--border2);color:var(--soft);flex-shrink:0}
-.opt.on .opt-letter{color:var(--blue);border-color:var(--blue-border)}
-.opt-t{font-size:14px;font-weight:500}
-.opt .chip{align-self:flex-start}
-.opt .rows{width:100%}
-.cols2{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px}
-.cols2e{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
-.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
-.gridbox{overflow-x:auto}
-.grid{display:grid;grid-template-columns:86px repeat(9,minmax(52px,1fr));gap:4px;min-width:600px}
-.gh{color:var(--muted);text-align:center;padding:6px 0;font-size:11px;font-family:var(--sans);font-variant-numeric:tabular-nums}
-.gh.on{color:var(--blue);font-weight:600}
-.gr{color:var(--soft);display:flex;flex-direction:column;justify-content:center;font-size:11px;font-family:var(--sans);font-variant-numeric:tabular-nums;line-height:1.25}
-.gr small{color:var(--muted);font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:0.06em}
-.gc{border-radius:7px;text-align:center;padding:10px 0;font-weight:600;font-size:12px;font-family:var(--sans);font-variant-numeric:tabular-nums;cursor:pointer;border:none}
-.g-g{background:rgba(61,220,132,0.12);color:var(--green)}
-.g-a{background:rgba(240,180,41,0.13);color:var(--amber)}
-.g-r{background:rgba(255,87,87,0.13);color:var(--red)}
-.g-sel{outline:2px solid var(--blue);outline-offset:-2px}
-.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.term{background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:12px 14px}
-.term.on{border-color:var(--blue-border)}
-.term .h3{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
-.term.on .h3{color:var(--blue)}
-.unit{font-family:var(--mono);font-size:11px;font-weight:400;color:var(--muted);letter-spacing:0}
-.stack{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:6px 0 12px;background:var(--card2)}
-.sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px;vertical-align:0}
-.banner{border-radius:12px;padding:12px 16px;font-size:12px;line-height:1.6}
-.foot{font-size:10px;color:#5d6b64;text-align:center;line-height:1.9;padding-top:18px;border-top:1px solid var(--border);margin-top:8px}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:12.5px}
+.li:first-of-type{border-top:0}
+.li .nm{min-width:0}
+.li .nm div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .nm small{display:block;color:var(--muted);font-size:10.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:10.5px;border-radius:5px;padding:1px 6px;border:1px solid var(--dim);color:var(--muted);margin-left:6px;white-space:nowrap}
+.tag.paid{border-color:var(--down);color:var(--down)}
+.tag.pl{border-color:var(--up);color:var(--up)}
+.tag.dad{border-color:var(--dad);color:var(--dad)}
+.tag.rec{border-color:var(--down);color:var(--down)}
+.tag.amb{border-color:var(--plan);color:var(--plan)}
 
-/* modal */
-.modal-bg{position:fixed;inset:0;background:rgba(6,8,7,0.85);display:none;align-items:center;justify-content:center;z-index:100;padding:24px}
-.modal-bg.open{display:flex}
-.modal{width:min(820px,100%);max-height:calc(100vh - 48px);overflow:auto;background:var(--card);border:1px solid var(--border2);border-radius:18px;padding:28px 30px;display:flex;gap:28px;flex-wrap:wrap}
-.modal .col{flex:1 1 300px;min-width:0}
-.hitem{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer;width:100%;text-align:left;color:var(--text);display:block}
-.hitem:hover{border-color:var(--border2)}
-.hitem.on{border-color:var(--blue-border)}
-.hitem .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:500}
-.btn-pri{background:var(--blue);color:#06121f;border:none;border-radius:999px;padding:10px 16px;font-size:13px;font-weight:500;cursor:pointer;flex:1}
-.btn-row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.plan{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:12.5px}
+.plan:first-of-type{border-top:0}
+.plan.off .nm,.plan.off .amt{opacity:.4}
+.plan .nm{min-width:0}
+.plan .nm div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plan .nm small{display:block;color:var(--muted);font-size:10.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plan .amt small{display:block;font-size:10.5px;color:var(--muted)}
+.sw{width:30px;height:18px;border-radius:999px;background:#232a24;position:relative;border:0}
+.sw::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--muted);transition:left .15s}
+.sw.on{background:color-mix(in srgb,var(--blue) 60%,#232a24)}
+.sw.on::after{left:14px;background:#fff}
+.sw.done{opacity:.35;cursor:default}
+.sumline{display:flex;justify-content:space-between;padding:9px 0 0;margin-top:6px;border-top:1px solid var(--line);font-size:13px}
+.sumline b{font-weight:600}
+.sumline.tight{border:0;padding-top:4px;margin-top:0}
+.reset{background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:2px 10px;font-size:11px;margin-left:8px}
 
-@media (max-width:1180px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.opts{grid-template-columns:repeat(2,minmax(0,1fr))}.cols2,.cols3,.cols2e{grid-template-columns:minmax(0,1fr)}}
+.cost{display:grid;grid-template-columns:120px minmax(0,1fr) 84px 84px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:12.5px;cursor:default}
+.cost:first-of-type{border-top:0}
+.cost small{display:block;color:var(--muted);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cost.head{color:var(--dim);font-size:11px;border-top:0;padding-top:0}
+.bar{display:flex;height:10px;border-radius:3px;overflow:hidden;background:#1c211d}
+.bar i{display:block;height:100%}
+
+.weeks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-top:10px}
+.wk{background:var(--panel2);border-radius:12px;padding:10px 12px}
+.wk h3{font-size:12px;font-weight:500;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:4px}
+.wk h3 b{color:var(--text);font-weight:500}
+.row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:12.5px}
+.row:first-of-type{border-top:0}
+.row .dt{color:var(--muted);font-size:11px;line-height:1.1;text-align:center}
+.row .dt b{display:block;color:var(--text);font-size:14px;font-weight:500}
+.row .nm{min-width:0}
+.row .nm div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .nm small{display:block;color:var(--muted);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+
+.mbox{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.mb{border-radius:12px;padding:8px 10px;background:color-mix(in srgb,var(--oc) 9%,#111412);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--oc) 45%,transparent);min-width:0}
+.mb .l{font-size:11px;color:var(--muted)}.mb .v{font-size:17px;font-weight:500;margin-top:2px}.mb .n{font-size:10.5px;color:var(--muted)}
+.seg{display:inline-flex;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;margin:0 8px 10px 0}
+.seg span{font-size:11px;color:var(--muted);padding:0 6px}
+.seg button{font-size:12px;color:var(--muted);background:none;border:0;border-radius:8px;padding:4px 8px}
+.seg button.on{background:#232a24;color:var(--text)}
+
+.terms{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.term{background:var(--panel2);border-radius:12px;padding:10px 12px}
+.term .l{font-size:11px;color:var(--muted)}.term .v{font-size:20px;font-weight:500;margin-top:2px}.term .n{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.4}
+.unit{font-size:12px;color:var(--muted)}
+.sl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:8px}
+.sl b{color:var(--blue);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);margin:4px 0}
+
+details.card summary{font-size:13px;color:var(--muted);cursor:pointer;list-style:none}
+details.card summary::before{content:'▸ ';color:var(--dim)}
+details.card[open] summary::before{content:'▾ '}
+.help{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.help div{background:var(--panel2);border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.55;color:var(--muted)}
+.help h3{font-size:12.5px;color:var(--text);font-weight:500;margin-bottom:4px}
+.help b{color:var(--text);font-weight:500}
+
+#tip{position:fixed;pointer-events:none;background:#1b201c;border:1px solid #2c342d;border-radius:10px;padding:10px 12px;font-size:12.5px;min-width:210px;max-width:340px;box-shadow:0 8px 24px rgba(0,0,0,.45);display:none;z-index:9}
+#tip .h{font-weight:500;font-size:14px;margin-bottom:6px}
+#tip .r{display:flex;justify-content:space-between;gap:16px;color:var(--muted);line-height:1.6;text-align:left}
+#tip .r b{color:var(--text);font-weight:500;white-space:nowrap}
+.status{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px;justify-content:center}
+.status button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:5px 12px;font-size:12px}
+.status button:hover{color:var(--text)}
+.note{font-size:11.5px;color:var(--up);margin-top:6px;width:100%;text-align:center}
+.gate{max-width:460px;margin:12vh auto 0;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px;text-align:center}
+.gate h2{font-size:20px;font-weight:500;margin-bottom:8px}
+.gate p{color:var(--muted);font-size:14px;line-height:1.5;margin-bottom:20px}
+.gate .primary{background:var(--blue);color:#06121f;border:0;border-radius:12px;padding:12px 20px;font-size:15px;font-weight:500;width:100%}
+.gate .secondary{margin-top:12px;background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline}
+.gate .err{color:var(--up);font-size:13px;margin-bottom:16px;line-height:1.5;text-align:left;white-space:pre-wrap}
+.gate input[type=text]{width:100%;background:#0f1210;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;margin-bottom:10px}
+.spin{width:28px;height:28px;border:3px solid #232a24;border-top-color:var(--blue);border-radius:50%;margin:0 auto 14px;animation:s 0.9s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.hide{display:none!important}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.two,.two.wide{grid-template-columns:1fr}.help{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div class="top"><h1>House</h1><span class="sub" id="sub"></span><span class="spacer"></span><a class="back" href="../../menu/index.html">← Menu</a></div>
 
-  <div class="topbar">
-    <a class="pill" href="../../menu/index.html">&#8592; Menu</a>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-      <label for="house-select" class="note" style="position:absolute;left:-9999px">Choose house</label>
-      <select id="house-select" class="house-select" onchange="selectHouse(this.value)"></select>
-      <button class="pill" onclick="openModal()">+ Add / edit house</button>
-    </div>
+  <div class="gate" id="gate">
+    <div id="gateBody"></div>
+    <input type="file" id="fileIn" accept=".xlsx" class="hide">
   </div>
 
-  <header class="hero">
-    <div>
-      <div class="eyebrow">House calculator</div>
-      <h1 class="title" id="h-title"></h1>
-      <div class="sub" id="h-sub"></div>
+  <div id="dash" class="hide">
+    <div id="warns"></div>
+    <div class="kpis" id="kpis"></div>
+
+    <div class="card"><h2><span>From Savings To Spare Money</span><span>What We'll Have By Completion, Then Each Cost And Plan Taken Off</span></h2><div id="wf"></div>
+      <div class="legend"><span><i style="background:#2d6fbf"></i>Money We Have</span><span><i style="background:var(--up)"></i>Buying Costs & Spending</span><span><i style="background:var(--plan)"></i>Plans</span><span><i style="background:var(--dad)"></i>Dad's Money (House Things Only)</span><span><i style="background:var(--down)"></i>Coming In</span></div></div>
+
+    <div class="two">
+      <div class="card"><h2><span>Plans · What If<button class="reset hide" id="planReset">Back To Sheet</button></span><b id="planTot"></b></h2><div id="plans"></div></div>
+      <div class="card"><h2><span>Buying Costs</span><b id="costTot"></b></h2><div id="costs"></div></div>
     </div>
-    <div class="chips" id="h-chips"></div>
-  </header>
 
-  <div class="layout">
+    <div class="card"><h2><span>Timeline · Savings Month By Month</span><span>Tap A Month To See What's In It</span></h2><div id="tl"></div>
+      <div class="legend"><span><i style="background:var(--down)"></i>Money In</span><span><i style="background:var(--up)"></i>Money Out</span><span><i style="background:var(--plan)"></i>Plans</span><span><i style="background:var(--blue);height:3px;vertical-align:3px"></i>Savings At Month End (Nationwide + LISA)</span><span style="margin-left:auto" id="tlNote"></span></div>
+      <div class="weeks" id="month"></div></div>
 
-    <!-- ── INPUTS ── -->
-    <aside class="side" aria-label="Inputs">
+    <div class="two">
+      <div class="card"><h2><span>Spent On The House</span><b id="spentTot"></b></h2><div id="spent"></div></div>
+      <div class="card"><h2><span>Money Coming In</span><b id="inTot"></b></h2><div id="moneyIn"></div></div>
+    </div>
 
-      <section class="card">
-        <h2 class="lbl">Offer &amp; valuation</h2>
-        <div class="slhead"><span class="t">Your offer</span><span class="val" id="offer-val"></span></div>
-        <input class="range" type="range" id="offer-range" step="500" aria-label="Offer amount" oninput="setHouse('offer',+this.value)">
-        <div class="scale"><span id="offer-min"></span><span id="offer-mid"></span><span id="offer-max"></span></div>
-        <div class="field" style="margin-top:8px"><label for="offer-in">Type an exact offer<small id="asking-note"></small></label><div class="inbox"><span>£</span><input type="number" id="offer-in" step="500" onchange="setHouse('offer',+this.value)"></div></div>
-        <div class="slhead" style="margin:12px 0 8px"><span class="t">Lender valuation</span><span class="val" id="val-val"></span></div>
-        <div class="seg" id="val-seg"></div>
-        <div class="field" id="custom-row" style="margin-top:8px;display:none"><label for="val-custom">Custom valuation</label><div class="inbox"><span>£</span><input type="number" id="val-custom" step="500" onchange="setHouse('valCustom',+this.value)"></div></div>
-      </section>
+    <div class="two wide">
+      <div class="card"><h2><span>Once We've Moved In · Each Month</span><span>From FH Monthly Bills</span></h2><div id="rise"></div><div id="monthly"></div></div>
+      <div class="card"><h2><span>Mortgage</span><span id="mortNote"></span></h2><div id="mort"></div></div>
+    </div>
 
-      <section class="card">
-        <h2 class="lbl">Money you’ll have</h2>
-        <div id="money-fields"></div>
-        <div style="height:8px"></div>
-        <div class="slhead"><span class="t">Estimated completion<small class="note" style="display:block">End of the month</small></span><span class="val" id="comp-val"></span></div>
-        <input class="range" type="range" id="comp-range" min="0" step="1" aria-label="Estimated completion month" oninput="setS('compIdx',+this.value)">
-        <div class="scale" id="comp-scale"></div>
-        <div class="divider" style="margin-top:12px"></div>
-        <div id="money-sum"></div>
-      </section>
+    <details class="card" id="helpCard"><summary>Where To Update Things In FH Finances.xlsx</summary>
+      <div class="help">
+        <div><h3>Mortgage Process</h3>
+          <b>Completion date</b>: B6 (dropdown).<br>
+          <b>Paid something</b>: add a row under MONEY GOING OUT with the date, Status Paid, amount and Type. If it's a buying cost, pick it in column D so it ticks off.<br>
+          <b>Family money lands</b>: MONEY COMING IN, set Status to Received and add the date. "Moving in only" = house things only.<br>
+          <b>A quote changes</b>: BUYING COSTS, column E. Include? No leaves it out. <b>Due</b> dates go in column J.<br>
+          <b>A payday saves more or less</b>: SAVINGS EACH PAYDAY, column E.</div>
+        <div><h3>Plans</h3>
+          One row per idea: Plan, Area, Month (any day in the month), Estimate, Include?, Paid from.<br>
+          <b>Yes</b> = counted in Spare After Plans. <b>No</b> = listed but not counted. <b>Done</b> = paid, and logged under MONEY GOING OUT so it isn't counted twice.<br>
+          The switches on this page are just for trying things out. They don't change the sheet and reset when you refresh.</div>
+        <div><h3>FH Monthly Bills</h3>
+          <b>Pay rise</b> the page starts on: W4 (ATO), X4 (ALH).<br>
+          <b>House bills</b>: the Joint list from H31, amounts in column J.<br>
+          <b>Savings each payday once moved in</b>: M7. The timeline uses it after completion.<br>
+          <b>Pots</b>: M8:M12, Office F7, Beauty T7.<br><br>
+          Save in Excel, then press ↻ Refresh here.</div>
+      </div></details>
 
-      <section class="card">
-        <h2 class="lbl">Mortgage</h2>
-        <div id="mort-fields"></div>
-        <div style="height:10px"></div>
-        <div class="slhead"><span class="t">Term A</span><span class="val" id="termA-val"></span></div>
-        <input class="range" type="range" id="termA" min="10" max="40" step="1" aria-label="Term A in years" oninput="setS('termA',+this.value)">
-        <div class="scale"><span>10</span><span>25</span><span>40 yrs</span></div>
-        <div style="height:10px"></div>
-        <div class="slhead"><span class="t">Term B</span><span class="val" id="termB-val"></span></div>
-        <input class="range" type="range" id="termB" min="10" max="40" step="1" aria-label="Term B in years" oninput="setS('termB',+this.value)">
-        <div class="scale"><span>10</span><span>25</span><span>40 yrs</span></div>
-        <div style="height:10px"></div>
-        <div class="slhead"><span class="t">Overpay each month</span><span class="val" id="over-val"></span></div>
-        <input class="range" type="range" id="overpay" min="0" max="1000" step="25" aria-label="Monthly overpayment" oninput="setS('overpay',+this.value)">
-        <div class="scale"><span>£0</span><span>£500</span><span>£1,000</span></div>
-        <div class="seg2" style="margin-top:10px" id="over-on"></div>
-      </section>
-
-      <section class="card">
-        <h2 class="lbl">Buying costs</h2>
-        <div id="cost-fields"></div>
-      </section>
-
-      <section class="card">
-        <h2 class="lbl">Running costs a month</h2>
-        <div id="run-fields"></div>
-      </section>
-
-      <button class="pill grey" onclick="resetSettings()">Reset money, mortgage &amp; costs to defaults</button>
-    </aside>
-
-    <!-- ── RESULTS ── -->
-    <main class="main" id="main"></main>
+    <div class="status" id="status"></div>
   </div>
 </div>
-
-<!-- ── HOUSES MODAL ── -->
-<div class="modal-bg" id="modal" onclick="if(event.target===this)closeModal()">
-  <div class="modal" role="dialog" aria-modal="true" aria-label="Houses">
-    <div class="col">
-      <div class="eyebrow">Saved houses</div>
-      <div id="house-list"></div>
-      <button class="pill" style="margin-top:6px" onclick="newHouse()">+ New house</button>
-    </div>
-    <div class="col">
-      <div class="eyebrow" id="form-title">Edit house</div>
-      <div id="house-form"></div>
-      <div class="btn-row">
-        <button class="pill grey" style="flex:1" onclick="closeModal()">Close</button>
-        <button class="btn-pri" onclick="saveHouse()">Save house</button>
-      </div>
-      <div class="btn-row" style="margin-top:10px">
-        <button class="pill grey" style="flex:1" onclick="duplicateHouse()">Duplicate as template</button>
-        <button class="pill danger" style="flex:1" id="del-btn" onclick="deleteHouse()">Delete</button>
-      </div>
-    </div>
-  </div>
-</div>
+<div id="tip"></div>
 
 <script>
-/* ═════════════ DEFAULTS ═════════════ */
-var MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-var START={y:2026,m:10}; /* savings figure is as at 25 Nov 2026 (month index 10) */
-/* Santander illustration 25 Nov 2026: fixed rate runs to a set date (2 Mar 2030), not a set length.
-   Offset of Mar 2030 from START, in months. Last fixed payment is Feb 2030. */
-var FIX_END_OFF=(2030-2026)*12+(2-10);  /* = 40 */
-var OFFER_VALID='28 May 2027';            /* illustration valid only if the loan completes before this date */
+/* =========================================================================
+   CONFIG
+   ========================================================================= */
+const CLIENT_ID  = '4224ec7d-8604-4ecb-99d0-f8c88e7723d6';
+const AUTHORITY  = 'https://login.microsoftonline.com/consumers';
+const SCOPES     = ['Files.Read'];
+const FILE_NAME  = 'FH Finances.xlsx';
+const DEFAULT_PATH = '/Documents/Life/Finances/FH Finances.xlsx';
+const GRAPH      = 'https://graph.microsoft.com/v1.0';
+const LS_FILE_ID = 'atoalh.house.fileId';
+const LS_PATH    = 'atoalh.house.filePath';
+const LS_UI      = 'atoalh.house.ui';
 
-var DEFAULT_SETTINGS={
-  savings:19200,     /* LISA + Nationwide + loans back + Nov payday + all gifts */
-  lisa:10120,        /* only usable towards the price */
-  ringfenced:3000,   /* Dad's gift: things for the house only, never deposit or fees */
-  monthly:1400,
-  compIdx:4,         /* months after Nov 2026 → 4 = Apr 2027 (Dec..Apr = 5 paydays) · vendor can't move until late Apr/May */
-  maxLoan:256500,
-  rate:5.63, fixYrs:3, refix:5.0, svr:6.75,   /* illustration 25 Nov 2026: EO55H 3-yr fix to 2 Mar 2030, SVR 6.75% · refix is a guess */
-  termA:35, termB:30, overpay:150, overOn:'A',
-  broker:350, accountFee:225, solicitor:1616.4, survey:800, removals:450, valuation:0, otherFees:0,
-  cashback:250, keep:3500, sunk:1500,
-  energy:165, water:55, insurance:32
-};
-var CROSSHALL={
-  id:'crosshall-43', name:'43 Crosshall Brow',
-  address:'Westhead, Ormskirk · L40 6JD · 3-bed mid-terrace · Freehold',
-  asking:225000, vWorst:208000, vLikely:215000, vBest:222000, councilTax:1893.57,
-  offer:215000, agreed:215000, valSel:'likely', valCustom:215000, scenario:'A'
-};
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const COL = {in:'#5fbf7f', out:'#f18a59', plan:'#e0b84a', dad:'#b48cf2', blue:'#4a9eff', have:'#2d6fbf'};
+const JNT_SHADES = ['#D9C4A3','#BFA27C','#A3825D','#8C6A4A','#C9B596','#715239','#5A4130','#E6D7BF','#9C7B57'];
 
-/* ═════════════ STATE ═════════════ */
-var KEY='atoalh_house_calc_v1';
-var DATA_VERSION=3; /* v2 · 24 Nov 2026: £215k agreed, 5.63%, Gorvins quote, Apr completion
-                       v3 · 25 Nov 2026: Santander illustration: 3-yr fix to 2 Mar 2030, broker £350, account fee £225 */
-var ST=load();
-var editingId=null;
+/* =========================================================================
+   HELPERS
+   ========================================================================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tc = s => String(s ?? '').replace(/(^|[\s(\-–·/"&])([a-z])/g, (m,a,b) => a + b.toUpperCase());
+const gbp = (v,dp=0) => (v<0?'−':'')+'£'+Math.abs(v).toLocaleString('en-GB',{minimumFractionDigits:dp,maximumFractionDigits:dp});
+const money = v => Math.abs(Math.round(v*100) - Math.round(v)*100) < 1 ? gbp(Math.round(v)) : gbp(v,2);
+const kgbp = v => (v<0?'−':'')+'£'+(Math.abs(v)/1000).toFixed(1)+'k';
+const sum = a => a.reduce((s,x) => s + (+x || 0), 0);
+const norm = s => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g,'');
+const txt = v => v == null ? '' : String(v).trim();
+const num = v => typeof v === 'number' ? v : (v == null || v === '' ? null : (isFinite(+String(v).replace(/[£,]/g,'')) ? +String(v).replace(/[£,]/g,'') : null));
+const dk = d => `${d.getDate()} ${MON[d.getMonth()]}`;
+const dky = d => `${dk(d)} ${d.getFullYear()}`;
+const mid = d => `${MON[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`;
+const mk = d => d.getFullYear()*12 + d.getMonth();
+const day = (y,m,d) => new Date(y, m, d, 12);
+const addDays = (d,n) => day(d.getFullYear(), d.getMonth(), d.getDate()+n);
+const today = () => { const n = new Date(); return day(n.getFullYear(), n.getMonth(), n.getDate()); };
+function xlDate(v){
+  if (v == null || v === '') return null;
+  if (v instanceof Date) return day(v.getFullYear(), v.getMonth(), v.getDate());
+  if (typeof v !== 'number') return null;
+  const u = new Date(Date.UTC(1899,11,30) + Math.round(v)*864e5);
+  return day(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate());
+}
+const pmt = (P, rate, yrs) => { const i = rate/1200, n = yrs*12; if (P <= 0) return 0; return i ? P*i/(1-Math.pow(1+i,-n)) : P/n; };
+function payoff(P, rate, yrs, extra, pay){
+  const i = rate/1200, m = pay || pmt(P,rate,yrs); let b = P, n = 0, I = 0;
+  while (b > 0.005 && n < 1200){ const x = b*i; I += x; b = b + x - m - extra; n++; }
+  return {n, I};
+}
+const ym = n => Math.floor(n/12) + ' Yrs' + (n%12 ? ' ' + n%12 + ' Mth' + (n%12>1?'s':'') : '');
+/* paydays are the 25th, or the Friday before if the 25th is a weekend */
+function paydayIn(y, m){ let d = day(y, m, 25); while (d.getDay() === 0 || d.getDay() === 6) d = addDays(d, -1); return d; }
 
-function clone(o){return JSON.parse(JSON.stringify(o));}
-function load(){
-  var s=null;
-  try{s=JSON.parse(localStorage.getItem(KEY));}catch(e){}
-  if(!s||!s.houses||!s.houses.length) s={v:DATA_VERSION,houses:[clone(CROSSHALL)],sel:CROSSHALL.id,settings:clone(DEFAULT_SETTINGS)};
-  if((s.v||1)<2){
-    /* one-off update of figures saved before 24 Nov 2026 */
-    s.settings.rate=5.63; s.settings.solicitor=1616.4; s.settings.compIdx=4;
-    s.houses.forEach(function(h){if(h.id===CROSSHALL.id){h.offer=215000;h.agreed=215000;h.valSel='likely';h.scenario='A';}});
-    s.v=2;
+/* =========================================================================
+   WORKBOOK -> MODEL
+   ========================================================================= */
+function grid(wb, name){
+  const ws = wb.Sheets[name]; if (!ws) return null;
+  return XLSX.utils.sheet_to_json(ws, {header:1, raw:true, defval:null, blankrows:true});
+}
+const g = (G, r, c) => (G[r] && G[r][c] != null) ? G[r][c] : null;
+const C = s => XLSX.utils.decode_col(s);
+function findRow(G, col, pred, from=0){
+  for (let r = from; r < G.length; r++){ const v = txt(g(G,r,col)); if (pred(v)) return r; }
+  return -1;
+}
+const isText = t => v => norm(v) === norm(t);
+const startsText = t => v => norm(v).startsWith(norm(t));
+/* label in column A → value in column B */
+function labelled(G, label){ const r = findRow(G, 0, isText(label)); return r < 0 ? null : g(G, r, 1); }
+/* a table: header row found by its first header; columns matched by header text; stops at a stop row or after `blankStop` empty rows */
+function table(G, firstHeader, stop, warn, label){
+  const h = findRow(G, 0, isText(firstHeader));
+  if (h < 0){ warn.push(`Couldn't find the ${label} table (header "${firstHeader}" in column A)`); return {rows:[], cols:{}}; }
+  const cols = {};
+  (G[h] || []).forEach((v,i) => { if (v != null && txt(v)) cols[norm(v)] = i; });
+  const rows = [];
+  for (let r = h+1; r < G.length; r++){
+    const a = txt(g(G,r,0));
+    if (stop(a)) break;
+    if (/^─{3,}/.test(a)) break;
+    rows.push({r, get:k => { const i = cols[norm(k)]; return i == null ? null : g(G,r,i); }});
   }
-  if(s.v<3){
-    /* one-off update to match the Santander illustration of 25 Nov 2026 */
-    s.settings.rate=5.63; s.settings.fixYrs=3; s.settings.svr=6.75;
-    s.settings.broker=350; s.settings.accountFee=225; s.settings.cashback=250;
-    if(s.settings.sunk===1550) s.settings.sunk=1500;   /* broker fee £50 lower */
-    s.v=3;
+  return {rows, cols, h};
+}
+
+function buildModel(wb){
+  const warn = [];
+  const MP = grid(wb, 'Mortgage Process');
+  if (!MP) throw new Error('No "Mortgage Process" sheet in the workbook');
+
+  /* ---- summary + mortgage ---- */
+  const price = num(labelled(MP,'Agreed price')) || 0;
+  const completion = xlDate(labelled(MP,'Completion date'));
+  if (!completion) warn.push('Completion date (B6) is empty');
+  const valuation = num(labelled(MP,"Lender's valuation")) || price;
+  const depPct = num(labelled(MP,'Deposit %')) ?? .05;
+  const loan = num(labelled(MP,'Loan')) ?? Math.round(Math.min(price,valuation)*(1-depPct)*100)/100;
+  const deposit = price - loan;
+  const rate = (num(labelled(MP,'Fixed rate')) ?? .0563) * 100;
+  const term = num(labelled(MP,'Term (years)')) ?? 35;
+  const monthly = num(labelled(MP,'Monthly payment (fixed)')) ?? Math.round(pmt(loan,rate,term)*100)/100;
+  const fixEnds = xlDate(labelled(MP,'Fix ends'));
+  const svr = (num(labelled(MP,'Then Santander variable rate (today)')) ?? .0675) * 100;
+  let firstPayD = xlDate(labelled(MP,'First payment taken'));
+  let firstPayA = num(labelled(MP,'First payment amount'));
+  if (completion && !firstPayD){   /* same rule as the sheet: the 1st of next month, or a month later if that's under 2 weeks away */
+    const payDay = num(labelled(MP,'Payment day each month')) || 1;
+    firstPayD = day(completion.getFullYear(), completion.getMonth()+1, payDay);
+    if ((firstPayD - completion)/864e5 < 14) firstPayD = day(completion.getFullYear(), completion.getMonth()+2, payDay);
   }
-  for(var k in DEFAULT_SETTINGS) if(s.settings[k]===undefined) s.settings[k]=DEFAULT_SETTINGS[k];
-  if(!s.houses.some(function(h){return h.id===s.sel;})) s.sel=s.houses[0].id;
-  return s;
-}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(ST));}catch(e){}}
-function H(){for(var i=0;i<ST.houses.length;i++) if(ST.houses[i].id===ST.sel) return ST.houses[i];return ST.houses[0];}
-function S(){return ST.settings;}
+  if (completion && firstPayA == null){
+    const days = new Date(completion.getFullYear(), completion.getMonth()+1, 0).getDate() - completion.getDate() + 1;
+    firstPayA = monthly + Math.round(loan*rate/100/365*days*100)/100;
+  }
+  const sheetHave = num(labelled(MP,"Money we'll have by completion"));
 
-/* ═════════════ FORMAT ═════════════ */
-function gbp(n){var r=Math.round(n);return (r<0?'−':'')+'£'+Math.abs(r).toLocaleString('en-GB');}
-function gbpk(n){var a=Math.abs(n)/1000;return (n<0?'−':'')+'£'+(a>=100?a.toFixed(0):a.toFixed(1))+'k';}
-function kShort(n){return '£'+(n/1000).toLocaleString('en-GB',{maximumFractionDigits:1})+'k';}
-function pct(n){return (Math.round(n*100)/100).toFixed(2)+'%';}
-function monthLabel(off){var t=START.m+off;return MONTHS[t%12]+' '+(START.y+Math.floor(t/12));}
-function ym(off){var t=START.m+off;return MONTHS[t%12]+' '+String(START.y+Math.floor(t/12)).slice(2);}
-function yrsMths(n){var y=Math.floor(n/12),m=n%12;return y+' yrs'+(m?' '+m+' mth'+(m>1?'s':''):'');}
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  /* ---- savings now ---- */
+  const sv = table(MP, 'Account', a => norm(a) === 'total', warn, 'SAVINGS NOW');
+  const accounts = sv.rows.filter(x => txt(x.get('Account'))).map(x => ({n:txt(x.get('Account')), a:num(x.get('Balance')) || 0, d:xlDate(x.get('As at'))}));
+  const startDate = (accounts.find(a => a.d) || {}).d || today();
+  const startBal = sum(accounts.map(a => a.a));
+  const lisa = sum(accounts.filter(a => /lisa|lifetime/i.test(a.n)).map(a => a.a));
 
-/* ═════════════ MATHS ═════════════ */
-function payment(P,rate,yrs){
-  var r=rate/1200,n=yrs*12;
-  if(P<=0) return 0;
-  if(r===0) return P/n;
-  return P*r/(1-Math.pow(1+r,-n));
-}
-function balanceAfter(P,rate,yrs,months,extra){
-  var r=rate/1200,m=payment(P,rate,yrs),b=P;
-  for(var i=0;i<months&&b>0;i++){b=b*(1+r)-m-(extra||0);}
-  return Math.max(0,b);
-}
-function payoff(P,rate,yrs,extra){
-  var r=rate/1200,m=payment(P,rate,yrs),b=P,n=0,I=0;
-  while(b>0.005&&n<1200){var i=b*r;I+=i;b=b+i-m-extra;n++;}
-  return {months:n,interest:I};
-}
-function valuation(h){
-  return h.valSel==='worst'?h.vWorst:h.valSel==='best'?h.vBest:h.valSel==='custom'?(h.valCustom||h.vLikely):h.vLikely;
-}
-function fees(s){return s.broker+(s.accountFee||0)+s.solicitor+s.survey+s.removals+s.valuation+s.otherFees;}
-/* months of fixed-rate payments: completion is at the end of month compIdx+1, the fix ends Mar 2030 */
-function fixMonths(s){return Math.max(0,FIX_END_OFF-(s.compIdx+1));}
-function paydays(s){return s.compIdx+1;}            /* completion at month end → that month's payday counts */
-function available(s){return s.savings-s.ringfenced+s.monthly*paydays(s);}
+  /* ---- paydays ---- */
+  const pd = table(MP, 'Payday', a => !a, warn, 'SAVINGS EACH PAYDAY');
+  const paydays = pd.rows.map(x => ({n:txt(x.get('Payday')), d:xlDate(x.get('Date')), a:num(x.get('Saved')) || 0})).filter(p => p.d);
 
-/* Everything for one price / valuation pair */
-function calc(price,V,s){
-  var lend=0.95*Math.min(price,V);
-  var capped=lend>s.maxLoan;
-  var loan=Math.min(lend,s.maxLoan);
-  var fromCash=price-loan;                         /* deposit + any valuation gap */
-  var f=fees(s);
-  var need=fromCash+f;
-  var lisaUsed=Math.min(s.lisa,fromCash);
-  var lisaStuck=s.lisa-lisaUsed;                   /* LISA can't pay fees */
-  var have=available(s);
-  var left=have-lisaStuck-need;
-  var movingIn=s.ringfenced+Math.max(0,left);
-  var status=left<0?'red':(movingIn<s.keep?'amber':'green');
-  return {price:price,V:V,loan:loan,capped:capped,fromCash:fromCash,deposit:0.05*Math.min(price,V),
-          gap:Math.max(0,price-V),fees:f,need:need,have:have,left:left,movingIn:movingIn,status:status,
-          lisaUsed:lisaUsed,lisaStuck:lisaStuck,ltvPrice:loan/price};
-}
-/* Highest price that still leaves enough for the moving-in target */
-function maxOffer(V,s){
-  var c=available(s)-fees(s)-Math.max(0,s.keep-s.ringfenced);
-  if(c<=0) return 0;
-  var p=(20*c<=V)?20*c:c+0.95*V;
-  /* respect DIP cap: loan never above maxLoan */
-  if(0.95*Math.min(p,V)>s.maxLoan){ p=Math.min(p,c+s.maxLoan); }
-  return Math.floor(p/100)*100;
-}
-function scenarioPrice(h,V){
-  if(h.offer<=V) return h.offer;
-  if(h.scenario==='B') return V;
-  if(h.scenario==='C') return Math.round((h.offer+V)/2);
-  return h.offer;
+  /* ---- money coming in ---- */
+  const mi = table(MP, 'From', startsText('Total received'), warn, 'MONEY COMING IN');
+  const moneyIn = mi.rows.filter(x => txt(x.get('From')) && num(x.get('Amount')))
+    .map(x => ({f:txt(x.get('From')), d:xlDate(x.get('Date')), s:txt(x.get('Status')) || 'Expected', u:txt(x.get('Can be used for')) || 'Anything',
+                a:num(x.get('Amount')), n:txt(x.get('Notes'))}));
+
+  /* ---- buying costs ---- */
+  const bc = table(MP, 'Item', a => norm(a) === 'total', warn, 'BUYING COSTS');
+  if (bc.h >= 0 && bc.cols['due'] == null) warn.push('No "Due" column in Buying costs yet. Dates for costs are estimated from "When"');
+  const costs = bc.rows.filter(x => txt(x.get('Item')))
+    .map(x => ({i:txt(x.get('Item')), t:txt(x.get('Type')) || 'Other', w:txt(x.get('When')), to:txt(x.get('Paid to')),
+                a:num(x.get('Estimate')) ?? (/deposit/i.test(txt(x.get('Type'))) ? deposit : 0), inc:!/^no$/i.test(txt(x.get('Include?'))), due:xlDate(x.get('Due')), n:txt(x.get('Notes'))}));
+
+  /* ---- money going out ---- */
+  const mo = table(MP, 'What', startsText('Spent so far'), warn, 'MONEY GOING OUT');
+  const out = mo.rows.filter(x => txt(x.get('What')) && num(x.get('Amount')))
+    .map(x => ({w:txt(x.get('What')), d:xlDate(x.get('Date')), s:txt(x.get('Status')) || 'Paid',
+                cost:txt(x.get('Buying cost (pick if it is one)')) || txt(x.get('Buying cost')), a:num(x.get('Amount')),
+                t:txt(x.get('Type')) || 'Other', from:txt(x.get('Paid from')), n:txt(x.get('Notes'))}));
+  for (const o of out) o.hist = !!(o.d && o.d <= startDate);   /* already out of the opening balance */
+  for (const c of costs){
+    const mine = out.filter(o => o.cost && norm(o.cost) === norm(c.i));
+    c.logged = sum(mine.map(o => o.a));
+    c.paid = sum(mine.filter(o => /^paid$/i.test(o.s)).map(o => o.a));
+    c.left = c.inc ? Math.max(0, c.a - c.logged) : 0;
+  }
+
+  /* ---- plans ---- */
+  const PL = grid(wb, 'Plans');
+  let plans = [];
+  if (!PL) warn.push('No "Plans" sheet yet, so no plans to show');
+  else {
+    const pt = table(PL, 'Plan', startsText('Plans switched on'), warn, 'Plans');
+    plans = pt.rows.filter(x => txt(x.get('Plan')))
+      .map((x,i) => ({id:i, p:txt(x.get('Plan')), area:txt(x.get('Area')), d:xlDate(x.get('Month')), a:num(x.get('Estimate')),
+                      inc:txt(x.get('Include?')) || 'No', from:txt(x.get('Paid from')) || 'Savings', n:txt(x.get('Notes'))}));
+  }
+
+  /* ---- FH Monthly Bills ---- */
+  const MB = grid(wb, 'FH Monthly Bills');
+  let monthlyBills = null;
+  if (!MB) warn.push('No "FH Monthly Bills" sheet');
+  else monthlyBills = parseMonthly(MB, warn, monthly);
+
+  return {price, completion, valuation, loan, deposit, depPct, rate, term, monthly, fixEnds, svr, firstPayD, firstPayA, sheetHave,
+          accounts, startDate, startBal, lisa, paydays, moneyIn, costs, out, plans, mb:monthlyBills, warn};
 }
 
-/* ═════════════ STATE SETTERS ═════════════ */
-function setHouse(k,v){var h=H();if(isNaN(v)&&typeof v==='number')return;h[k]=v;save();renderAll();}
-function setS(k,v){if(typeof v==='number'&&isNaN(v))return;S()[k]=v;save();renderAll();}
-function selectHouse(id){ST.sel=id;save();renderAll();}
-function resetSettings(){if(!confirm('Reset money, mortgage and cost settings to the defaults? Your houses stay as they are.'))return;ST.settings=clone(DEFAULT_SETTINGS);save();renderAll();}
-
-/* ═════════════ INPUT BUILDERS ═════════════ */
-function fieldHTML(key,label,small,opts){
-  opts=opts||{};
-  var v=S()[key];
-  var pre=opts.suf?'':'<span>£</span>';
-  var suf=opts.suf?'<span class="suf">'+opts.suf+'</span>':'';
-  var lock=opts.locked?' locked':'';
-  var dis=opts.locked?' disabled':'';
-  return '<div class="field"><label for="f-'+key+'">'+label+(small?'<small>'+small+'</small>':'')+'</label>'
-    +'<div class="inbox'+lock+'">'+pre+'<input type="number" id="f-'+key+'" value="'+(opts.locked?opts.value:v)+'" step="'+(opts.step||1)+'"'+dis
-    +' onchange="setS(\''+key+'\',+this.value)">'+suf+'</div></div>';
-}
-function buildFields(){
-  document.getElementById('money-fields').innerHTML=
-     fieldHTML('savings','Savings &amp; gifts','As at 25 Nov · loans back, all gifts in')
-    +fieldHTML('lisa','of which LISA','Price only, can’t pay fees')
-    +fieldHTML('ringfenced','Ring-fenced (Dad)','House things only, never deposit or fees')
-    +fieldHTML('monthly','Saved each payday','25th of each month');
-  document.getElementById('mort-fields').innerHTML=
-     fieldHTML('rate','Initial rate','Santander illustration 25 Nov · fixed to 2 Mar 2030',{suf:'%',step:0.01})
-    +fieldHTML('fixYrs','Fixed for','Label only · fix ends 2 Mar 2030 whatever the completion date',{suf:'yrs'})
-    +fieldHTML('refix','New-deal rate after fix','Your guess (estimate)',{suf:'%',step:0.01})
-    +fieldHTML('svr','Standard rate','Santander SVR, currently 6.75%',{suf:'%',step:0.01})
-    +fieldHTML('maxLoan','Max borrowing','From the DIP',{step:500});
-  document.getElementById('cost-fields').innerHTML=
-     fieldHTML('broker','Broker fee','EMS · on application · per illustration')
-    +fieldHTML('accountFee','Mortgage account fee','Santander · on completion, or defer to the end',{step:0.01})
-    +fieldHTML('solicitor','Solicitor &amp; searches','Gorvins quote · incl. VAT, searches, LISA fee')
-    +fieldHTML('survey','Survey','RICS Level 3')
-    +fieldHTML('removals','Removals')
-    +fieldHTML('valuation','Lender valuation','Free with Santander')
-    +fieldHTML('otherFees','Anything else')
-    +fieldHTML('stamp','Stamp duty','First-time buyer',{locked:true,value:0})
-    +'<div class="divider"></div>'
-    +fieldHTML('cashback','Cashback','Paid on completion')
-    +fieldHTML('keep','Moving-in target','Incl. the ring-fenced money')
-    +fieldHTML('sunk','Lost if you walk away','Survey, broker, searches');
-  document.getElementById('run-fields').innerHTML=
-     '<div class="field"><label>Council tax<small>From the house · edit in Houses</small></label><div class="inbox locked"><span>£</span><input type="number" id="f-ct" disabled></div></div>'
-    +fieldHTML('energy','Energy')
-    +fieldHTML('water','Water','United Utilities average')
-    +fieldHTML('insurance','Home insurance','Buildings &amp; contents');
-}
-
-/* ═════════════ RENDER ═════════════ */
-function renderAll(){
-  var h=H(),s=S();
-  var V=valuation(h);
-
-  /* house select */
-  var sel=document.getElementById('house-select');
-  sel.innerHTML=ST.houses.map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===ST.sel?' selected':'')+'>'+esc(x.name)+'</option>';}).join('');
-
-  /* hero */
-  var parts=h.name.trim().split(' ');
-  var last=parts.length>1?parts.pop():'';
-  document.getElementById('h-title').innerHTML=esc(parts.join(' '))+(last?' <span>'+esc(last)+'</span>':'');
-  document.getElementById('h-sub').textContent=(h.address?h.address+' · ':'')+'Asking '+gbp(h.asking);
-  document.getElementById('h-chips').innerHTML=(h.agreed?'<span class="chip c-green">Agreed '+gbp(h.agreed)+'</span>':'')+'<span class="chip c-blue">Santander '+pct(s.rate)+' · '+s.fixYrs+'-yr fix</span><span class="chip c-grey">5% deposit</span><span class="chip c-grey">First-time buyers</span>';
-
-  /* offer slider */
-  var lo=Math.floor((h.asking*0.85)/5000)*5000, hi=Math.ceil((h.asking*1.08)/5000)*5000;
-  lo=Math.min(lo,Math.floor(h.offer/5000)*5000); hi=Math.max(hi,Math.ceil(h.offer/5000)*5000);
-  var r=document.getElementById('offer-range'); r.min=lo; r.max=hi; r.value=h.offer;
-  document.getElementById('offer-min').textContent=kShort(lo);
-  document.getElementById('offer-mid').textContent=kShort(Math.round((lo+hi)/2/1000)*1000);
-  document.getElementById('offer-max').textContent=kShort(hi);
-  document.getElementById('offer-val').textContent=gbp(h.offer);
-  var oi=document.getElementById('offer-in'); if(document.activeElement!==oi) oi.value=h.offer;
-  var diff=h.offer-h.asking;
-  document.getElementById('asking-note').textContent='Asking '+gbp(h.asking)+(diff===0?' · at asking':' · '+(diff>0?'+':'−')+gbp(Math.abs(diff))+(diff>0?' over':' under'));
-
-  /* valuation */
-  document.getElementById('val-val').textContent=gbp(V);
-  var segs=[['worst','Worst',h.vWorst],['likely','Likely',h.vLikely],['best','Best',h.vBest],['custom','Custom',h.valCustom]];
-  document.getElementById('val-seg').innerHTML=segs.map(function(x){
-    return '<button class="segbtn'+(h.valSel===x[0]?' on':'')+'" onclick="setHouse(\'valSel\',\''+x[0]+'\')"><span class="l">'+x[1]+'</span><span class="n">'+(x[0]==='custom'&&h.valSel!=='custom'?'…':kShort(x[2]||0))+'</span></button>';
-  }).join('');
-  document.getElementById('custom-row').style.display=h.valSel==='custom'?'flex':'none';
-  var vc=document.getElementById('val-custom'); if(document.activeElement!==vc) vc.value=h.valCustom||h.vLikely;
-
-  /* completion */
-  var cr=document.getElementById('comp-range'); cr.max=13; cr.value=s.compIdx;
-  document.getElementById('comp-val').textContent=monthLabel(s.compIdx+1);
-  document.getElementById('comp-scale').innerHTML='<span>'+ym(1)+'</span><span>'+ym(7)+'</span><span>'+ym(14)+'</span>';
-  document.getElementById('money-sum').innerHTML=
-     row('Paydays to completion',paydays(s)+' × '+gbp(s.monthly))
-    +row('For deposit &amp; fees',gbp(available(s)),'t-blue')
-    +row('Ring-fenced for the house',gbp(s.ringfenced));
-
-  /* terms / overpay */
-  document.getElementById('termA').value=s.termA; document.getElementById('termA-val').textContent=s.termA+' yrs';
-  document.getElementById('termB').value=s.termB; document.getElementById('termB-val').textContent=s.termB+' yrs';
-  document.getElementById('overpay').value=s.overpay; document.getElementById('over-val').textContent=gbp(s.overpay);
-  document.getElementById('over-on').innerHTML=['A','B'].map(function(t){
-    return '<button class="segbtn'+(s.overOn===t?' on':'')+'" onclick="setS(\'overOn\',\''+t+'\')"><span class="l">Apply to</span><span class="n">Term '+t+'</span></button>';
-  }).join('');
-
-  /* keep typed fields in sync */
-  ['savings','lisa','ringfenced','monthly','rate','fixYrs','refix','svr','maxLoan','broker','accountFee','solicitor','survey','removals','valuation','otherFees','cashback','keep','sunk','energy','water','insurance'].forEach(function(k){
-    var el=document.getElementById('f-'+k); if(el&&document.activeElement!==el) el.value=s[k];
+function parseMonthly(G, warn, mortgage){
+  /* three side-by-side blocks (ATO, Joint, ALH), each starting at a "Payee / SP" header */
+  let hr = -1, cols = [];
+  for (let r = 0; r < Math.min(G.length, 120) && hr < 0; r++){
+    const hits = []; (G[r]||[]).forEach((v,c) => { if (txt(v) === 'Payee / SP') hits.push(c); });
+    if (hits.length >= 3){ hr = r; cols = hits.slice(0,3); }
+  }
+  if (hr < 0){ warn.push('FH Monthly Bills: couldn\'t find the "Payee / SP" headers'); return null; }
+  const who = ['ATO','JNT','ALH'], bills = {ATO:[], JNT:[], ALH:[]};
+  cols.forEach((c0, k) => {
+    for (let r = hr+1; r < G.length; r++){
+      const name = txt(g(G,r,c0)); if (!name) continue;
+      if (/^notes$/i.test(name)) break;
+      const over = num(g(G,r,c0+4)), base = num(g(G,r,c0+2));   /* "£" override column wins, else the planned amount */
+      let a = over != null ? over : base;
+      if (a == null && /mortgage/i.test(name) && !/protection/i.test(name)) a = mortgage;   /* linked cell not worked out yet */
+      if (a) bills[who[k]].push({p:name, d:txt(g(G,r,c0+1)), a});
+    }
   });
-  document.getElementById('f-ct').value=Math.round(h.councilTax/12);
-
-  renderMain(h,s,V);
+  /* pots: label in a block's first column, amount in its last (+5) column */
+  const pot = (k, label) => { const c0 = cols[k]; for (let r = 0; r < hr; r++) if (norm(g(G,r,c0)) === norm(label)) return num(g(G,r,c0+5)) || 0; return 0; };
+  const office = pot(0,'Office'), beauty = pot(2,'Beauty'), savings = pot(1,'Savings');
+  const potNames = ['Shopping','Petrol','Bobby','Joint Purchases','Home Maintenance'];
+  const pots = potNames.map(n => ({n, a:pot(1,n)})).filter(p => p.a);
+  /* pay rise panel: "Pay rise (0% to 8%)" row → ATO/ALH picks; take-home table under "Pay rise" / "ATO take-home" */
+  let rc = -1, rr = -1;
+  for (let r = 0; r < G.length && rr < 0; r++) (G[r]||[]).forEach((v,c) => { if (rr < 0 && /^pay rise \(/i.test(txt(v))){ rr = r; rc = c; } });
+  const pickA = rr >= 0 ? num(g(G,rr,rc+1)) : 0, pickL = rr >= 0 ? num(g(G,rr,rc+2)) : 0;
+  let th = -1, tc0 = -1;
+  for (let r = 0; r < G.length && th < 0; r++) (G[r]||[]).forEach((v,c) => { if (th < 0 && norm(v) === 'atotakehome'){ th = r; tc0 = c - 1; } });
+  const take = [];
+  if (th >= 0) for (let r = th+1; r < G.length; r++){
+    const rise = num(g(G,r,tc0)); if (rise == null) break;
+    take.push({rise, ATO:num(g(G,r,tc0+1)), ALH:num(g(G,r,tc0+3))});
+  }
+  if (!take.length) warn.push('FH Monthly Bills: take-home table not found');
+  else if (take.some(x => x.ATO == null || x.ALH == null)){ warn.push('FH Monthly Bills: take-home figures are blank. Open FH Finances in Excel and save it so they get worked out'); take.length = 0; }
+  return {bills, office, beauty, savings, pots, pickA:pickA ?? 0, pickL:pickL ?? 0, take};
 }
 
-function row(k,v,cls){return '<div class="row"><span class="k">'+k+'</span><span class="v'+(cls?' '+cls:'')+'">'+v+'</span></div>';}
-function kpi(l,n,sub,cls,state){return '<div class="kpi'+(state?' '+state:'')+'"><div class="l">'+l+'</div><div class="n '+(cls||'')+'">'+n+'</div><div class="s">'+sub+'</div></div>';}
-function statusChip(c){
-  if(c.status==='red') return '<span class="chip c-red">'+gbp(-c.left)+' short</span>';
-  if(c.status==='amber') return '<span class="chip c-amber">Eats moving-in money</span>';
-  return '<span class="chip c-green">Comfortable</span>';
+/* =========================================================================
+   MICROSOFT SIGN-IN + ONEDRIVE  (same pattern as the Bills page)
+   ========================================================================= */
+let pca = null, account = null, MODEL = null, FILE_META = null;
+async function initAuth(){
+  pca = new msal.PublicClientApplication({
+    auth: { clientId: CLIENT_ID, authority: AUTHORITY, redirectUri: location.origin + location.pathname, navigateToLoginRequestUrl: false },
+    cache: { cacheLocation: 'localStorage' }
+  });
+  await pca.initialize();
+  const res = await pca.handleRedirectPromise();
+  if (res && res.account) pca.setActiveAccount(res.account);
+  account = pca.getActiveAccount() || pca.getAllAccounts()[0] || null;
+  if (account) pca.setActiveAccount(account);
 }
-function leftCls(c){return c.status==='red'?'t-red':c.status==='amber'?'t-amber':'t-green';}
+async function token(){
+  try { return (await pca.acquireTokenSilent({scopes:SCOPES, account})).accessToken; }
+  catch (e) {
+    if (e instanceof msal.InteractionRequiredAuthError || /interaction|login_required|consent/i.test(e.errorCode||'')){
+      await pca.acquireTokenRedirect({scopes:SCOPES, account}); return new Promise(()=>{});
+    }
+    throw e;
+  }
+}
+async function graph(path, tk){
+  const r = await fetch(GRAPH + path, {headers:{Authorization:'Bearer '+tk}});
+  if (!r.ok){ const err = new Error(`Microsoft Graph ${r.status}`); err.status = r.status; throw err; }
+  return r.json();
+}
+function cleanPath(p){
+  if (!p) return null;
+  let s = String(p).trim().replace(/^["']|["']$/g,'').replace(/\\/g,'/');
+  const i = s.toLowerCase().lastIndexOf('/onedrive');
+  if (i >= 0) s = s.slice(s.indexOf('/', i+1));
+  if (!/\.xlsx$/i.test(s)) s = s.replace(/\/+$/,'') + '/' + FILE_NAME;
+  return s.startsWith('/') ? s : '/' + s;
+}
+async function findFile(tk){
+  const id = localStorage.getItem(LS_FILE_ID);
+  if (id){ try { return await graph(`/me/drive/items/${encodeURIComponent(id)}`, tk); } catch(e){ if (e.status !== 404) throw e; localStorage.removeItem(LS_FILE_ID); } }
+  const paths = [cleanPath(localStorage.getItem(LS_PATH)), DEFAULT_PATH, `/${FILE_NAME}`, `/Documents/${FILE_NAME}`].filter(Boolean);
+  for (const p of paths){
+    try { return await graph(`/me/drive/root:${encodeURI(p)}`, tk); }
+    catch(e){ if (e.status !== 404) throw e; }
+  }
+  const s = await graph(`/me/drive/root/search(q='${encodeURIComponent(FILE_NAME.replace(/\.xlsx$/,''))}')?$select=id,name,lastModifiedDateTime&$top=50`, tk);
+  const hits = (s.value||[]).filter(f => (f.name||'').toLowerCase() === FILE_NAME.toLowerCase())
+                            .sort((a,b) => new Date(b.lastModifiedDateTime) - new Date(a.lastModifiedDateTime));
+  if (!hits.length){ const e = new Error('notfound'); e.notFound = true; throw e; }
+  return graph(`/me/drive/items/${encodeURIComponent(hits[0].id)}`, tk);
+}
+async function loadFromOneDrive(){
+  showGate('loading', 'Fetching FH Finances.xlsx From OneDrive…');
+  try {
+    const tk = await token();
+    const meta = await findFile(tk);
+    localStorage.setItem(LS_FILE_ID, meta.id);
+    const url = meta['@microsoft.graph.downloadUrl'];
+    const r = url ? await fetch(url) : await fetch(`${GRAPH}/me/drive/items/${encodeURIComponent(meta.id)}/content`, {headers:{Authorization:'Bearer '+tk}});
+    if (!r.ok) throw new Error('Download Failed (' + r.status + ')');
+    FILE_META = {name:meta.name, modified:new Date(meta.lastModifiedDateTime), source:'onedrive'};
+    useWorkbook(await r.arrayBuffer());
+  } catch (e) {
+    console.error(e);
+    if (e.notFound) return showGate('notfound');
+    if (e.status === 401 || e.status === 403) return showGate('signin', null, 'Microsoft Said No Access (' + e.status + '). Try Signing In Again.');
+    showGate('error', null, 'Couldn\'t Load The Workbook: ' + (e.message || String(e)));
+  }
+}
+function useWorkbook(buf){
+  const wb = XLSX.read(buf, {type:'array', cellDates:false});
+  try { MODEL = buildModel(wb); }
+  catch (e) { console.error(e); return showGate('error', null, 'That Workbook Doesn\'t Look Like FH Finances: ' + e.message); }
+  $('gate').classList.add('hide'); $('dash').classList.remove('hide');
+  if (!UI.month) UI.month = mid(today());
+  render();
+}
 
-function renderMain(h,s,V){
-  var price=scenarioPrice(h,V);
-  var c=calc(price,V,s);
-  var gap=h.offer>V;
-  var compM=monthLabel(s.compIdx+1);
-  var monthlyA=payment(c.loan,s.rate,s.termA), monthlyB=payment(c.loan,s.rate,s.termB);
-  var ct=h.councilTax/12;
-  var bills=ct+s.energy+s.water+s.insurance;
-  var o='';
+/* =========================================================================
+   GATE
+   ========================================================================= */
+function showGate(kind, msg, err){
+  $('dash').classList.add('hide'); $('gate').classList.remove('hide');
+  const e = err ? `<div class="err">${esc(err)}</div>` : '';
+  const fileBtn = `<button class="secondary" data-act="file">Or Open The File From This Device</button>`;
+  let h = '';
+  if (kind === 'loading') h = `<div class="spin"></div><p>${esc(msg)}</p>`;
+  else if (kind === 'signin') h = `<h2>Connect To OneDrive</h2><p>Sign In With The Microsoft Account That Holds <b>${FILE_NAME}</b>. If You've Already Signed In On The Bills Page, This Is Usually Skipped.</p>${e}<button class="primary" data-act="signin">Sign In With Microsoft</button>${fileBtn}`;
+  else if (kind === 'notfound') h = `<h2>Can't Find ${FILE_NAME}</h2><p>Signed In As ${esc(account && account.username)}, But ${FILE_NAME} Isn't At ${DEFAULT_PATH}. Enter Its Location In OneDrive (Or Paste The Path From File Explorer):</p><input type="text" id="pathIn" placeholder="${DEFAULT_PATH}" value="${esc(localStorage.getItem(LS_PATH)||'')}"><button class="primary" data-act="path">Look Here</button><button class="secondary" data-act="retry">Try Search Again</button><br>${fileBtn}<br><button class="secondary" data-act="signout">Use A Different Microsoft Account</button>`;
+  else h = `<h2>Something Went Wrong</h2>${e}<button class="primary" data-act="retry">Try Again</button>${fileBtn}<br><button class="secondary" data-act="signout">Sign Out</button>`;
+  $('gateBody').innerHTML = h;
+}
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act;
+  if (act === 'signin') { try { await pca.loginRedirect({scopes:SCOPES, prompt:'select_account'}); } catch(e){ showGate('signin', null, e.message); } }
+  if (act === 'retry' || act === 'refresh') loadFromOneDrive();
+  if (act === 'file')   $('fileIn').click();
+  if (act === 'path')   { const v = $('pathIn').value.trim(); if (v) localStorage.setItem(LS_PATH, v); localStorage.removeItem(LS_FILE_ID); loadFromOneDrive(); }
+  if (act === 'signout'){ localStorage.removeItem(LS_FILE_ID); localStorage.removeItem(LS_PATH); if (account) await pca.logoutRedirect({account, postLogoutRedirectUri: location.origin + location.pathname}); else showGate('signin'); }
+});
+$('fileIn').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  FILE_META = {name:f.name, modified:new Date(f.lastModified), source:'device'};
+  try { useWorkbook(await f.arrayBuffer()); } catch(err){ showGate('error', null, 'Couldn\'t Read That File: ' + err.message); }
+  e.target.value = '';
+});
 
-  /* warnings */
-  if(s.compIdx+1>=7) o+='<div class="banner c-red">Santander’s illustration is only valid if the loan completes before '+OFFER_VALID+'. A '+compM+' completion is after that, so the rate and terms would need re-confirming with John.</div>';
-  else if(s.compIdx+1===6) o+='<div class="banner c-amber">Completing in May 2027 is tight: Santander’s illustration is only valid if the loan completes before '+OFFER_VALID+'.</div>';
-  if(c.capped) o+='<div class="banner c-amber">The loan would be above your DIP maximum of '+gbp(s.maxLoan)+'. The extra has been added to the cash needed.</div>';
+/* =========================================================================
+   STATE (page-only; plan switches are not saved)
+   ========================================================================= */
+let UI = {termB:30, over:150, riseA:null, riseL:null, month:null};
+try { Object.assign(UI, JSON.parse(localStorage.getItem(LS_UI)) || {}); } catch(e){}
+UI.month = null;
+const saveUI = () => { try { localStorage.setItem(LS_UI, JSON.stringify({termB:UI.termB, over:UI.over, riseA:UI.riseA, riseL:UI.riseL})); } catch(e){} };
+let PLAN_OVERRIDE = {};   /* id -> true/false while trying things out */
+
+/* =========================================================================
+   SUMS  (mirrors the formulas in Mortgage Process)
+   ========================================================================= */
+const isDad = u => /moving in only/i.test(u);
+const isAfter = s => /after completion/i.test(s);
+const isPaid = s => /^paid$/i.test(s);
+function planOn(p){ if (/^done$/i.test(p.inc)) return false; return p.id in PLAN_OVERRIDE ? PLAN_OVERRIDE[p.id] : /^yes$/i.test(p.inc); }
+
+function calc(){
+  const M = MODEL, comp = M.completion || today();
+  const byComp = d => !d || d <= comp;
+  const pays = M.paydays.filter(p => p.d <= comp);
+  const famIn = M.moneyIn.filter(m => !isAfter(m.s) && byComp(m.d) && !(m.d && m.d <= M.startDate && /received/i.test(m.s)));
+  const outBy = M.out.filter(o => !o.hist && !o.cost && byComp(o.d));
+  const have = M.startBal + sum(pays.map(p => p.a)) + sum(famIn.map(m => m.a)) - sum(outBy.map(o => o.a));
+  const costLeft = sum(M.costs.map(c => c.left));
+  const left = have - costLeft;
+  const dad = sum(famIn.filter(m => isDad(m.u)).map(m => m.a));
+  const cashback = sum(M.moneyIn.filter(m => isAfter(m.s)).map(m => m.a));
+  const laterIn = M.moneyIn.filter(m => !isAfter(m.s) && m.d && m.d > comp);
+  const laterOut = M.out.filter(o => !o.hist && !o.cost && o.d && o.d > comp);
+  const plans = M.plans.map(p => ({...p, on:planOn(p)}));
+  const onP = plans.filter(p => p.on);
+  const planT = sum(onP.map(p => p.a || 0));
+  const dadPlans = sum(onP.filter(p => /dad/i.test(p.from)).map(p => p.a || 0));
+  const afterBuy = left + cashback + sum(laterIn.map(m => m.a)) - sum(laterOut.map(o => o.a));
+  const spare = afterBuy - planT;
+  const spentPaid = M.out.filter(o => isPaid(o.s));
+  return {comp, pays, famIn, outBy, have, costLeft, left, dad, cashback, laterIn, laterOut, plans, onP, planT, dadPlans, afterBuy, spare, spentPaid};
+}
+
+/* estimated date for a buying cost with no Due date */
+function costDate(c, X){
+  if (c.due) return {d:c.due, est:false};
+  const t = today(), comp = X.comp, w = norm(c.w);
+  let d = comp;
+  if (['now','start','application'].includes(w)) d = t;
+  else if (w === 'beforeexchange') d = addDays(comp, -42);
+  else if (w === 'exchange') d = addDays(comp, -21);
+  if (d < t) d = t;
+  return {d, est:true};
+}
+
+/* =========================================================================
+   RENDER
+   ========================================================================= */
+function render(){
+  const M = MODEL, X = calc(), t = today();
+  const days = Math.round((X.comp - t)/864e5);
+  $('sub').textContent = M.completion ? `Completing ${dky(M.completion)} · ${days > 0 ? days + ' Days To Go' : days === 0 ? 'Completion Day' : 'Completed'}` : '';
+
+  /* warnings worth shouting about */
+  let w = '';
+  if (M.sheetHave != null && Math.abs(M.sheetHave - X.have) > 1)
+    w += `<div class="warn"><b>Check:</b> the sheet says ${money(M.sheetHave)} by completion but this page works out ${money(X.have)}. If you've just edited the file in Excel, save it and press Refresh.</div>`;
+  if (X.spare < 0) w += `<div class="warn"><b>Over by ${gbp(-X.spare)}:</b> the plans switched on cost more than is left after buying.</div>`;
+  const noEst = X.onP.filter(p => !p.a);
+  if (noEst.length) w += `<div class="warn"><b>No estimate yet:</b> ${noEst.map(p => esc(p.p)).join(', ')}. Add a figure in the Plans sheet (Estimate column) so it counts.</div>`;
+  $('warns').innerHTML = w;
 
   /* KPIs */
-  var stateLeft=c.status==='red'?'bad':c.status==='amber'?'warn':'good';
-  var leftSub=c.left<0?'You can’t use the ring-fenced '+gbp(s.ringfenced)+' for this'
-             :'Moving-in money '+gbp(c.movingIn)+' with the ring-fenced '+gbp(s.ringfenced)+' (target '+gbp(s.keep)+')';
-  o+='<div class="kpis">'
-    +kpi('Cash needed up front',gbp(c.need),'Deposit '+gbp(c.deposit)+(c.gap&&price>V?' · gap '+gbp(price-V):'')+' · costs '+gbp(c.fees))
-    +kpi('You’ll have by '+compM,gbp(c.have),gbp(s.savings-s.ringfenced)+' now + '+paydays(s)+' paydays','t-blue')
-    +kpi('Left after completion',gbp(c.left),leftSub,leftCls(c),stateLeft)
-    +kpi('Mortgage',gbp(c.loan),(price>V?Math.round(c.ltvPrice*1000)/10+'% of the price · 95% of the valuation':'95% of the price'))
-    +kpi('Each month',gbp(monthlyA+bills),'Mortgage '+gbp(monthlyA)+' + bills '+gbp(bills))
-    +'</div>';
+  const dadLeft = Math.max(0, X.dad - X.dadPlans);
+  const k = [
+    ['Money By Completion', gbp(X.have), `Savings ${gbp(M.startBal)} + ${X.pays.length} Paydays + Family`],
+    ['Still To Pay To Buy', gbp(X.costLeft), `Deposit ${gbp(M.costs.filter(c => /deposit/i.test(c.t)).reduce((s,c)=>s+c.left,0))} + Fees ${gbp(M.costs.filter(c => !/deposit/i.test(c.t)).reduce((s,c)=>s+c.left,0))}`],
+    ['Left After Buying', gbp(X.left), X.dad ? `Incl. Dad's ${gbp(X.dad)} For House Things` : 'The Moving-In Money'],
+    ['Plans Switched On', gbp(X.planT), `${X.onP.length} Of ${X.plans.filter(p => !/^done$/i.test(p.inc)).length} Plans`],
+    ['Spare After Plans', gbp(X.spare), `Incl. ${gbp(X.cashback)} Cashback${dadLeft > 0 ? ' · ' + gbp(dadLeft) + " Of Dad's Unused" : ''}`, X.spare < 0 ? 'bad' : 'hero'],
+    ['Spent So Far', money(sum(X.spentPaid.map(o => o.a))), `${X.spentPaid.length} Payment${X.spentPaid.length === 1 ? '' : 's'} Logged`],
+    ['First Mortgage Payment', gbp(M.firstPayA), M.firstPayD ? `About ${dk(M.firstPayD)} · Then ${money(M.monthly)}/Mo` : '']];
+  $('kpis').innerHTML = k.map(([l,v,n,c]) => `<div class="kpi ${c||''}"><div class="l">${l}</div><div class="v">${v}</div><div class="n">${n}</div></div>`).join('');
 
-  /* OPTIONS */
-  o+='<section>';
-  if(gap){
-    var cA=calc(h.offer,V,s), cB=calc(V,V,s), cC=calc(Math.round((h.offer+V)/2),V,s);
-    o+='<div class="secrow"><h2 class="sech">If it values at '+gbp(V)+'</h2><span class="note">Gap of '+gbp(h.offer-V)+' · mortgage '+gbp(cA.loan)+' and '+gbp(payment(cA.loan,s.rate,s.termA))+'/mo in every option · click one to use it</span></div>';
-    o+='<div class="opts">'
-      +optCard('A','Pay the gap ourselves',cA,'Keep the price and cover the gap from savings.',h.scenario==='A')
-      +optCard('B','Renegotiate to valuation',cB,'Ask the vendor to match the valuation. Their next buyer would hit the same gap.',h.scenario==='B')
-      +optCard('C','Split the gap 50/50',cC,'Meet in the middle at '+gbp(cC.price)+'.',h.scenario==='C')
-      +'<div class="opt static"><div class="opt-h"><span class="opt-letter">D</span><span class="opt-t">Walk away</span></div><span class="chip c-grey">'+gbp(s.sunk)+' lost</span>'
-      +'<div class="note">What’s already spent by the time the valuation lands: usually the survey, the broker fee and the solicitor’s searches. Edit it under Buying costs.</div></div>'
-      +'</div>';
-  }else{
-    o+='<div class="secrow"><h2 class="sech">Valuation covers your offer</h2><span class="note">'+gbp(V)+' valuation · '+gbp(h.offer)+' offer</span></div>';
-    o+='<div class="card" style="border-color:rgba(61,220,132,0.35)"><div class="note">No gap to cover. Santander lends 95% of the price ('+gbp(c.loan)+') and your deposit is the 5% ('+gbp(c.deposit)+'). '
-      +'Pick a lower valuation to see what happens if it comes in under your offer.</div></div>';
-  }
-  o+='</section>';
+  drawWaterfall(X); drawPlans(X); drawCosts(X); drawTimeline(X); drawSpent(X); drawIn(X); drawMonthly(); drawMort();
 
-  /* GRID + MAX OFFER */
-  var step=2500, offers=[];
-  var base=Math.round(h.offer/step)*step;
-  for(var i=-6;i<=2;i++) offers.push(base+i*step);
-  var vals=[h.vWorst,Math.round((h.vWorst+h.vLikely)/2/1000)*1000,h.vLikely,Math.round((h.vLikely+h.vBest)/2/1000)*1000,h.vBest];
-  if(h.valSel==='custom'&&vals.indexOf(V)<0){vals.push(V);}
-  vals=vals.filter(function(v,i,a){return a.indexOf(v)===i;}).sort(function(a,b){return a-b;});
-  var g='<div class="grid"><div class="gh" style="text-align:left">Valued at ↓</div>'+offers.map(function(p){return '<div class="gh'+(p===h.offer?' on':'')+'">'+kShort(p)+'</div>';}).join('');
-  vals.forEach(function(v){
-    var tag=v===h.vWorst?'worst':v===h.vLikely?'likely':v===h.vBest?'best':(v===V&&h.valSel==='custom'?'custom':'');
-    g+='<div class="gr">'+kShort(v)+(tag?'<small>'+tag+'</small>':'')+'</div>';
-    offers.forEach(function(p){
-      var cc=calc(p,v,s);
-      var cl=cc.status==='red'?'g-r':cc.status==='amber'?'g-a':'g-g';
-      var on=(p===h.offer&&v===V)?' g-sel':'';
-      g+='<button class="gc '+cl+on+'" title="Offer '+gbp(p)+', valued '+gbp(v)+': '+gbp(cc.left)+' left" onclick="pickCell('+p+','+v+')">'+gbpk(cc.left)+'</button>';
-    });
+  /* status */
+  const fm = FILE_META;
+  const when = fm ? `${fm.modified.toLocaleDateString('en-GB',{day:'numeric',month:'short'})} ${fm.modified.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}` : '';
+  $('status').innerHTML = `<span>${esc(fm ? fm.name : '')} · Saved ${when}${fm && fm.source==='device' ? ' · Opened From This Device' : ''}${fm && fm.source==='preview' ? ' · Preview' : ''}</span>`
+    + (fm && fm.source==='onedrive' ? `<button data-act="refresh">↻ Refresh</button><button data-act="signout">Sign Out</button>` : fm && fm.source==='preview' ? '' : `<button data-act="retry">Load From OneDrive</button>`)
+    + (M.warn.length ? `<div class="note">${M.warn.map(esc).join('<br>')}</div>` : '');
+}
+
+/* ---------- waterfall ---------- */
+const TYPE_NAME = {deposit:'Deposit', solicitor:'Solicitor', survey:'Survey', broker:'Broker', lender:'Lender Fees', moving:'Moving', tax:'Stamp Duty', other:'Other Costs'};
+function drawWaterfall(X){
+  const M = MODEL, byType = new Map();
+  for (const c of M.costs) if (c.left > 0) byType.set(c.t, (byType.get(c.t)||0) + c.left);
+  const steps = [{l:'By Completion', v:X.have, kind:'total', dad:X.dad, tip:[['Savings Now', M.startBal], ['Paydays', sum(X.pays.map(p=>p.a))], ['Family & Other', sum(X.famIn.map(m=>m.a))], ['Spending Before Then', -sum(X.outBy.map(o=>o.a))]]}];
+  [...byType.entries()].sort((a,b) => b[1]-a[1]).forEach(([t,v]) => steps.push({l:TYPE_NAME[norm(t)] || tc(t), v:-v, kind:'cost',
+      tip:M.costs.filter(c => c.t === t && c.left > 0).map(c => [c.i, -c.left])}));
+  steps.push({l:'Left After Buying', v:X.left, kind:'total', dad:X.dad});
+  if (X.cashback) steps.push({l:'Cashback', v:X.cashback, kind:'in'});
+  const li = sum(X.laterIn.map(m=>m.a)); if (li) steps.push({l:'Money In Later', v:li, kind:'in', tip:X.laterIn.map(m => [m.f, m.a])});
+  const lo = sum(X.laterOut.map(o=>o.a)); if (lo) steps.push({l:'Spent After Keys', v:-lo, kind:'cost', tip:X.laterOut.map(o => [o.w, -o.a])});
+  const ps = X.onP.filter(p => p.a).sort((a,b) => b.a - a.a);
+  const shown = ps.length > 7 ? ps.slice(0,6) : ps, rest = ps.slice(shown.length);
+  for (const p of shown) steps.push({l:p.p, v:-p.a, kind:'plan', dad:/dad/i.test(p.from)});
+  if (rest.length) steps.push({l:`${rest.length} Other Plans`, v:-sum(rest.map(p=>p.a)), kind:'plan', tip:rest.map(p => [p.p, -p.a])});
+  steps.push({l:'Spare', v:X.spare, kind:'total', final:true, dad:Math.max(0, X.dad - X.dadPlans)});
+
+  const el = $('wf'), W = el.clientWidth, H = el.clientHeight, padL = 52, padB = 40, padT = 18, ph = H - padB - padT;
+  let lo2 = 0, hi = 0, run = 0;
+  for (const st of steps){ if (st.kind === 'total') run = st.v; else run += st.v; lo2 = Math.min(lo2, run); hi = Math.max(hi, run, st.kind==='total'?st.v:0); }
+  const stepV = hi > 30000 ? 10000 : 5000, max = Math.ceil(hi/stepV)*stepV || stepV, min = Math.floor(lo2/stepV)*stepV;
+  const y = v => padT + ph - (v-min)/(max-min)*ph;
+  const cw = (W - padL)/steps.length, bw = Math.min(70, cw*.66);
+  let s = ''; run = 0;
+  for (let v = min; v <= max; v += stepV) s += `<line x1="${padL}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?'#2c342d':'#1f2520'}"/><text x="${padL-8}" y="${y(v)+4}" fill="#4c564f" font-size="10.5" text-anchor="end">${gbp(v)}</text>`;
+  steps.forEach((st,i) => {
+    const cx = padL + cw*i + cw/2; let a, b, col;
+    if (st.kind === 'total'){ run = st.v; a = 0; b = st.v; col = st.final ? (st.v < 0 ? COL.out : COL.blue) : COL.have; }
+    else { a = run; b = run + st.v; run = b; col = st.kind==='cost' ? COL.out : st.kind==='in' ? COL.in : (st.dad ? COL.dad : COL.plan); }
+    const top = y(Math.max(a,b)), bot = y(Math.min(a,b));
+    s += `<g class="wfb" data-i="${i}"><rect x="${cx-cw/2}" y="${padT}" width="${cw}" height="${ph+padB}" fill="transparent"/><rect x="${cx-bw/2}" y="${top}" width="${bw}" height="${Math.max(2,bot-top)}" rx="3" fill="${col}"/>`;
+    if (st.kind === 'total' && st.dad > 0 && st.v > 0){ const h = Math.min(bot-top, st.dad/(max-min)*ph); s += `<rect x="${cx-bw/2}" y="${bot-h}" width="${bw}" height="${h}" rx="3" fill="${COL.dad}" opacity=".85"/>`; }
+    if (i < steps.length-1) s += `<line x1="${cx+bw/2}" x2="${cx+cw-bw/2}" y1="${y(run)}" y2="${y(run)}" stroke="#4c564f" stroke-dasharray="3 3"/>`;
+    const isT = st.kind === 'total';
+    s += `<text x="${cx}" y="${top-6}" fill="${isT?'#dde6df':'#7d887f'}" font-size="11" font-weight="${isT?600:400}" text-anchor="middle">${isT ? gbp(st.v) : (st.v>0?'+':'−') + gbp(Math.abs(st.v))}</text>`;
+    const maxCh = Math.max(6, Math.floor(cw/6.2)), lab = st.l.length > maxCh ? st.l.slice(0, maxCh-1) + '…' : st.l;
+    s += `<text x="${cx}" y="${H-padB+16}" fill="${isT?'#dde6df':'#7d887f'}" font-size="11" text-anchor="middle" font-weight="${isT?600:400}">${esc(lab)}</text></g>`;
   });
-  g+='</div>';
-  var keepNeed=Math.max(0,s.keep-s.ringfenced);
-  var mlist=[[h.vWorst,'worst'],[Math.round((h.vWorst+h.vLikely)/2/1000)*1000,''],[h.vLikely,'likely'],[Math.round((h.vLikely+h.vBest)/2/1000)*1000,''],[h.vBest,'best']];
-  var seen={};
-  var mrows=mlist.filter(function(x){if(!x[0]||seen[x[0]])return false;seen[x[0]]=1;return true;}).map(function(x){
-      return row('Valued at '+gbp(x[0])+(x[1]?' <span class="chip c-grey" style="margin-left:6px">'+x[1]+'</span>':''),gbp(maxOffer(x[0],s)));
-    }).join('');
-  o+='<div class="cols2"><section class="card"><div class="secrow"><h2 class="sech">Offer × valuation</h2><span class="note">Money left after completion if you pay the gap · click a cell to use it</span></div>'
-    +'<div class="gridbox">'+g+'</div>'
-    +'<div class="legend"><span class="chip c-green">Moving-in target kept</span><span class="chip c-amber">Eats into moving-in money</span><span class="chip c-red">Short</span><span class="chip c-blue">Outlined = current pick</span></div></section>'
-    +'<section class="card"><div class="secrow"><h2 class="sech">Highest offer you can cover</h2></div>'
-    +'<div class="note" style="margin-bottom:8px">Price you could still complete on at each valuation by '+compM+', keeping '+gbp(keepNeed)+' of savings back so moving-in money reaches '+gbp(s.keep)+'.</div>'
-    +mrows+'<div class="divider"></div>'
-    +'<div class="row"><span class="k t-blue">Safe even at the worst valuation</span><span class="big t-blue" style="font-size:24px">'+gbp(maxOffer(h.vWorst,s))+'</span></div>'
-    +'</section></div>';
-
-  /* MORTGAGE */
-  var overTerm=s.overOn==='B'?s.termB:s.termA;
-  var base0=payoff(c.loan,s.rate,overTerm,0), withO=payoff(c.loan,s.rate,overTerm,s.overpay);
-  var totA=payoff(c.loan,s.rate,s.termA,0).interest, totB=payoff(c.loan,s.rate,s.termB,0).interest;
-  var allowance=c.loan*0.10;
-  var fixM=fixMonths(s);
-  var balFix=balanceAfter(c.loan,s.rate,s.termA,fixM,0);
-  var remYrs=(s.termA*12-fixM)/12;
-  var payRefix=payment(balFix,s.refix,remYrs), paySvr=payment(balFix,s.svr,remYrs);
-  var fixEnd='2 Mar 2030', diary=monthLabel(FIX_END_OFF-6);
-  var dMonthly=monthlyB-monthlyA, dInt=totA-totB;
-  var compareNote;
-  if(s.termA===s.termB) compareNote='Both terms are the same. Move a slider to compare.';
-  else compareNote='Term B costs <b>'+gbp(Math.abs(dMonthly))+(dMonthly>=0?' more':' less')+' a month</b> and <b>'+gbp(Math.abs(dInt))+(dInt>=0?' less':' more')+' interest</b>, if the rate never changed.';
-  o+='<div class="cols3">'
-    +'<section class="card"><h2 class="sech" style="margin-bottom:14px">Compare terms</h2><div class="terms">'
-    +'<div class="term on"><div class="h3">Term A · '+s.termA+' yrs</div><div class="big" style="font-size:24px">'+gbp(monthlyA)+'<span class="unit">/mo</span></div><div class="note" style="margin-top:8px">Interest '+gbp(totA)+'</div></div>'
-    +'<div class="term"><div class="h3">Term B · '+s.termB+' yrs</div><div class="big" style="font-size:24px">'+gbp(monthlyB)+'<span class="unit">/mo</span></div><div class="note" style="margin-top:8px">Interest '+gbp(totB)+'</div></div>'
-    +'</div><div class="note" style="margin-top:12px">'+compareNote+'</div></section>'
-    +'<section class="card"><h2 class="sech" style="margin-bottom:14px">Overpaying '+gbp(s.overpay)+'/mo</h2>'
-    +(s.overpay>0
-      ? row('Mortgage-free in',yrsMths(withO.months))+row('Sooner by',yrsMths(base0.months-withO.months),'t-green')+row('Interest saved',gbp(base0.interest-withO.interest),'t-green')
-      : '<div class="note">Move the overpayment slider to see how much sooner you’d be mortgage-free.</div>')
-    +'<div class="divider"></div><div class="note">Applied to Term '+s.overOn+'. Penalty-free limit is 10% of the balance each calendar year: about '+gbp(allowance)+', or '+gbp(allowance/12)+'/mo'
-    +(s.overpay*12>allowance?'. <span class="t-red">You’re over the limit.</span>':'.')
-    +' Above that, early repayment charges apply: 2% to 2 Mar 2028, 2% to 2 Mar 2029, 1% to 2 Mar 2030.</div></section>'
-    +'<section class="card"><h2 class="sech" style="margin-bottom:14px">When the fix ends</h2>'
-    +'<div class="note" style="margin-bottom:8px">'+pct(s.rate)+' is fixed until <b>'+fixEnd+'</b> (about '+fixM+' payments if you complete in '+compM+'). On Term A you’ll still owe about <b>'+gbp(balFix)+'</b>.</div>'
-    +row('New deal at '+pct(s.refix),gbp(payRefix)+'/mo',payRefix<=monthlyA?'t-green':'t-amber')
-    +row('Standard rate ~'+pct(s.svr),gbp(paySvr)+'/mo','t-red')
-    +'<div class="divider"></div><div class="note">Compared with '+gbp(monthlyA)+' now. Your broker switches you for free. Diarise it for '+diary+'.</div></section>'
-    +'</div>';
-
-  /* CASH + MONTHLY */
-  var fromSav=Math.max(0,Math.min(c.need-c.lisaUsed,c.have-s.lisa));
-  var short=Math.max(0,-c.left);
-  var tot=c.lisaUsed+fromSav+short||1;
-  o+='<div class="cols2e">'
-    +'<section class="card"><h2 class="sech" style="margin-bottom:12px">Where the cash comes from</h2>'
-    +'<div class="stack" role="img" aria-label="LISA '+gbp(c.lisaUsed)+', savings '+gbp(fromSav)+', short '+gbp(short)+'">'
-    +'<div style="width:'+(c.lisaUsed/tot*100)+'%;background:#4a9eff"></div><div style="width:'+(fromSav/tot*100)+'%;background:#2d6fbf"></div><div style="width:'+(short/tot*100)+'%;background:#ff7a7a"></div></div>'
-    +row('<span class="sw" style="background:#4a9eff"></span>LISA → deposit',gbp(c.lisaUsed))
-    +row('<span class="sw" style="background:#2d6fbf"></span>Nationwide, gifts &amp; paydays',gbp(fromSav))
-    +(short>0?row('<span class="sw" style="background:#ff7a7a"></span>Still to find',gbp(short),'t-red'):'')
-    +(c.lisaStuck>0?'<div class="banner c-amber" style="margin-top:8px">'+gbp(c.lisaStuck)+' of the LISA can’t be used: it’s more than the deposit, and the LISA can’t pay fees.</div>':'')
-    +'<div class="divider"></div>'
-    +row('Ring-fenced for the house (Dad)',gbp(s.ringfenced))
-    +row('Cashback after completion','+'+gbp(s.cashback),'t-green')
-    +'<div class="note" style="margin-top:6px">The LISA can only pay towards the price, so it goes on the deposit first. Fees come from Nationwide.</div></section>'
-    +'<section class="card"><h2 class="sech" style="margin-bottom:12px">Each month</h2>'
-    +row('Mortgage · Term A',gbp(monthlyA))
-    +row('Council tax',gbp(ct))
-    +row('Energy',gbp(s.energy))
-    +row('Water',gbp(s.water))
-    +row('Home insurance',gbp(s.insurance))
-    +(s.overpay>0?row('Overpayment (optional)',gbp(s.overpay)):'')
-    +'<div class="divider"></div>'
-    +'<div class="row"><span class="k">Total'+(s.overpay>0?' with overpayment':'')+'</span><span class="big t-blue" style="font-size:24px">'+gbp(monthlyA+bills+s.overpay)+'</span></div>'
-    +'</section></div>';
-
-  o+='<div class="foot">Santander illustration 25 Nov 2026 · EO55H FTB 3 Year Fixed No Fee Purchase Cashback · £204,250 over 35 yrs · '+pct(s.rate)+' fixed to 2 Mar 2030 then SVR 6.75% · £1,113.50/mo · APRC 6.7%<br>No product fee · £225 account fee · £250 cashback on completion · 10% overpayments a calendar year · valid if completing before '+OFFER_VALID+' · DIP 19 Nov 2026 '+gbp(s.maxLoan)+' max<br>Stamp duty £0 as first-time buyers under £300k · Lenders lend 95% of the lower of price and valuation · Gorvins Residential quote 23 Nov 2026 £1,616.40 · Figures are estimates, not advice</div>';
-
-  document.getElementById('main').innerHTML=o;
-}
-function optCard(L,title,c,txt,on){
-  return '<button class="opt'+(on?' on':'')+'" onclick="setHouse(\'scenario\',\''+L+'\')"><div class="opt-h"><span class="opt-letter">'+L+'</span><span class="opt-t">'+title+'</span></div>'
-    +statusChip(c)
-    +'<div class="rows">'+row('Price',gbp(c.price))+row('Cash up front',gbp(c.need))+row('Left over',gbp(c.left),leftCls(c))+'</div>'
-    +'<div class="note">'+txt+'</div></button>';
-}
-function pickCell(p,v){
-  var h=H(); h.offer=p; h.scenario='A';
-  if(v===h.vWorst) h.valSel='worst'; else if(v===h.vLikely) h.valSel='likely'; else if(v===h.vBest) h.valSel='best'; else {h.valSel='custom';h.valCustom=v;}
-  save(); renderAll();
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;
+  el._steps = steps;
 }
 
-/* ═════════════ HOUSES MODAL ═════════════ */
-var HF=[['name','Name','text'],['address','Area & description','text'],['asking','Asking price','num'],['vWorst','Valuation · worst','num'],['vLikely','Valuation · likely','num'],['vBest','Valuation · best','num'],['councilTax','Council tax a year','num'],['agreed','Agreed price (if any)','num']];
-function openModal(){editingId=ST.sel;renderModal();document.getElementById('modal').classList.add('open');}
-function closeModal(){document.getElementById('modal').classList.remove('open');}
-function renderModal(){
-  document.getElementById('house-list').innerHTML=ST.houses.map(function(x){
-    return '<button class="hitem'+(x.id===editingId?' on':'')+'" onclick="editHouse(\''+esc(x.id)+'\')"><div class="top"><span>'+esc(x.name)+'</span>'+(x.id===ST.sel?'<span class="chip c-blue">Selected</span>':'')+'</div>'
-      +'<div class="note" style="margin-top:6px">Asking '+gbp(x.asking)+' · '+kShort(x.vWorst)+' / '+kShort(x.vLikely)+' / '+kShort(x.vBest)+'</div></button>';
-  }).join('');
-  var h=editingId?ST.houses.filter(function(x){return x.id===editingId;})[0]:null;
-  document.getElementById('form-title').textContent=h?'Edit house':'New house';
-  document.getElementById('del-btn').style.display=(h&&ST.houses.length>1)?'':'none';
-  document.getElementById('house-form').innerHTML=HF.map(function(f){
-    var v=h?h[f[0]]:'';
-    if(f[2]==='text') return '<div class="field" style="flex-direction:column;align-items:stretch;gap:6px"><label for="hf-'+f[0]+'">'+f[1]+'</label><div class="inbox wide"><input type="text" id="hf-'+f[0]+'" value="'+esc(v)+'"></div></div>';
-    return '<div class="field"><label for="hf-'+f[0]+'">'+f[1]+'</label><div class="inbox"><span>£</span><input type="number" id="hf-'+f[0]+'" value="'+(v===''?'':v)+'"></div></div>';
-  }).join('')+'<div class="note" style="margin-top:8px">Leave worst or best blank to use the likely valuation.</div>';
+/* ---------- plans ---------- */
+function drawPlans(X){
+  const live = X.plans.filter(p => !/^done$/i.test(p.inc)), done = X.plans.filter(p => /^done$/i.test(p.inc));
+  $('planTot').textContent = `${gbp(X.planT)} Switched On`;
+  $('planReset').classList.toggle('hide', !Object.keys(PLAN_OVERRIDE).length);
+  if (!MODEL.plans.length){ $('plans').innerHTML = `<div class="empty">No Plans Yet. Add Them On The Plans Sheet In FH Finances.</div>`; return; }
+  let run = X.afterBuy;
+  const ordered = [...live].sort((a,b) => (a.d ? a.d : 9e15) - (b.d ? b.d : 9e15));
+  $('plans').innerHTML = ordered.map(p => {
+    if (p.on) run -= (p.a || 0);
+    const changed = p.id in PLAN_OVERRIDE;
+    const meta = [p.area, p.d ? `${MON[p.d.getMonth()]} ${p.d.getFullYear()}` : 'No Month Yet', p.n].filter(Boolean).join(' · ');
+    return `<div class="plan${p.on?'':' off'}"><button class="sw${p.on?' on':''}" data-plan="${p.id}" aria-label="Count ${esc(p.p)}"></button>
+      <div class="nm"><div>${esc(p.p)}${/dad/i.test(p.from)?'<span class="tag dad">Dad\'s Money</span>':''}${changed?'<span class="tag amb">Trying ' + (p.on?'On':'Off') + '</span>':''}</div><small>${esc(meta)}</small></div>
+      <div class="amt r"><div class="${p.a?'':'amb'}">${p.a ? gbp(p.a) : 'No Estimate'}</div><small>${p.on ? 'Then ' + gbp(run) + ' Left' : 'Not Counted'}</small></div></div>`;
+  }).join('')
+  + (done.length ? `<div class="li"><div class="nm"><div class="mut">Done: ${done.map(p => esc(p.p)).join(', ')}</div><small>Paid, So Counted In Spent On The House</small></div><div class="mut">${gbp(sum(done.map(p=>p.a||0)))}</div></div>` : '')
+  + `<div class="sumline"><span>Left After Buying + Cashback${X.laterIn.length||X.laterOut.length?' ± Later Money':''}</span><b>${gbp(X.afterBuy)}</b></div><div class="sumline tight"><span>Spare After Plans</span><b style="color:${X.spare<0?'var(--up)':'var(--blue)'}">${gbp(X.spare)}</b></div>`;
 }
-function editHouse(id){editingId=id;renderModal();}
-function newHouse(){editingId=null;renderModal();document.getElementById('hf-name').focus();}
-function readForm(){
-  var o={};
-  HF.forEach(function(f){var v=document.getElementById('hf-'+f[0]).value;o[f[0]]=f[2]==='num'?(v===''?null:+v):v.trim();});
-  return o;
+
+/* ---------- costs ---------- */
+function drawCosts(X){
+  const M = MODEL, types = [...new Set(M.costs.map(c => c.t))];
+  const rows = types.map(t => { const cs = M.costs.filter(c => c.t === t && c.inc);
+    return {t, cs, est:sum(cs.map(c=>c.a)), paid:sum(cs.map(c=>Math.min(c.a,c.paid))), left:sum(cs.map(c=>c.left)), when:[...new Set(cs.map(c=>c.w).filter(Boolean))].join(', ')}; })
+    .filter(r => r.cs.length).sort((a,b) => b.est - a.est);
+  const max = Math.max(...rows.map(r => r.est), 1);
+  $('costTot').textContent = `${gbp(X.costLeft)} Left To Pay`;
+  const paidAll = sum(rows.map(r=>r.paid));
+  $('costs').innerHTML = `<div class="cost head"><span>Type</span><span>Paid / Left</span><span class="r">Estimate</span><span class="r">Left</span></div>`
+    + rows.map(r => `<div class="cost" data-ct="${esc(r.t)}"><span>${esc(TYPE_NAME[norm(r.t)] || tc(r.t))}<small>${esc(r.when)}</small></span>
+      <span class="bar" style="width:${Math.max(3, Math.sqrt(r.est/max)*100)}%"><i style="background:var(--down);flex:${r.paid}"></i><i style="background:var(--up);flex:${r.est-r.paid || .0001}"></i></span>
+      <span class="r">${money(r.est)}</span><span class="r">${money(r.left)}</span></div>`).join('')
+    + `<div class="sumline"><span class="mut">${paidAll ? money(paidAll) + ' Paid So Far · ' : 'Nothing Paid Yet · '}Hover A Row For The Items</span><b>${gbp(X.costLeft)}</b></div>`;
 }
-function saveHouse(){
-  var f=readForm();
-  if(!f.name){alert('Give the house a name.');return;}
-  if(!f.asking){alert('Add the asking price.');return;}
-  if(!f.vLikely) f.vLikely=f.asking;
-  if(!f.vWorst) f.vWorst=f.vLikely;
-  if(!f.vBest) f.vBest=f.vLikely;
-  if(!f.councilTax) f.councilTax=0;
-  var h=editingId?ST.houses.filter(function(x){return x.id===editingId;})[0]:null;
-  if(h){ for(var k in f) h[k]=f[k]; }
-  else{
-    h={id:'h'+Date.now(),offer:f.asking,valSel:'likely',valCustom:f.vLikely,scenario:'A'};
-    for(var k2 in f) h[k2]=f[k2];
-    ST.houses.push(h); editingId=h.id;
+
+/* ---------- timeline ---------- */
+function events(X){
+  const M = MODEL, ev = [], comp = X.comp, start = M.startDate, t = today();
+  for (const p of M.paydays) if (p.d > start && p.d <= comp) ev.push({d:p.d, l:p.n || (MON[p.d.getMonth()]+' Payday'), a:p.a, k:'in', c:COL.in, sub:'Saved From Wages'});
+  const sav = M.mb ? M.mb.savings : 0;
+  const lastMonth = mk(comp) + 8;
+  if (sav) for (let m = mk(comp); m <= Math.max(lastMonth, ...X.onP.filter(p=>p.d).map(p => mk(p.d))); m++){
+    const d = paydayIn(Math.floor(m/12), m%12); if (d > comp) ev.push({d, l:MON[d.getMonth()]+' Payday', a:sav, k:'in', c:COL.in, sub:'Savings Pot Once Moved In'});
   }
-  ST.sel=h.id; save(); renderAll(); renderModal();
+  for (const x of M.moneyIn){
+    if (x.d && x.d <= start) continue;
+    const nod = !x.d, d = x.d || (isAfter(x.s) ? addDays(comp, 14) : comp);
+    ev.push({d, l:x.f, a:x.a, k:'in', c:isDad(x.u) ? COL.dad : COL.in, nodate:nod, sub:[nod ? 'No Date Yet' : '', /received/i.test(x.s) ? 'Received' : tc(x.s), isDad(x.u) ? 'House Things Only' : ''].filter(Boolean).join(' · ')});
+  }
+  for (const c of M.costs) if (c.left > 0){ const cd = costDate(c, X); ev.push({d:cd.d, l:c.i, a:-c.left, k:'out', c:COL.out, sub:tc(c.t) + (c.w ? ' · ' + c.w : ''), est:cd.est, grp:tc(c.t)}); }
+  for (const o of M.out) if (!o.hist){ const nod = !o.d; ev.push({d:o.d || comp, l:o.w, a:-o.a, k:'out', c:COL.out, nodate:nod, sub:[tc(o.t), nod ? 'No Date Yet' : '', o.s].filter(Boolean).join(' · ')}); }
+  for (const p of X.onP) if (p.a){ const d = p.d || addDays(comp, 30); ev.push({d, l:p.p, a:-p.a, k:'plan', c:/dad/i.test(p.from) ? COL.dad : COL.plan, nodate:!p.d, sub:'Plan · ' + p.from + (p.d ? '' : ' · No Month Yet')}); }
+  if (M.completion) ev.push({d:M.completion, l:'Completion', a:0, k:'info', info:'Keys', c:COL.blue, sub:'LISA Paid To The Solicitor For The Deposit'});
+  if (M.firstPayD) ev.push({d:M.firstPayD, l:'First Mortgage Payment', a:0, k:'info', info:gbp(M.firstPayA), c:COL.blue, sub:'From Wages, Not Savings'});
+  return ev.sort((a,b) => a.d - b.d);
 }
-function duplicateHouse(){
-  var src=editingId?ST.houses.filter(function(x){return x.id===editingId;})[0]:H();
-  var c=clone(src); c.id='h'+Date.now(); c.name=src.name+' (copy)';
-  ST.houses.push(c); ST.sel=c.id; editingId=c.id; save(); renderAll(); renderModal();
-}
-function deleteHouse(){
-  if(!editingId||ST.houses.length<2) return;
-  var h=ST.houses.filter(function(x){return x.id===editingId;})[0];
-  if(!confirm('Delete '+h.name+'?')) return;
-  ST.houses=ST.houses.filter(function(x){return x.id!==editingId;});
-  if(ST.sel===editingId) ST.sel=ST.houses[0].id;
-  editingId=ST.sel; save(); renderAll(); renderModal();
-}
-document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal();});
+function drawTimeline(X){
+  const M = MODEL, ev = events(X), t = today();
+  const first = mk(M.startDate), last = Math.max(mk(X.comp) + 8, ...ev.map(e => mk(e.d)));
+  const months = [];
+  for (let m = first; m <= last; m++){ const d = day(Math.floor(m/12), m%12, 1); months.push({id:mid(d), d, ev:ev.filter(e => mk(e.d) === m)}); }
+  let bal = M.startBal;
+  months.forEach(m => { m.in = sum(m.ev.filter(e=>e.a>0).map(e=>e.a)); m.out = -sum(m.ev.filter(e=>e.k==='out').map(e=>e.a)); m.plan = -sum(m.ev.filter(e=>e.k==='plan').map(e=>e.a)); bal += m.in - m.out - m.plan; m.bal = bal; });
+  if (!months.find(m => m.id === UI.month)) UI.month = months[0].id;
+  const el = $('tl'), W = el.clientWidth, H = el.clientHeight, padL = 52, padB = 34, padT = 14, ph = H - padB - padT;
+  const hi = Math.max(...months.map(m => Math.max(m.bal, m.in, m.out + m.plan)), M.startBal), lo = Math.min(0, ...months.map(m => m.bal));
+  const stp = hi > 30000 ? 10000 : 5000, maxB = Math.ceil(hi/stp)*stp, minB = Math.floor(lo/stp)*stp;
+  const yb = v => padT + ph - (v-minB)/(maxB-minB)*ph, base = yb(0), cw = (W-padL)/months.length, bw = Math.min(22, cw*.32);
+  let s = '';
+  for (let v = minB; v <= maxB; v += stp) s += `<line x1="${padL}" x2="${W}" y1="${yb(v)}" y2="${yb(v)}" stroke="#1f2520"/><text x="${padL-8}" y="${yb(v)+4}" fill="#4c564f" font-size="10.5" text-anchor="end">${gbp(v)}</text>`;
+  let path = '';
+  months.forEach((m,i) => {
+    const cx = padL + cw*i + cw/2, sel = m.id === UI.month, comp = M.completion && m.id === mid(M.completion), now = m.id === mid(t);
+    const h = v => base - yb(v);
+    s += `<g class="tm" data-m="${m.id}" style="cursor:pointer"><rect x="${cx-cw/2}" y="${padT-8}" width="${cw}" height="${ph+padB+8}" fill="${sel?'#1a201b':'transparent'}" rx="6"/>`;
+    if (m.in) s += `<rect x="${cx-bw-1}" y="${base-h(m.in)}" width="${bw}" height="${h(m.in)}" rx="2" fill="${COL.in}" opacity=".85"/>`;
+    if (m.out) s += `<rect x="${cx+1}" y="${base-h(m.out)}" width="${bw}" height="${h(m.out)}" rx="2" fill="${COL.out}" opacity=".85"/>`;
+    if (m.plan) s += `<rect x="${cx+1}" y="${base-h(m.out+m.plan)}" width="${bw}" height="${h(m.plan)}" rx="2" fill="${COL.plan}" opacity=".9"/>`;
+    s += `<text x="${cx}" y="${padT+ph+15}" fill="${sel?'#dde6df':'#7d887f'}" font-size="11" text-anchor="middle" font-weight="${sel?600:400}">${m.id}</text>`;
+    if (comp) s += `<text x="${cx}" y="${padT+ph+28}" fill="${COL.blue}" font-size="9.5" text-anchor="middle">Completion</text>`;
+    else if (now) s += `<text x="${cx}" y="${padT+ph+28}" fill="${COL.blue}" font-size="9.5" text-anchor="middle">Now</text>`;
+    s += '</g>';
+    path += (i ? 'L' : 'M') + cx + ' ' + yb(m.bal);
+  });
+  s += `<path d="${path}" fill="none" stroke="${COL.blue}" stroke-width="2.2" pointer-events="none"/>`;
+  months.forEach((m,i) => { const cx = padL + cw*i + cw/2; s += `<circle cx="${cx}" cy="${yb(m.bal)}" r="3" fill="${m.bal<0?COL.out:COL.blue}" pointer-events="none"/>`; if (cw > 46) s += `<text x="${cx}" y="${yb(m.bal)-8}" fill="#9ec8ff" font-size="10" text-anchor="middle" pointer-events="none">${kgbp(m.bal)}</text>`; });
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;
+  $('tlNote').textContent = MODEL.costs.some(c => c.left > 0 && !c.due) ? 'Buying-Cost Dates Are Estimates Until The Due Column Is Filled In' : '';
 
-/* ═════════════ INIT ═════════════ */
-buildFields();
-renderAll();
+  /* month detail */
+  const m = months.find(x => x.id === UI.month);
+  const ins = m.ev.filter(e => e.a > 0);
+  const outs = [];
+  for (const e of m.ev.filter(e => e.a < 0 || e.k === 'info')){
+    const key = e.k === 'out' && e.est && e.grp ? e.d.toDateString() + '|' + e.grp : null;
+    const g2 = key && outs.find(o => o.key === key);
+    if (g2){ g2.a += e.a; g2.n++; g2.l = `${g2.grp} · ${g2.n} Items`; } else outs.push({...e, key, n:1});
+  }
+  const rowH = e => `<div class="row"><div class="dt">${e.nodate ? '<b>–</b>' : `<b>${e.d.getDate()}</b>${DOW[e.d.getDay()]}`}</div><div class="nm"><div><span class="dot" style="background:${e.c}"></span>${esc(e.l)}</div><small>${esc(e.sub)}${e.est ? ' · Date Estimated' : ''}</small></div><div class="${e.a>0?'pos':''}">${e.k==='info' ? esc(e.info) : (e.a>0?'+':'−') + money(Math.abs(e.a))}</div></div>`;
+  const label = `${MON[m.d.getMonth()]} ${m.d.getFullYear()}`;
+  let h = '';
+  if (ins.length) h += `<div class="wk"><h3><span>${label} · Money In</span><b class="pos">+${money(m.in)}</b></h3>${ins.map(rowH).join('')}</div>`;
+  if (outs.length) h += `<div class="wk"><h3><span>${label} · Money Out</span><b>${m.out+m.plan ? '−' + money(m.out+m.plan) : ''}</b></h3>${outs.map(rowH).join('')}</div>`;
+  h += `<div class="wk"><h3><span>Savings At End Of ${MON[m.d.getMonth()]}</span><b style="color:${m.bal<0?'var(--up)':'var(--text)'}">${gbp(m.bal)}</b></h3><div class="empty" style="font-size:12px">${M.completion && m.d > M.completion ? 'Nationwide (the LISA has gone on the deposit).' : 'Nationwide + LISA together.'}${!ins.length && !outs.length ? ' Nothing in or out this month.' : ''}</div></div>`;
+  $('month').innerHTML = h;
+  el._months = months;
+}
+
+/* ---------- spent + coming in ---------- */
+function drawSpent(X){
+  const M = MODEL, paid = M.out.filter(o => isPaid(o.s)), pl = M.out.filter(o => !isPaid(o.s));
+  $('spentTot').textContent = `${money(sum(paid.map(o=>o.a)))} Paid${pl.length ? ' · ' + money(sum(pl.map(o=>o.a))) + ' Planned' : ''}`;
+  const by = re => sum(paid.filter(o => re.test(o.t)).map(o => o.a));
+  const buy = by(/buying/i), mov = by(/moving/i), oth = sum(paid.map(o=>o.a)) - buy - mov;
+  const list = [...M.out].sort((a,b) => (b.d ? b.d : 9e15) - (a.d ? a.d : 9e15));
+  $('spent').innerHTML = `<div class="mbox" style="grid-template-columns:repeat(3,1fr)">
+      <div class="mb" style="--oc:${COL.out}"><div class="l">Buying</div><div class="v">${money(buy)}</div><div class="n">Fees & Deposit Paid</div></div>
+      <div class="mb" style="--oc:${COL.dad}"><div class="l">Moving In</div><div class="v">${money(mov)}</div><div class="n">Furniture & Kit</div></div>
+      <div class="mb" style="--oc:#7d887f"><div class="l">Other</div><div class="v">${money(oth)}</div><div class="n">Anything Else</div></div></div>`
+    + (list.length ? list.map(o => `<div class="li"><div class="nm"><div>${esc(o.w)}<span class="tag ${isPaid(o.s)?'paid':'pl'}">${esc(tc(o.s))}</span></div><small>${[o.d ? dky(o.d) : 'No Date Yet', tc(o.t), o.cost ? 'Buying Cost: ' + o.cost : '', o.from ? 'From ' + o.from : ''].filter(Boolean).map(esc).join(' · ')}</small></div><div>${money(o.a)}</div></div>`).join('')
+                   : `<div class="empty">Nothing Logged Yet. Add Payments Under MONEY GOING OUT.</div>`);
+}
+function drawIn(X){
+  const M = MODEL, exp = M.moneyIn.filter(m => !/received/i.test(m.s)), rec = M.moneyIn.filter(m => /received/i.test(m.s));
+  $('inTot').textContent = `${gbp(sum(exp.map(m=>m.a)))} Still Expected${rec.length ? ' · ' + gbp(sum(rec.map(m=>m.a))) + ' Received' : ''}`;
+  $('moneyIn').innerHTML = M.moneyIn.length ? M.moneyIn.map(m => `<div class="li"><div class="nm"><div>${esc(m.f)}${isDad(m.u)?'<span class="tag dad">House Things Only</span>':''}${/received/i.test(m.s)?'<span class="tag rec">Received</span>':''}</div><small>${[m.d ? dky(m.d) : 'No Date Yet', tc(m.s), m.n].filter(Boolean).map(esc).join(' · ')}</small></div><div class="pos">+${money(m.a)}</div></div>`).join('')
+    : `<div class="empty">Nothing Listed Yet.</div>`;
+}
+
+/* ---------- once moved in ---------- */
+function drawMonthly(){
+  const B = MODEL.mb;
+  if (!B || !B.take.length){ $('rise').innerHTML = ''; $('monthly').innerHTML = `<div class="empty">FH Monthly Bills Couldn't Be Read.</div>`; return; }
+  const rises = B.take.map(x => x.rise);
+  const near = v => rises.reduce((a,b) => Math.abs(b-v) < Math.abs(a-v) ? b : a, rises[0]);
+  if (UI.riseA == null || !rises.includes(UI.riseA)) UI.riseA = near(B.pickA);
+  if (UI.riseL == null || !rises.includes(UI.riseL)) UI.riseL = near(B.pickL);
+  const opts = pick => [...new Set([0,.01,.02,.03,.04,.05,.06,.08,near(pick)].filter(v => rises.includes(v)))].sort((a,b)=>a-b);
+  const pctS = v => (Math.round(v*1000)/10) + '%';
+  $('rise').innerHTML = `<div class="seg"><span>ATO Pay Rise</span>${opts(B.pickA).map(v => `<button class="${v===UI.riseA?'on':''}" data-ra="${v}" title="${v===near(B.pickA)?'Picked In The Sheet':''}">${pctS(v)}</button>`).join('')}</div>`
+    + `<div class="seg"><span>ALH</span>${opts(B.pickL).map(v => `<button class="${v===UI.riseL?'on':''}" data-rl="${v}">${pctS(v)}</button>`).join('')}</div>`;
+  const tA = B.take.find(x => x.rise === UI.riseA).ATO, tL = B.take.find(x => x.rise === UI.riseL).ALH;
+  const ato = sum(B.bills.ATO.map(b=>b.a)) + B.office, alh = sum(B.bills.ALH.map(b=>b.a)), jnt = sum(B.bills.JNT.map(b=>b.a));
+  const pots = sum(B.pots.map(p=>p.a));
+  const spends = (tA + tL - (ato + alh + jnt + B.savings + pots)) / 2;
+  const jb = [...B.bills.JNT].sort((a,b) => b.a - a.a), top = jb.slice(0,8), other = sum(jb.slice(8).map(b=>b.a));
+  const parts = top.map((b,i) => ({n:b.p, a:b.a, c:JNT_SHADES[i % JNT_SHADES.length]}));
+  if (other) parts.push({n:`${jb.length-8} Others`, a:other, c:'#4c564f', tip:jb.slice(8).map(b => `${b.p} ${money(b.a)}`).join(', ')});
+  $('monthly').innerHTML = `<div class="mbox">
+    <div class="mb" style="--oc:var(--ato)"><div class="l">ATO Take-Home</div><div class="v">${gbp(tA)}</div><div class="n">Own Bills ${gbp(ato)} (Incl. Office)</div></div>
+    <div class="mb" style="--oc:var(--alh)"><div class="l">ALH Take-Home</div><div class="v">${gbp(tL)}</div><div class="n">Own Bills ${gbp(alh)}</div></div>
+    <div class="mb" style="--oc:var(--jnt)"><div class="l">Joint Bills</div><div class="v">${gbp(jnt)}</div><div class="n">Pots ${gbp(pots)} · Savings ${gbp(B.savings)}</div></div>
+    <div class="mb" style="--oc:${COL.blue}"><div class="l">Spends Each A Month</div><div class="v" style="color:var(--blue)">${gbp(spends)}</div><div class="n">${B.beauty ? 'ALH ' + gbp(spends - B.beauty) + ' After Beauty Pot' : gbp(spends*12/52) + ' A Week'}</div></div></div>
+    <div style="font-size:11.5px;color:var(--muted);margin:2px 0 6px">Joint Bills Once Moved In · ${money(jnt)} A Month</div>
+    <div class="bar" style="height:14px;border-radius:4px;gap:2px">${parts.map(p => `<i title="${esc(p.tip || p.n + ' ' + money(p.a))}" style="flex:${p.a};background:${p.c}"></i>`).join('')}</div>
+    <div class="legend" style="margin-top:6px">${parts.map(p => `<span title="${esc(p.tip||'')}"><i style="background:${p.c}"></i>${esc(p.n)} ${money(p.a)}</span>`).join('')}</div>`;
+}
+
+/* ---------- mortgage ---------- */
+function drawMort(){
+  const M = MODEL, a = M.monthly, b = pmt(M.loan, M.rate, UI.termB);
+  const A0 = payoff(M.loan, M.rate, M.term, 0, a), B0 = payoff(M.loan, M.rate, UI.termB, 0), AO = payoff(M.loan, M.rate, M.term, UI.over, a);
+  const allow = M.loan * .10 / 12;
+  $('mortNote').textContent = `${M.rate.toFixed(2)}% Fixed${M.fixEnds ? ' To ' + dky(M.fixEnds) : ''} · ${gbp(M.loan)} Over ${M.term} Yrs`;
+  const dInt = A0.I - B0.I;
+  $('mort').innerHTML = `<div class="terms">
+    <div class="term"><div class="l">Our Deal · ${M.term} Years</div><div class="v">${money(a)}<span class="unit">/Mo</span></div><div class="n">Interest ${gbp(A0.I)} If The Rate Never Changed</div></div>
+    <div class="term"><div class="l">Compare · ${UI.termB} Years</div><div class="v">${gbp(b)}<span class="unit">/Mo</span></div><div class="n">${UI.termB === M.term ? 'Same As Our Deal' : `${b>a?'+':'−'}${gbp(Math.abs(b-a))}/Mo · ${dInt>=0?'Saves':'Costs'} ${gbp(Math.abs(dInt))} Interest`}</div></div></div>
+    <div class="sl"><span>Compare Term</span><b>${UI.termB} Years</b></div><input type="range" min="10" max="40" value="${UI.termB}" data-k="termB" aria-label="Compare term">
+    <div class="sl"><span>Overpay Each Month</span><b>${gbp(UI.over)}</b></div><input type="range" min="0" max="1000" step="25" value="${UI.over}" data-k="over" aria-label="Overpayment">
+    <div class="li" style="border-top:1px solid var(--line);margin-top:6px"><div class="nm"><div>Mortgage-Free In</div><small>On Our ${M.term}-Year Deal${UI.over ? ', Overpaying ' + gbp(UI.over) + '/Mo' : ''}</small></div><div>${ym(AO.n)}</div></div>
+    <div class="li"><div class="nm"><div>Sooner By · Interest Saved</div><small>Free Up To 10% A Year (About ${gbp(allow)}/Mo)${UI.over > allow ? ' · <span class="neg">Over The Limit</span>' : ''}</small></div><div class="pos">${UI.over ? ym(A0.n-AO.n) + ' · ' + gbp(A0.I-AO.I) : '–'}</div></div>`;
+}
+
+/* =========================================================================
+   INTERACTION
+   ========================================================================= */
+document.addEventListener('click', e => {
+  if (!MODEL || e.target.closest('[data-act]')) return;
+  const p = e.target.closest('[data-plan]');
+  if (p){ const id = +p.dataset.plan, pl = MODEL.plans.find(x => x.id === id), sheetOn = /^yes$/i.test(pl.inc);
+          const now = planOn(pl); if (!now === sheetOn) delete PLAN_OVERRIDE[id]; else PLAN_OVERRIDE[id] = !now; render(); return; }
+  if (e.target.closest('#planReset')){ PLAN_OVERRIDE = {}; render(); return; }
+  const m = e.target.closest('.tm'); if (m){ UI.month = m.dataset.m; render(); return; }
+  const ra = e.target.closest('[data-ra]'); if (ra){ UI.riseA = +ra.dataset.ra; saveUI(); drawMonthly(); return; }
+  const rl = e.target.closest('[data-rl]'); if (rl){ UI.riseL = +rl.dataset.rl; saveUI(); drawMonthly(); return; }
+});
+document.addEventListener('input', e => {
+  const k = e.target.dataset && e.target.dataset.k; if (!k) return;
+  UI[k] = +e.target.value; saveUI(); drawMort();
+  const el = document.querySelector(`[data-k="${k}"]`); if (el) el.focus();
+});
+
+/* tooltips */
+const tip = $('tip');
+function place(x, y){ tip.style.display = 'block'; tip.style.left = Math.max(8, Math.min(x+14, innerWidth - tip.offsetWidth - 8)) + 'px'; tip.style.top = Math.max(8, Math.min(y+14, innerHeight - tip.offsetHeight - 8)) + 'px'; }
+function hideTip(){ tip.style.display = 'none'; }
+document.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || !MODEL) return;
+  const wf = e.target.closest('.wfb'), ct = e.target.closest('.cost[data-ct]'), tm = e.target.closest('.tm');
+  if (wf){
+    const st = $('wf')._steps[+wf.dataset.i];
+    tip.innerHTML = `<div class="h">${esc(st.l)}</div><div class="r">${st.kind==='total'?'Amount':'Change'}<b>${st.kind==='total' ? money(st.v) : (st.v>0?'+':'−') + money(Math.abs(st.v))}</b></div>`
+      + (st.dad ? `<div class="r">Dad's Money In It<b>${typeof st.dad === 'number' ? money(st.dad) : 'Yes'}</b></div>` : '')
+      + (st.tip || []).map(([n,v]) => `<div class="r">${esc(n)}<b>${v<0?'−':''}${money(Math.abs(v))}</b></div>`).join('');
+    return place(e.clientX, e.clientY);
+  }
+  if (ct){
+    const cs = MODEL.costs.filter(c => c.t === ct.dataset.ct && c.inc), X = calc();
+    tip.innerHTML = `<div class="h">${esc(TYPE_NAME[norm(ct.dataset.ct)] || ct.dataset.ct)}</div>` + cs.map(c => { const cd = costDate(c, X);
+      return `<div class="r">${esc(c.i)}<b>${money(c.a)}${c.paid ? ' · Paid' : c.left === 0 ? ' · Logged' : ' · ' + (cd.est ? '~' : '') + dk(cd.d)}</b></div>`; }).join('');
+    return place(e.clientX, e.clientY);
+  }
+  if (tm){
+    const m = $('tl')._months.find(x => x.id === tm.dataset.m); if (!m) return hideTip();
+    tip.innerHTML = `<div class="h">${MON[m.d.getMonth()]} ${m.d.getFullYear()}</div><div class="r">Money In<b class="pos">+${money(m.in)}</b></div><div class="r">Money Out<b>−${money(m.out)}</b></div>${m.plan ? `<div class="r">Plans<b>−${money(m.plan)}</b></div>` : ''}<div class="r">Savings At Month End<b>${money(m.bal)}</b></div>`;
+    return place(e.clientX, e.clientY);
+  }
+  hideTip();
+});
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => MODEL && !$('dash').classList.contains('hide') && render(), 120); });
+
+/* =========================================================================
+   START
+   ========================================================================= */
+(async () => {
+  if (window.PREVIEW_XLSX_B64){ /* offline preview build only */
+    const bin = atob(window.PREVIEW_XLSX_B64), buf = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    FILE_META = {name:FILE_NAME, modified:new Date(), source:'preview'};
+    return useWorkbook(buf.buffer);
+  }
+  try { await initAuth(); if (account) loadFromOneDrive(); else showGate('signin'); }
+  catch (e) { console.error(e); showGate('signin', null, 'Sign-In Could Not Start: ' + (e.errorCode || e.message)); }
+})();
 </script>
 </body>
 </html>
