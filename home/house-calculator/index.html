@@ -181,12 +181,11 @@ details.card[open] summary::before{content:'▾ '}
 
     <details class="card" id="helpCard"><summary>Where To Update Things In FH Finances.xlsx</summary>
       <div class="help">
-        <div><h3>Mortgage Process</h3>
-          <b>Completion date</b>: B6 (dropdown).<br>
-          <b>Paid something</b>: add a row under MONEY GOING OUT with the date, Status Paid, amount and Type. If it's a buying cost, pick it in column D so it ticks off.<br>
-          <b>Family money lands</b>: MONEY COMING IN, set Status to Received and add the date. "Moving in only" = house things only.<br>
-          <b>A quote changes</b>: BUYING COSTS, column E. Include? No leaves it out. <b>Due</b> dates go in column J.<br>
-          <b>A payday saves more or less</b>: SAVINGS EACH PAYDAY, column E.</div>
+        <div><h3>Money In · Spending · Buying Costs</h3>
+          <b>Money lands</b>: Money In page. Set Status to Received and add the date. Paydays are rows with Type Payday. "Moving in only" = house things only.<br>
+          <b>Paid something</b>: Spending page, next empty row: date, what, Status Paid, amount, Type and Paid from. If it's a buying cost, pick it in the Buying cost column so it ticks off.<br>
+          <b>A quote changes</b>: Buying Costs page, Estimate column. Include? No leaves it out. <b>Due</b> dates go in the Due column.<br>
+          <b>Completion date</b>: Mortgage Process B6 (dropdown). <b>Bank check</b>: type the latest balances at the bottom of Mortgage Process.</div>
         <div><h3>Plans</h3>
           One row per idea: Plan, Area, Month (any day in the month), Estimate, Include?, Paid from.<br>
           <b>Yes</b> = counted in Spare After Plans. <b>No</b> = listed but not counted. <b>Done</b> = paid, and logged under MONEY GOING OUT so it isn't counted twice.<br>
@@ -331,25 +330,39 @@ function buildModel(wb){
   const startBal = sum(accounts.map(a => a.a));
   const lisa = sum(accounts.filter(a => /lisa|lifetime/i.test(a.n)).map(a => a.a));
 
-  /* ---- paydays ---- */
-  const pd = table(MP, 'Payday', a => !a, warn, 'SAVINGS EACH PAYDAY');
-  const paydays = pd.rows.map(x => ({n:txt(x.get('Payday')), d:xlDate(x.get('Date')), a:num(x.get('Saved')) || 0})).filter(p => p.d);
+  /* ---- paydays + money coming in ---- */
+  /* Since Dec 2026 these live on their own "Money In" page (one table, Type = Payday for paydays).
+     Older files kept them as two tables on Mortgage Process, so that layout is still read if there's no Money In page. */
+  const MI = grid(wb, 'Money In');
+  let paydays, moneyIn;
+  if (MI){
+    const mt = table(MI, 'Date', () => false, warn, 'Money In');
+    const rows = mt.rows.filter(x => txt(x.get('From')) && num(x.get('Amount')));
+    const isPay = x => /^payday$/i.test(txt(x.get('Type')));
+    paydays = rows.filter(isPay).map(x => ({n:txt(x.get('From')), d:xlDate(x.get('Date')), a:num(x.get('Amount'))}))
+                  .filter(p => p.d && p.d > startDate);   /* earlier paydays are already in the starting balance */
+    moneyIn = rows.filter(x => !isPay(x))
+      .map(x => ({f:txt(x.get('From')), d:xlDate(x.get('Date')), s:txt(x.get('Status')) || 'Expected', u:txt(x.get('Can be used for')) || 'Anything',
+                  a:num(x.get('Amount')), n:txt(x.get('Notes'))}));
+  } else {
+    const pd = table(MP, 'Payday', a => !a, warn, 'SAVINGS EACH PAYDAY');
+    paydays = pd.rows.map(x => ({n:txt(x.get('Payday')), d:xlDate(x.get('Date')), a:num(x.get('Saved')) || 0})).filter(p => p.d);
+    const mi = table(MP, 'From', startsText('Total received'), warn, 'MONEY COMING IN');
+    moneyIn = mi.rows.filter(x => txt(x.get('From')) && num(x.get('Amount')))
+      .map(x => ({f:txt(x.get('From')), d:xlDate(x.get('Date')), s:txt(x.get('Status')) || 'Expected', u:txt(x.get('Can be used for')) || 'Anything',
+                  a:num(x.get('Amount')), n:txt(x.get('Notes'))}));
+  }
 
-  /* ---- money coming in ---- */
-  const mi = table(MP, 'From', startsText('Total received'), warn, 'MONEY COMING IN');
-  const moneyIn = mi.rows.filter(x => txt(x.get('From')) && num(x.get('Amount')))
-    .map(x => ({f:txt(x.get('From')), d:xlDate(x.get('Date')), s:txt(x.get('Status')) || 'Expected', u:txt(x.get('Can be used for')) || 'Anything',
-                a:num(x.get('Amount')), n:txt(x.get('Notes'))}));
-
-  /* ---- buying costs ---- */
-  const bc = table(MP, 'Item', a => norm(a) === 'total', warn, 'BUYING COSTS');
+  /* ---- buying costs (own "Buying Costs" page since Dec 2026) ---- */
+  const bc = table(grid(wb, 'Buying Costs') || MP, 'Item', a => norm(a) === 'total', warn, 'BUYING COSTS');
   if (bc.h >= 0 && bc.cols['due'] == null) warn.push('No "Due" column in Buying costs yet. Dates for costs are estimated from "When"');
   const costs = bc.rows.filter(x => txt(x.get('Item')))
     .map(x => ({i:txt(x.get('Item')), t:txt(x.get('Type')) || 'Other', w:txt(x.get('When')), to:txt(x.get('Paid to')),
                 a:num(x.get('Estimate')) ?? (/deposit/i.test(txt(x.get('Type'))) ? deposit : 0), inc:!/^no$/i.test(txt(x.get('Include?'))), due:xlDate(x.get('Due')), n:txt(x.get('Notes'))}));
 
   /* ---- money going out ---- */
-  const mo = table(MP, 'What', startsText('Spent so far'), warn, 'MONEY GOING OUT');
+  const SPG = grid(wb, 'Spending');   /* own "Spending" page since Dec 2026 */
+  const mo = SPG ? table(SPG, 'Date', () => false, warn, 'Spending') : table(MP, 'What', startsText('Spent so far'), warn, 'MONEY GOING OUT');
   const out = mo.rows.filter(x => txt(x.get('What')) && num(x.get('Amount')))
     .map(x => ({w:txt(x.get('What')), d:xlDate(x.get('Date')), s:txt(x.get('Status')) || 'Paid',
                 cost:txt(x.get('Buying cost (pick if it is one)')) || txt(x.get('Buying cost')), a:num(x.get('Amount')),
