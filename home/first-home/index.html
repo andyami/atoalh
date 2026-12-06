@@ -420,7 +420,13 @@ const PAINT={
  salondrab:{b:'Farrow & Ball',n:'Salon Drab',no:'No. 290',hex:'#6E6354',lrv:13,g:'brown',pin:'Earth brown',vs:'B&Q sells F&B.',role:'Warm drab brown. Doors, a dresser or a cosy study.'},
  arras:{b:'Little Greene',n:'Arras',no:'No. 316',hex:'#69413C',lrv:7,g:'brown',pin:'Board "Rosewood" · ΔE 5.7',vs:'Little Greene stockists or mix by name.',role:'Red-brown chocolate. A feature wall alternative to Rich Havana.'},
  chimneybrick:{b:'Little Greene',n:'Chimney Brick',no:'No. 247',hex:'#4F433C',lrv:6,g:'brown',pin:'Board "Walnut Brown" #5A3E2E · ΔE 7.5',vs:'Little Greene stockists or mix by name.',role:'Deep walnut brown. Doors, window frames or a whole-room drench.'},
- deepreddish:{b:'Farrow & Ball',n:'Deep Reddish Brown',no:'No. W101',hex:'#68443D',lrv:7,g:'brown',pin:'Your pick',vs:'Farrow & Ball stockists or farrow-ball.com (a W-number colour, so check B&Q has it before you go).',role:'Warm red-brown, very dark. A rich feature wall, door or snug drench; it sits between Rich Havana and Arras.'},
+ deepreddish:{b:'Farrow & Ball',n:'Deep Reddish Brown',no:'No. W101',hex:'#68443D',lrv:7,g:'req',pin:'Requested',vs:'Farrow & Ball stockists or farrow-ball.com (a W-number colour, so check B&Q has it before you go).',role:'Warm red-brown, very dark. A rich feature wall, door or snug drench; it sits between Rich Havana and Arras.'},
+ tanners:{b:'Farrow & Ball',n:'Tanner\'s Brown',no:'No. 255',hex:'#4C4848',lrv:7,g:'req',pin:'Requested',vs:'B&Q sells F&B.',role:'Very dark brown that reads almost black, with a slightly cool, smoky cast on screen. Test it next to Deep Reddish Brown: that one is redder and warmer.'},
+ londonclay:{b:'Farrow & Ball',n:'London Clay',no:'No. 244',hex:'#73665F',lrv:14,g:'req',pin:'Requested',vs:'B&Q sells F&B.',role:'Lighter, softer clay brown with a hint of mauve. In north light it can look greyer, so test it on a front-room wall.'},
+ ganache:{b:'Little Greene',n:'Ganache',no:'No. 345',hex:'#5D463A',lrv:7,g:'req',pin:'Requested',vs:'Little Greene stockists or mix by name.',role:'True dark chocolate brown with warm red-umber undertones.'},
+ lickbrown02:{b:'Lick',n:'Brown 02',no:'',hex:'#9F7655',lrv:null,g:'req',pin:'Requested',vs:'Sold ready-made at B&Q (Lick range).',role:'Note: this is a mid-tone caramel brown, not a dark one. It\'s close to Dulux Heritage Masters Gold.'},
+ darkaubergine:{b:'Dulux Heritage',n:'Dark Aubergine',no:'',hex:'#3B343F',lrv:5,g:'req',pin:'Requested as "Deep Aubergine"',vs:'Dulux Heritage: B&Q mixing desk.',role:'Heritage has no "Deep Aubergine"; this is its nearest real colour. Very dark plum-black for a door, alcove or snug.'},
+ wildblackberry:{b:'Dulux Heritage',n:'Wild Blackberry',no:'',hex:'#4E4653',lrv:null,g:'req',pin:'Requested as "Bramble"',vs:'Dulux Heritage: B&Q mixing desk.',role:'Heritage has no "Bramble"; this is the nearest bramble-coloured Heritage shade. A softer, greyer plum than Dark Aubergine.'},
  elysian:{b:'Little Greene',n:'Elysian Ground',no:'No. 320',hex:'#4D4840',lrv:7,g:'brown',pin:'Board "Soft Black" · ΔE 7.5',vs:'Little Greene stockists or mix by name.',role:'Deep earthy brown-black. Softer than black for doors and frames.'},
  /* ---- pinterest accents ---- */
  indiayellow:{b:'Farrow & Ball',n:'India Yellow',no:'No. 66',hex:'#C09759',lrv:34,g:'pin',pin:'Board "Antique Brass" #B4935A · ΔE 2.9',vs:'B&Q sells F&B.',role:'Antique brass / porchlight gold. A brighter sister to Cherished Gold.'},
@@ -441,14 +447,16 @@ const PAINT={
 };
 const BLUES=['basalt','lick20','dock'];
 const GROUPS=[
- ['core','Core Colours','Your chosen palette. These do most of the house.'],
- ['alt','Alternatives & Extras','From the previous plan: other blues, a darker gold and in-between beiges.'],
- ['light','New: Light Warm Neutrals','Off-whites and pale beiges with warm undertones. No grey.'],
- ['mid','New: Beiges','Mid-tone nude, camel and taupe beiges for walls.'],
- ['brown','New: Browns','Deep, earthy browns for panelling, doors, feature walls and drenching.'],
- ['pin','New: From Your Pinterest Board','The nearest real paints to the board\'s golds, rusts, greens, teals and aubergines.'],
- ['flag','Grey-Leaning (Flagged)','Included as you asked, but these lean grey. Each one is marked with a gold dot.']
+ ['core','Core Colours','Your chosen palette. These do most of the house.','orig'],
+ ['alt','Alternatives & Extras','Other blues, a darker gold and in-between beiges.','orig'],
+ ['req','Requested: Dark Browns & Aubergines','The deep reddish browns and aubergines you asked for.','new'],
+ ['light','Light Warm Neutrals','Off-whites and pale beiges with warm undertones. No grey.','new'],
+ ['mid','Beiges','Mid-tone nude, camel and taupe beiges for walls.','new'],
+ ['brown','Browns','Deep, earthy browns for panelling, doors, feature walls and drenching.','new'],
+ ['pin','From Your Pinterest Board','The nearest real paints to the board\'s golds, rusts, greens, teals and aubergines.','new'],
+ ['flag','Grey-Leaning (Flagged)','Included as you asked, but these lean grey. Each one is marked with a gold dot.','new']
 ];
+const SECT={orig:['Original Palette','The colours from the first version of the colour plan.'],new:['Added Since The Original Palette','Everything you\'ve asked for since, so you can tell old from new.']};
 /* finishes / floors (not paint) */
 const FINISH=[
  ['#B4613F','Terracotta Floor Tile'],['#A87B4F','Warm Oak Floor'],['#C49A6C','Light Oak Laminate'],['#5C3D2A','Dark Walnut'],
@@ -652,7 +660,7 @@ function renderPicker(){const r=RM(st.room),sk=selKey(),sf=r.surf.find(s=>s.k===
  if(isF)html+=`<div class="pgroup"><h5>Floor &amp; Tile Ideas</h5><div class="sws">${FINISH.map(([hx,n])=>swatchBtn(hx,hx,n,h&&h.toUpperCase()===hx.toUpperCase())).join('')}</div></div>`;
  if(st.recent.length)html+=`<div class="pgroup"><h5>Recently Used</h5><div class="sws">${st.recent.map(x=>swatchBtn(x,hexOf(x),nameOf(x),x===v)).join('')}</div></div>`;
  html+=`<div class="pgroup"><h5>House Blue</h5><div class="sws">${swatchBtn('houseblue',PAINT[st.blue].hex,'House Blue: '+pname(PAINT[st.blue]),v==='houseblue')}</div></div>`;
- for(const [g,l] of GROUPS){const ids=g==='alt'?[...BLUES.filter(k=>k!==st.blue),...Object.keys(PAINT).filter(k=>PAINT[k].g==='alt')]:g==='core'?Object.keys(PAINT).filter(k=>PAINT[k].g==='core'&&k!=='basalt'):Object.keys(PAINT).filter(k=>PAINT[k].g===g);html+=`<div class="pgroup"><h5>${esc(l.replace('New: ',''))}</h5><div class="sws">${ids.map(k=>{const p=PAINT[k];return swatchBtn(k,p.hex,pname(p)+' · '+p.hex+(p.flag?' · leans grey':''),v===k,p.flag)}).join('')}</div></div>`}
+ let ls='';for(const [g,l,,sec] of GROUPS){if(sec!==ls){ls=sec;html+=`<h4 style="margin:16px 0 0;font-size:13px;color:var(--gold);font-weight:600">${esc(SECT[sec][0])}</h4>`}const ids=g==='alt'?[...BLUES.filter(k=>k!==st.blue),...Object.keys(PAINT).filter(k=>PAINT[k].g==='alt')]:g==='core'?Object.keys(PAINT).filter(k=>PAINT[k].g==='core'&&k!=='basalt'):Object.keys(PAINT).filter(k=>PAINT[k].g===g);html+=`<div class="pgroup"><h5>${esc(l)}</h5><div class="sws">${ids.map(k=>{const p=PAINT[k];return swatchBtn(k,p.hex,pname(p)+' · '+p.hex+(p.flag?' · leans grey':''),v===k,p.flag)}).join('')}</div></div>`}
  $('pickGroups').innerHTML=html;$('hexIn').value=isHex(v)?v:'';$('hexPrev').style.background=h||'transparent'}
 function miniBar(vals,r){return `<span class="mini">${r.surf.map(s=>hexOf(vals[s.k])).filter(Boolean).slice(0,6).map(h=>`<i style="background:${h}"></i>`).join('')}</span>`}
 function renderSchemes(){const r=RM(st.room),sv=st.saved[r.id]||[];
@@ -738,7 +746,7 @@ function renderPalette(){
  $('fan').innerHTML=fan.map(k=>{const p=PAINT[k];return `<div style="background:${p.hex};color:${ink(p.hex)}">${esc(p.n)}</div>`}).join('');
  document.querySelectorAll('[data-blue]').forEach(b=>b.classList.toggle('on',b.dataset.blue===st.blue));
  const card=k=>{const p=PAINT[k],bl=BLUES.includes(k);return `<article class="pc"><button class="chip" data-copy="${p.hex}" style="background:${p.hex};color:${ink(p.hex)}" aria-label="Copy ${esc(p.n)} hex"><span>${p.hex}</span><span>Copy</span></button><div class="bd"><div class="nm">${esc(p.n)} ${p.flag?'<span class="tag flag">Leans Grey</span>':''}${bl?(k===st.blue?' <span class="tag">In Use</span>':' <span class="tag">Alternative</span>'):''}</div><div class="meta"><span>${esc(p.b)}${p.no?' '+esc(p.no):''}</span><span>${p.lrv!=null?'LRV '+p.lrv:'LRV n/a'}</span></div><p class="role">${esc(p.role)}</p><div class="vs"><b>Matches:</b> ${esc(p.pin)}<br><b>Buy:</b> ${esc(p.vs)}</div></div></article>`};
- $('palGroups').innerHTML=GROUPS.map(([g,l,d])=>{const ids2=g==='core'?[st.blue,...Object.keys(PAINT).filter(k=>PAINT[k].g==='core'&&k!=='basalt')]:g==='alt'?[...BLUES.filter(k=>k!==st.blue),...Object.keys(PAINT).filter(k=>PAINT[k].g==='alt')]:Object.keys(PAINT).filter(k=>PAINT[k].g===g);return `<h3 class="sub">${esc(l)}</h3><p class="subl">${esc(d)}</p><div class="cards">${ids2.map(card).join('')}</div>`}).join('');
+ let lastSec='';$('palGroups').innerHTML=GROUPS.map(([g,l,d,sec])=>{const sh=sec!==lastSec?(lastSec=sec,`<h2 class="title" style="margin-top:34px;padding-top:18px;border-top:1px solid var(--line)">${esc(SECT[sec][0])}</h2><p class="subl">${esc(SECT[sec][1])}</p>`):'';const ids2=g==='core'?[st.blue,...Object.keys(PAINT).filter(k=>PAINT[k].g==='core'&&k!=='basalt')]:g==='alt'?[...BLUES.filter(k=>k!==st.blue),...Object.keys(PAINT).filter(k=>PAINT[k].g==='alt')]:Object.keys(PAINT).filter(k=>PAINT[k].g===g);return sh+`<h3 class="sub">${esc(l)}</h3><p class="subl">${esc(d)}</p><div class="cards">${ids2.map(card).join('')}</div>`}).join('');
  $('mats').innerHTML=MATS.map(([h,n])=>`<span class="mat"><i style="background:${h}"></i>${esc(n)}</span>`).join('');
  $('doList').innerHTML=DO.map(x=>`<li>${x}</li>`).join('');$('dontList').innerHTML=DONT.map(x=>`<li>${x}</li>`).join('')}
 
