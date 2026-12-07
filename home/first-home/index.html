@@ -630,6 +630,14 @@ function buildShade(P,m,k,r){
  for(let i=0;i<n;i++){if(m[i]<.004)continue;const y=Y[i],yb=db[i]>.02?nb[i]/db[i]:y;let s=(yb/yr)*Math.pow((y+2e-4)/(yb+2e-4),k);S[i]=s>2.6?2.6:s}
  return S}
 const LIGHT={day:[1,1,1],2700:[1,.9,.76],3000:[1,.94,.85]};
+/* Light fittings that stay visible whatever colour the surface around them is painted.
+   keep = always shown as in the photo (fittings, rods); zone = shown where the photo is bright (lit bulbs and their glow). */
+const LIGHTS={'hall-clean':{"zone": [[[444, 0], [492, 0], [494, 132], [444, 132]]], "keep": [[[461, 0], [475, 0], [475, 12], [461, 12]]]},'hall-2700k':{"zone": [[[444, 0], [492, 0], [494, 132], [444, 132]]], "keep": [[[461, 0], [475, 0], [475, 12], [461, 12]]]}};
+function lightKeep(slug){const c=cache[slug];if(c.K!==undefined)return c.K;const L=LIGHTS[slug];if(!L){c.K=null;return null}
+ const {w,h,n,Y}=c.P,poly=(list,r)=>{const [cv,x]=polyCanvas(w,h);x.fillStyle='#fff';list.forEach(pts=>{x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fill()});const a=alphaOf(x,w,h,new Float32Array(n));return r?blur(a,w,h,r,new Float32Array(n),new Float32Array(n)):a};
+ const z=poly(L.zone||[],6),k=poly(L.keep||[],1),K=new Float32Array(n),lo=L.lo||.62,hi=L.hi||.9;
+ for(let i=0;i<n;i++){let t=(Y[i]-lo)/(hi-lo);t=t<0?0:t>1?1:t*t*(3-2*t);const v=Math.max(k[i],z[i]*t);K[i]=v}
+ c.K=K;return K}
 
 /* ================= VISUALISER STATE ================= */
 const cache={};let P=null,curSlug=null,showLines=false,editing=false,mode='points',undo=[],draft=null,stroke=null,drag=null,renderQ=0;
@@ -652,6 +660,7 @@ function render(){if(!P||!curSlug)return;const room=RM(st.room),cur=roomCur(room
  for(const sf of surfOrder(room,curSlug)){const hx=hexOf(cur[sf.k]);if(!hx)continue;const {m,S}=surfData(curSlug,sf.k),T=hexLin(hx),pp=PAINT[real(cur[sf.k])],lime=pp&&pp.lime?.12*(1-.6*(.2126*T[0]+.7152*T[1]+.0722*T[2])):0,NZ=P.NZ;
   for(let i=0;i<n;i++){const a=m[i];if(a<.004)continue;const s=lime?S[i]*(1+lime*NZ[i]):S[i];let r=T[0]*s,g=T[1]*s,b=T[2]*s;const mx=r>g?(r>b?r:b):(g>b?g:b);if(mx>1){const e=Math.min(1,(mx-1)*.35);r=r/mx+(1-r/mx)*e;g=g/mx+(1-g/mx)*e;b=b/mx+(1-b/mx)*e}
    R[i]+=(r-R[i])*a;G[i]+=(g-G[i])*a;B[i]+=(b-B[i])*a}}
+ {const K=lightKeep(curSlug);if(K)for(let i=0;i<n;i++){const k=K[i];if(k>.002){R[i]+=(P.R[i]-R[i])*k;G[i]+=(P.G[i]-G[i])*k;B[i]+=(P.B[i]-B[i])*k}}}
  const L=LIGHT[st.light]||LIGHT.day,nl=.2126*L[0]+.7152*L[1]+.0722*L[2],f0=L[0]/nl,f1=L[1]/nl,f2=L[2]/nl;
  const x=$('cv').getContext('2d'),im=x.createImageData(P.w,P.h),d=im.data;const sp=+$('split').value/100,cut=Math.round(P.w*sp);
  for(let i=0,j=0;i<n;i++,j+=4){const before=(i%P.w)<cut;let r=before?P.R[i]:R[i],g=before?P.G[i]:G[i],b=before?P.B[i]:B[i];r*=f0;g*=f1;b*=f2;
