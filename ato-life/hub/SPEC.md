@@ -97,5 +97,5 @@ Each device keeps a local copy in localStorage (`atoHub_v1`) and works offline.
 
 ## Housekeeping
 
-- Archive `ato-life/exercise-planner`, `ato-life/exercise-nutrition-today` and `home/weekly-meal-planner` (move into `archive/`, remove from the menu). The planner's `exercise-brief` worker can then be retired.
+- Done: `ato-life/exercise-planner`, `ato-life/exercise-nutrition-today` and `home/weekly-meal-planner` moved into `archive/` (none were linked from the menu). Still to do: retire the planner's `exercise-brief` worker.
 - Retire the MFP → Apple Health → Shortcut → `ato-nutrition` worker pipeline.
