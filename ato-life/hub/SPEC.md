@@ -13,7 +13,7 @@ Andy's personal day / week dashboard. Replaces the E&N tool, the exercise planne
 
 ## Screens
 
-1. **today** — greeting, today's session card (open session / move or swap), fuel left (kcal + protein / carbs / fat), meals for the day with ticks, readiness (phase 2), this week strip, tomorrow card with HBCD, calendar (phase 2), health to-dos.
+1. **today** — greeting, today's session card (open session / move or swap), fuel left (kcal + protein / carbs / fat), meals for the day with ticks, readiness (phase 2), run window weather (phase 3), this week strip, tomorrow card with HBCD, calendar (phase 3), health to-dos. On desktop (768px+) a "your trends" section follows with Garmin stats and charts.
 2. **week** — Mon–Sun cards with session, targets, HBCD chips and meals; tap a day to edit (type, distance, minutes, label, S&P session); fill week defaults; weekends marked plan only.
 3. **food** — pick a day; per slot (breakfast, dinner, tea, snack) choose foods and tick them eaten; quick add (name, section, kcal / P / C / F, just this once or save to my foods); manage my foods.
 4. **settings** — weight, rest-day kcal, protein, fat, default breakfast, tracked days, health to-dos, backup export / import.
@@ -75,7 +75,9 @@ No hydration drink or gels in training; gels only on race days (future).
     actual?: { km, mins }                // phase 3: from Garmin after the run
   } },
   garmin?: { syncedAt,                   // written only by the mini PC job (garmin-job/)
-             nights: { 'YYYY-MM-DD': { sleepH, sleepScore, bbWake, hrv, hrvStatus, readiness } } }  // last 7
+             nights: { 'YYYY-MM-DD': { sleepH, sleepScore, rhr, bbWake, hrv, hrvStatus, readiness } },  // last 28
+             runs: [ { d, km, mins, hr, te } ],  // last 84 days
+             vo2max }
 }
 ```
 
@@ -94,8 +96,8 @@ Each device keeps a local copy in localStorage (`atoHub_v1`) and works offline.
 ## Phases
 
 1. **hub, manual** — done: everything above, days picked by hand, backup export / import.
-2. **sync** — done for phone ↔ mini PC via the Worker. Mini PC garmin job done (`garmin-job/`, task "ato hub garmin"): planned runs, actuals and readiness, with readiness tiles and a stale-data warning on the today screen. Still to do: the Google Calendar line below. Original brief: mini PC job (Windows Task Scheduler, hourly 06:00–22:00) using the saved Garmin sign-in: reads planned workouts from the Garmin calendar (writes them as days with `source: 'garmin'` unless the day was edited by hand, `source: 'manual'`), and finished activities, sleep, body battery and HRV → writes to the Worker. Nightly `garmin-givemydata` sync with a stale-data warning in the hub. Planned sessions also written to the `ATO | Health & Fitness` Google Calendar so the family home page keeps its exercise line.
-3. **actuals**: after a run syncs, the day's targets switch to the actual distance; readiness tiles fill in; calendar on the today screen; weather for the run window.
+2. **sync** — done for phone ↔ mini PC via the Worker. Mini PC garmin job done (`garmin-job/`, task "ato hub garmin"): planned runs, actuals and readiness, with readiness tiles and a stale-data warning on the today screen. Google Calendar line done (service account, events tagged by the job). Original brief: mini PC job (Windows Task Scheduler, hourly 06:00–22:00) using the saved Garmin sign-in: reads planned workouts from the Garmin calendar (writes them as days with `source: 'garmin'` unless the day was edited by hand, `source: 'manual'`), and finished activities, sleep, body battery and HRV → writes to the Worker. Nightly `garmin-givemydata` sync with a stale-data warning in the hub. Planned sessions also written to the `ATO | Health & Fitness` Google Calendar so the family home page keeps its exercise line.
+3. **actuals** — done: after a run syncs, the day's targets switch to the actual distance; readiness tiles fill in; calendar on the today screen; weather for the run window. Calendar reads the family calendar proxy (today and tomorrow); weather is Open-Meteo hourly for the next run day, picking the hour with the lowest rain chance, then mild and calm. Desktop shows 12-week km, recent runs, HRV, resting HR, sleep, body battery and readiness, and this week's fuel. No layout or logic change on the phone beyond the calendar and run window cards.
 
 ## Housekeeping
 

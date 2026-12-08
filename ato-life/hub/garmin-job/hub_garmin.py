@@ -44,7 +44,8 @@ CRED_TARGET = "ato-hub-garmin"
 DEVICE = "mini-pc"
 DAYS_AHEAD = 14          # planned runs: today .. today+13
 ACTUAL_DAYS = 7          # finished runs: today-6 .. today
-NIGHTS = 7               # readiness history kept in the garmin block
+NIGHTS = 28              # readiness history kept in the garmin block (desktop charts)
+RUN_HISTORY_DAYS = 84    # runs kept in the garmin block: 12 weeks
 REFRESH_DAYS = 2         # garmin-givemydata fetch window each run
 MAX_TRIES = 3
 RUN_TYPES = {"running", "treadmill_running", "trail_running", "track_running",
@@ -227,16 +228,26 @@ def read_db(data_dir, today):
     conn = sqlite3.connect(f"file:{Path(data_dir) / 'garmin.db'}?mode=ro", uri=True)
     conn.row_factory = sqlite3.Row
     since_runs = (today - timedelta(days=ACTUAL_DAYS - 1)).isoformat()
+    since_history = (today - timedelta(days=RUN_HISTORY_DAYS - 1)).isoformat()
     since_nights = (today - timedelta(days=NIGHTS - 1)).isoformat()
 
-    actuals = {}
-    for r in conn.execute("SELECT activity_type, start_time_local, distance_meters, duration_seconds "
-                          "FROM activity WHERE substr(start_time_local, 1, 10) >= ?", (since_runs,)):
-        if r["activity_type"] not in RUN_TYPES:
+    actuals, runs, vo2 = {}, [], None
+    for r in conn.execute("SELECT activity_type, start_time_local, distance_meters, duration_seconds, average_hr, "
+                          "aerobic_training_effect, vo2max_value FROM activity "
+                          "WHERE substr(start_time_local, 1, 10) >= ? ORDER BY start_time_local", (since_history,)):
+        if r["activity_type"] not in RUN_TYPES or not r["distance_meters"]:
             continue
-        a = actuals.setdefault(r["start_time_local"][:10], {"m": 0.0, "s": 0.0})
-        a["m"] += r["distance_meters"] or 0
-        a["s"] += r["duration_seconds"] or 0
+        d = r["start_time_local"][:10]
+        runs.append({k: v for k, v in {
+            "d": d, "km": round(r["distance_meters"] / 1000, 2), "mins": round((r["duration_seconds"] or 0) / 60, 1),
+            "hr": round(r["average_hr"]) if r["average_hr"] else None,
+            "te": round(r["aerobic_training_effect"], 1) if r["aerobic_training_effect"] else None}.items() if v is not None})
+        if r["vo2max_value"]:
+            vo2 = round(r["vo2max_value"])
+        if d >= since_runs:
+            a = actuals.setdefault(d, {"m": 0.0, "s": 0.0})
+            a["m"] += r["distance_meters"] or 0
+            a["s"] += r["duration_seconds"] or 0
     actuals = {d: {"km": round(a["m"] / 1000, 1), "mins": round(a["s"] / 60)}
                for d, a in actuals.items() if a["m"] > 0}
 
@@ -246,9 +257,9 @@ def read_db(data_dir, today):
             vals = {k: v for k, v in fn(r).items() if v is not None}
             if vals:
                 nights.setdefault(r["calendar_date"], {}).update(vals)
-    add("SELECT calendar_date, sleep_time_seconds, sleep_score_overall FROM sleep WHERE calendar_date >= ?",
+    add("SELECT calendar_date, sleep_time_seconds, sleep_score_overall, resting_heart_rate FROM sleep WHERE calendar_date >= ?",
         lambda r: {"sleepH": round(r["sleep_time_seconds"] / 3600, 1) if r["sleep_time_seconds"] else None,
-                   "sleepScore": r["sleep_score_overall"]})
+                   "sleepScore": r["sleep_score_overall"], "rhr": r["resting_heart_rate"]})
     add("SELECT calendar_date, at_wake FROM body_battery WHERE calendar_date >= ?",
         lambda r: {"bbWake": r["at_wake"]})
     add("SELECT calendar_date, last_night_avg, status FROM hrv WHERE calendar_date >= ?",
@@ -259,7 +270,8 @@ def read_db(data_dir, today):
 
     synced = conn.execute("SELECT MAX(sync_date) FROM sync_log WHERE status = 'ok'").fetchone()[0]
     conn.close()
-    return {"actuals": actuals, "nights": dict(sorted(nights.items())), "syncedAt": synced}
+    return {"actuals": actuals, "nights": dict(sorted(nights.items())), "syncedAt": synced,
+            "runs": runs, "vo2max": vo2}
 
 
 # ───────────────────────── the change (pure, tested) ─────────────────────────
@@ -344,10 +356,17 @@ def apply_garmin(data, today, plans, covered, db):
 
     # readiness
     block = {"syncedAt": db["syncedAt"], "nights": db["nights"]}
+    if db.get("runs"):
+        block["runs"] = db["runs"]
+    if db.get("vo2max"):
+        block["vo2max"] = db["vo2max"]
     if out.get("garmin") != block:
-        if (out.get("garmin") or {}).get("nights") != block["nights"]:
+        old = out.get("garmin") or {}
+        if old.get("nights") != block["nights"]:
             notes.append("readiness updated")
-        else:
+        if old.get("runs") != block.get("runs") or old.get("vo2max") != block.get("vo2max"):
+            notes.append("run history updated")
+        if old.get("nights") == block["nights"] and old.get("runs") == block.get("runs") and old.get("vo2max") == block.get("vo2max"):
             notes.append("garmin sync time updated")
         out["garmin"] = block
     return out, notes

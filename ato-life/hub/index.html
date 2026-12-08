@@ -105,28 +105,70 @@ a{color:var(--gold);text-decoration:none}
 .toast{position:fixed;left:50%;bottom:calc(var(--tab) + env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-50%);background:var(--card2);border:1px solid var(--border2);border-radius:20px;padding:9px 16px;font-size:12px;z-index:90;color:var(--text)}
 .icon-btn{background:none;border:1px solid var(--border2);border-radius:20px;color:var(--soft);font-size:11px;padding:5px 10px}
 
+/* run window weather */
+.wx{display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:2px;scrollbar-width:none}
+.wx::-webkit-scrollbar{display:none}
+.wx .h{flex:0 0 auto;min-width:48px;border:1px solid var(--border2);border-radius:10px;padding:7px 4px;text-align:center;font-size:11px;color:var(--soft)}
+.wx .h.best{border-color:var(--gold);background:rgba(197,145,0,.1);color:var(--text)}
+.wx .h .num{font-size:15px;color:var(--text);margin:2px 0}
+/* calendar */
+.ev{display:flex;gap:10px;align-items:baseline;margin-top:8px;font-size:13px}
+.ev .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;transform:translateY(-1px)}
+.ev .tm{width:48px;flex-shrink:0;font-size:11px;color:var(--muted)}
+.ev .who{font-size:11px;color:var(--muted);margin-left:auto;padding-left:8px}
+/* charts (desktop) */
+.trends{gap:16px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:var(--mono);font-size:10px;fill:var(--muted)}
+.chart .lab{fill:var(--text);font-size:11px}
+.chart .grid{stroke:#232a24;stroke-width:1}
+.chart .xh{stroke:var(--soft);stroke-width:1;opacity:0}
+.chart .hx:hover .xh{opacity:.6}
+.chart .hit{fill:transparent;cursor:default}
+.chart .bar:hover,.chart .hx:hover .bar{filter:brightness(1.25)}
+.legend{display:flex;gap:14px;font-size:11px;color:var(--soft);margin:2px 0 8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend i.ln{height:2px;border-radius:1px;vertical-align:3px;width:14px}
+.tbl summary{font-size:11px;color:var(--muted);cursor:pointer;margin-top:6px}
+.tbl table,.runs{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+.tbl td,.tbl th,.runs td,.runs th{padding:5px 6px;text-align:right;border-bottom:1px solid var(--border);font-weight:400}
+.tbl th,.runs th{color:var(--muted);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.tbl td:first-child,.tbl th:first-child,.runs td:first-child,.runs th:first-child{text-align:left}
+.runs td{font-family:var(--num);font-variant-numeric:tabular-nums}
+.stat .num{font-size:28px;margin:4px 0 2px}
+.tip{position:fixed;z-index:95;pointer-events:none;background:var(--card2);border:1px solid var(--border2);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--soft);display:none;max-width:260px;line-height:1.5}
+.tip b{display:block;color:var(--text);font-family:var(--num);font-weight:600;font-size:14px}
+.tip .k{display:inline-block;width:12px;height:2px;border-radius:1px;margin-right:6px;vertical-align:3px}
+
 /* ───────────── layout wrappers: invisible on phones ───────────── */
 .nav-in,.v-today,.v-week,.v-food,.col,.wk-days,.fd-meals,.fd-side{display:contents}
-.nav-brand,.nav-right,.desk-only{display:none}
+.nav-right,.desk-only{display:none}
 
 /* ───────────── desktop / laptop (768px+) ───────────── */
 @media (min-width:768px){
-  :root{--top:56px}
+  .wx{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));overflow:visible}
+  .wx .h{min-width:0}
+  :root{--top:60px}
   /* top nav */
   .tabs{top:0;bottom:auto;border-top:none;border-bottom:1px solid var(--border);display:block;padding-bottom:0}
-  .nav-in{display:flex;align-items:center;gap:4px;max-width:1360px;margin:0 auto;padding:0 32px;height:var(--top)}
-  .nav-brand{display:block;font-family:var(--head);font-weight:800;font-size:18px;letter-spacing:-.01em;margin-right:20px}
-  .nav-brand span{color:var(--gold)}
-  .tabs button{height:var(--top);padding:0 14px;font-size:11px}
+  .nav-in{display:flex;align-items:center;gap:4px;max-width:2200px;margin:0 auto;padding:0 32px;height:var(--top)}
+  .tabs button{height:var(--top);padding:0 16px;font-size:13px;letter-spacing:.12em}
+  .tabs button:first-child{margin-left:-16px}
   .tabs button.on{box-shadow:inset 0 -2px 0 var(--gold)}
   .nav-right{display:flex;align-items:center;gap:8px;margin-left:auto}
+  .nav-right .chip{font-size:12px;padding:5px 12px}
+  .nav-right .icon-btn{font-size:12px;padding:6px 12px}
   .desk-only{display:block}
   .toast{bottom:24px}
-  /* page */
-  .app{max-width:1360px;padding:calc(var(--top) + 28px) 32px 48px;gap:20px}
-  /* today: 2 columns, then 3 */
-  .v-today{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"head head" "c1 c2" "c1 c3";grid-template-rows:auto auto 1fr;gap:20px;align-items:start}
+  /* page: use the whole screen */
+  .app{max-width:2200px;padding:calc(var(--top) + 28px) 32px 56px;gap:20px}
+  /* today: 2 columns, then 3; garmin trends underneath */
+  .v-today{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"head head" "c1 c2" "c1 c3" "tr tr";grid-template-rows:auto auto 1fr auto;gap:20px;align-items:start}
   .v-today>.t-head{grid-area:head}
+  .v-today>.trends{grid-area:tr;display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));grid-auto-flow:row dense;margin-top:8px}
+  .trends>.full{grid-column:1/-1}
+  .trends>.wide{grid-column:span 2}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
   .col{display:flex;flex-direction:column;gap:16px;min-width:0}
   .col.c1{grid-area:c1}.col.c2{grid-area:c2}.col.c3{grid-area:c3}
   /* week: header row, then 4 + 3 grid */
@@ -145,14 +187,25 @@ a{color:var(--gold);text-decoration:none}
   .scrim{align-items:center;padding:24px}
   .sheet{max-width:560px;max-height:85vh;border:1px solid var(--border2);border-radius:18px;padding:24px}
 }
+/* bigger text on bigger screens: everything inside the page scales together */
 @media (min-width:1200px){
+  .app,.sheet{zoom:1.08}
   .nav-in{padding:0 40px}
   .app{padding-left:40px;padding-right:40px}
-  .v-today{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"head head head" "c1 c2 c3";grid-template-rows:auto 1fr}
+  .v-today{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"head head head" "c1 c2 c3" "tr tr tr";grid-template-rows:auto auto auto}
 }
 @media (min-width:1280px){
   .wk-days{grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
   .wk-days .day{padding:12px}
+}
+@media (min-width:1600px){
+  .app,.sheet{zoom:1.18}
+  .nav-in{padding:0 56px}
+  .app{padding-left:56px;padding-right:56px}
+  .tabs button{font-size:14px}
+}
+@media (min-width:2200px){
+  .app,.sheet{zoom:1.3}
 }
 </style>
 </head>
@@ -160,7 +213,6 @@ a{color:var(--gold);text-decoration:none}
 <main class="app" id="app"></main>
 <nav class="tabs" id="tabs">
   <div class="nav-in">
-    <span class="nav-brand">ato <span>hub</span></span>
     <button data-act="tab" data-v="today">TODAY</button>
     <button data-act="tab" data-v="week">WEEK</button>
     <button data-act="tab" data-v="food">FOOD</button>
@@ -169,6 +221,7 @@ a{color:var(--gold);text-decoration:none}
 </nav>
 <div id="sheet-root"></div>
 <div id="toast-root"></div>
+<div id="tip" class="tip" role="tooltip"></div>
 
 <script>
 'use strict';
@@ -539,6 +592,206 @@ function readinessCard(s){
     + (n.readiness != null ? 'garmin readiness ' + n.readiness + ' · ' : '') + 'recovery markers only · ' + esc(st.text) + '</div></div>';
 }
 
+/* ───────────── phase 3: calendar + weather (live, never stored) ───────────── */
+var LIVE = {cal:null, calErr:false, wx:null, wxErr:false};
+var CAL_URL = 'https://atoalh-calendar.netlify.app/.netlify/functions/calendar-brief';   // same feed as the family home page
+var WX_URL = 'https://api.open-meteo.com/v1/forecast?latitude=53.5697&longitude=-2.8871&hourly=temperature_2m,precipitation_probability,wind_speed_10m,weather_code&timezone=Europe%2FLondon&forecast_days=2';
+var CAL_WHO = [['andrew', '#A48300'], ['joint', '#A79B8E'], ['bobby', '#EF6C00'], ['ami', '#216A39']];   // family home page colours
+function liveRefresh(){
+  function done(){ if(!UI.sheet) keepQa(render); }
+  fetch(CAL_URL, {cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(j){ LIVE.cal = j; LIVE.calErr = false; done(); }, function(){ LIVE.calErr = true; done(); });
+  fetch(WX_URL, {cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(j){ LIVE.wx = j.hourly; LIVE.wxErr = false; done(); }, function(){ LIVE.wxErr = true; done(); });
+}
+function localKey(d){ return ymd(d); }
+function calendarCard(s){
+  var h = '<div class="card"><div class="lbl">calendar</div>';
+  if(!LIVE.cal) return h + '<div class="soft" style="font-size:13px">' + (LIVE.calErr ? 'calendar unavailable right now' : 'loading calendar…') + '</div></div>';
+  var ts = ymd(addDays(parse(s), 1));
+  [[s, 'today'], [ts, 'tomorrow']].forEach(function(p){
+    var evs = [];
+    CAL_WHO.forEach(function(w){ (LIVE.cal[w[0]] || []).forEach(function(e){ if(localKey(new Date(e.start)) === p[0]) evs.push({e:e, who:w[0], col:w[1]}); }); });
+    evs.sort(function(a, b){ return a.e.allDay !== b.e.allDay ? (a.e.allDay ? -1 : 1) : new Date(a.e.start) - new Date(b.e.start); });
+    h += '<div class="small" style="margin-top:' + (p[1] === 'today' ? '0' : '12px') + ';letter-spacing:.1em">' + p[1].toUpperCase() + '</div>';
+    if(!evs.length) h += '<div class="soft" style="font-size:13px;margin-top:6px">nothing on</div>';
+    evs.forEach(function(x){
+      var tm = x.e.allDay ? 'all day' : new Date(x.e.start).toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+      h += '<div class="ev"><span class="dot" style="background:' + x.col + '"></span><span class="tm">' + tm + '</span><span>' + esc(x.e.summary || '') + '</span><span class="who">' + x.who + '</span></div>';
+    });
+  });
+  return h + '</div>';
+}
+var WX_WORD = function(c){ return c == null ? '' : c === 0 ? 'clear' : c <= 3 ? 'cloudy' : c <= 48 ? 'fog' : c <= 57 ? 'drizzle' : c <= 67 ? 'rain' : c <= 77 ? 'snow' : c <= 82 ? 'showers' : c <= 86 ? 'snow' : 'storm'; };
+function runWindowCard(s){
+  var today = getDay(s), ts = ymd(addDays(parse(s), 1)), tom = getDay(ts), target = null;
+  if(today && today.type === 'run' && !today.actual) target = [s, 'today'];
+  else if(tom && tom.type === 'run') target = [ts, 'tomorrow'];
+  if(!target) return '';
+  var h = '<div class="card"><div class="lbl">run window · ' + target[1] + '</div>';
+  if(!LIVE.wx) return h + '<div class="soft" style="font-size:13px">' + (LIVE.wxErr ? 'weather unavailable right now' : 'loading weather…') + '</div></div>';
+  var nowH = new Date().getHours(), hours = [];
+  LIVE.wx.time.forEach(function(t, i){
+    var hr = +t.slice(11, 13);
+    if(t.slice(0, 10) !== target[0] || hr < 7 || hr > 21 || (target[1] === 'today' && hr < nowH)) return;
+    var x = {hr:hr, t:LIVE.wx.temperature_2m[i], p:LIVE.wx.precipitation_probability[i] || 0, w:LIVE.wx.wind_speed_10m[i], c:LIVE.wx.weather_code[i]};
+    x.score = x.p + Math.abs(x.t - 10) * 1.5 + Math.max(0, x.w - 15);    // dry first, then mild, then calm
+    hours.push(x);
+  });
+  if(!hours.length) return h + '<div class="soft" style="font-size:13px">no daylight hours left today</div></div>';
+  var best = hours.reduce(function(a, b){ return b.score < a.score ? b : a; });
+  h += '<div style="font-size:15px">best around <span class="num">' + best.hr + ':00</span> · ' + Math.round(best.t) + '° · ' + best.p + '% rain · ' + Math.round(best.w) + ' km/h</div>'
+    + '<div class="small">' + WX_WORD(best.c) + ' · picked for the lowest rain chance, then mild and calm</div><div class="wx">';
+  hours.forEach(function(x){
+    h += '<div class="h' + (x === best ? ' best' : '') + '">' + x.hr + ':00<div class="num">' + Math.round(x.t) + '°</div>' + x.p + '%</div>';
+  });
+  return h + '</div></div>';
+}
+
+/* ───────────── desktop: garmin trends (inline svg, single axis each) ───────────── */
+var CH = {gold:'#C59100', blue:'#4a9eff', sleep:'#8fbfff', bb:'#20a98a', rd:'#9278ee', amber:'#f0b429'};
+function niceMax(v){ if(!(v > 0)) return 1; var p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
+function topRound(x, y, w, h, r){ if(h <= 0) return ''; r = Math.min(r, h, w / 2);
+  return 'M' + x + ',' + (y + h) + 'V' + (y + r) + 'Q' + x + ',' + y + ' ' + (x + r) + ',' + y + 'H' + (x + w - r) + 'Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + r) + 'V' + (y + h) + 'Z'; }
+function attr(s){ return esc(String(s)).replace(/"/g, '&quot;'); }
+/* columns: items [{lab, segs:[{v, col, op}], tip, mark?}], optional ref marks per item */
+function colChart(items, o){
+  var W = o.w || 360, H = o.h || 150, L = 34, R = 8, T = 14, B = 20, n = items.length;
+  var max = niceMax(o.max || Math.max.apply(null, items.map(function(i){ return Math.max(i.ref || 0, i.segs.reduce(function(a, s){ return a + s.v; }, 0)); }).concat([0.001])));
+  var band = (W - L - R) / n, bw = Math.min(24, band * 0.62), y = function(v){ return T + (H - T - B) * (1 - v / max); }, svg = '';
+  [0, max / 2, max].forEach(function(t){ svg += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(t) + '" y2="' + y(t) + '"/><text x="' + (L - 6) + '" y="' + (y(t) + 3) + '" text-anchor="end">' + (+t.toFixed(1)).toLocaleString('en-GB') + '</text>'; });
+  items.forEach(function(it, i){
+    var x = L + band * i + (band - bw) / 2, base = H - B, g = '';
+    it.segs.forEach(function(sg, k){
+      if(!(sg.v > 0)) return;
+      var hgt = (H - T - B) * sg.v / max, yTop = base - hgt;
+      var last = k === it.segs.length - 1 || !it.segs.slice(k + 1).some(function(z){ return z.v > 0; });
+      g += last ? '<path class="bar" d="' + topRound(x, yTop, bw, hgt, 4) + '" fill="' + sg.col + '"' + (sg.op ? ' fill-opacity="' + sg.op + '"' : '') + '/>'
+                : '<rect class="bar" x="' + x + '" y="' + yTop + '" width="' + bw + '" height="' + hgt + '" fill="' + sg.col + '"' + (sg.op ? ' fill-opacity="' + sg.op + '"' : '') + '/>';
+      base = yTop - 2;                                              // 2px surface gap between stacked segments
+    });
+    if(it.ref) g += '<line x1="' + (x - 3) + '" x2="' + (x + bw + 3) + '" y1="' + y(it.ref) + '" y2="' + y(it.ref) + '" stroke="var(--text)" stroke-width="2" stroke-linecap="round"/>';
+    if(it.label) g += '<text class="lab" x="' + (x + bw / 2) + '" y="' + (base - 4) + '" text-anchor="middle">' + it.label + '</text>';
+    if(it.lab) g += '<text x="' + (x + bw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + it.lab + '</text>';
+    svg += '<g class="hx"><rect class="hit" x="' + (L + band * i) + '" y="' + T + '" width="' + band + '" height="' + (H - T) + '" data-tip="' + attr(it.tip) + '"/>' + g + '</g>';
+  });
+  return '<div class="chart"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + attr(o.aria) + '">' + svg + '</svg></div>';
+}
+/* lines on one shared axis: pts [{lab, vals:[..], tip}], series [{name, col}] */
+function lineChart(pts, series, o){
+  var W = o.w || 360, H = o.h || 150, L = 34, R = 34, T = 12, B = 20, n = pts.length, svg = '';
+  var all = []; pts.forEach(function(p){ p.vals.forEach(function(v){ if(v != null) all.push(v); }); });
+  if(!all.length) return '<div class="soft" style="font-size:13px">no data yet</div>';
+  var vMin = Math.min.apply(null, all), vMax = Math.max.apply(null, all), rng = (vMax - vMin) || Math.max(1, vMax * 0.1), st = niceMax(rng / 2);
+  var lo = o.min != null ? o.min : Math.max(0, Math.floor((vMin - rng * 0.1) / st) * st), hi = o.max != null ? o.max : Math.ceil((vMax + rng * 0.1) / st) * st;
+  if(hi <= lo) hi = lo + st;
+  var x = function(i){ return L + (W - L - R) * (n === 1 ? .5 : i / (n - 1)); }, y = function(v){ return T + (H - T - B) * (1 - (v - lo) / (hi - lo || 1)); };
+  [lo, (lo + hi) / 2, hi].forEach(function(t){ svg += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(t) + '" y2="' + y(t) + '"/><text x="' + (L - 6) + '" y="' + (y(t) + 3) + '" text-anchor="end">' + Math.round(t) + '</text>'; });
+  [0, Math.floor((n - 1) / 2), n - 1].forEach(function(i){ if(pts[i]) svg += '<text x="' + x(i) + '" y="' + (H - 6) + '" text-anchor="' + (i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle') + '">' + pts[i].lab + '</text>'; });
+  series.forEach(function(se, k){
+    var d = '', pen = false, lastI = -1;
+    pts.forEach(function(p, i){ var v = p.vals[k]; if(v == null){ pen = false; return; } d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1); pen = true; lastI = i; });
+    svg += '<path d="' + d + '" fill="none" stroke="' + se.col + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+    if(lastI >= 0){ var lv = pts[lastI].vals[k];
+      svg += '<circle cx="' + x(lastI) + '" cy="' + y(lv) + '" r="4" fill="' + se.col + '" stroke="var(--card)" stroke-width="2"/>'
+        + '<text class="lab" x="' + (x(lastI) + 8) + '" y="' + (y(lv) + 4) + '">' + Math.round(lv) + '</text>'; }
+  });
+  var bw = (W - L - R) / Math.max(1, n - 1);
+  pts.forEach(function(p, i){ svg += '<g class="hx"><line class="xh" x1="' + x(i) + '" x2="' + x(i) + '" y1="' + T + '" y2="' + (H - B) + '"/><rect class="hit" x="' + (x(i) - bw / 2) + '" y="0" width="' + bw + '" height="' + H + '" data-tip="' + attr(p.tip) + '"/></g>'; });
+  return '<div class="chart"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + attr(o.aria) + '">' + svg + '</svg></div>';
+}
+function legend(items){ return '<div class="legend">' + items.map(function(i){ return '<span><i class="' + (i.line ? 'ln' : '') + '" style="background:' + i.col + (i.op ? ';opacity:' + i.op : '') + '"></i>' + i.name + '</span>'; }).join('') + '</div>'; }
+function tableView(head, rows){ return '<details class="tbl"><summary>table</summary><table><tr>' + head.map(function(x){ return '<th>' + x + '</th>'; }).join('') + '</tr>'
+  + rows.map(function(r){ return '<tr>' + r.map(function(x){ return '<td>' + (x == null ? '–' : esc(String(x))) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></details>'; }
+function paceText(mins, km){ if(!km) return '–'; var p = mins / km, m = Math.floor(p), s = Math.round((p - m) * 60); if(s === 60){ m++; s = 0; } return m + ':' + (s < 10 ? '0' : '') + s; }
+function dm(ds){ var d = parse(ds); return d.getDate() + ' ' + MON[d.getMonth()]; }
+function dms(ds){ var d = parse(ds); return d.getDate() + ' ' + MON[d.getMonth()].slice(0, 3); }
+
+function trendsSection(s){
+  var g = D.garmin || {}, runs = (g.runs || []).slice().sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; }), nights = g.nights || {}, h = '<div class="trends desk-only">';
+  h += '<div class="full row" style="align-items:baseline"><div class="h1" style="font-size:28px">your <span>trends</span></div><div class="small">from garmin · ' + esc(garminStale().text) + '</div></div>';
+
+  /* headline numbers */
+  var ws = monday(parse(s)), weekStarts = [];
+  for(var i = 11; i >= 0; i--) weekStarts.push(ymd(addDays(ws, -7 * i)));
+  var wkKm = weekStarts.map(function(w){ var e = ymd(addDays(parse(w), 7)); return runs.filter(function(r){ return r.d >= w && r.d < e; }); });
+  var tot = runs.reduce(function(a, r){ return a + r.km; }, 0), totMin = runs.reduce(function(a, r){ return a + r.mins; }, 0);
+  var nd = Object.keys(nights).sort(), avg = function(key, list){ var v = list.map(function(d){ return nights[d][key]; }).filter(function(x){ return x != null; }); return v.length ? v.reduce(function(a, b){ return a + b; }, 0) / v.length : null; };
+  var hrv7 = avg('hrv', nd.slice(-7)), hrv28 = avg('hrv', nd), rhr7 = avg('rhr', nd.slice(-7)), rhr28 = avg('rhr', nd);
+  function stat(label, val, sub){ return '<div class="card stat"><div class="lbl" style="margin:0">' + label + '</div><div class="num">' + val + '</div><div class="small">' + sub + '</div></div>'; }
+  function delta(a, b, unit, upGood){ if(a == null || b == null) return 'not enough data'; var d = Math.round(a - b); var col = d === 0 ? 'var(--muted)' : (d > 0) === upGood ? 'var(--green)' : 'var(--amber)';
+    return '<span style="color:' + col + '">' + (d > 0 ? '▲ +' : d < 0 ? '▼ ' : '') + d + unit + '</span> vs 28-day average'; }
+  h += '<div class="full stats">'
+    + stat('12 weeks', (+tot.toFixed(1)) + '<span class="small"> km</span>', runs.length + ' runs · ' + (+(tot / 12).toFixed(1)) + 'km a week')
+    + stat('avg pace', paceText(totMin, tot) + '<span class="small"> /km</span>', 'all runs, 12 weeks')
+    + stat('VO2 max', g.vo2max || '–', 'garmin estimate')
+    + stat('HRV · 7 nights', hrv7 != null ? Math.round(hrv7) + '<span class="small"> ms</span>' : '–', delta(hrv7, hrv28, ' ms', true))
+    + stat('resting HR · 7 nights', rhr7 != null ? Math.round(rhr7) + '<span class="small"> bpm</span>' : '–', delta(rhr7, rhr28, ' bpm', false))
+    + '</div>';
+
+  /* weekly km, this week split into done and still planned */
+  var plannedLeft = 0;
+  for(var j = 0; j < 7; j++){ var ds = ymd(addDays(ws, j)), dd = getDay(ds); if(dd && dd.type === 'run' && !dd.actual && ds >= s) plannedLeft += +dd.run.km || 0; }
+  var items = weekStarts.map(function(w, i){
+    var km = wkKm[i].reduce(function(a, r){ return a + r.km; }, 0), cur = i === weekStarts.length - 1;
+    return {lab: i % 2 === 1 ? dms(w) : '', segs: [{v: km, col: CH.gold}].concat(cur ? [{v: plannedLeft, col: CH.gold, op: .35}] : []),
+      label: cur ? (+(km + plannedLeft).toFixed(1)) + '' : '', tip: (+km.toFixed(1)) + 'km' + (cur && plannedLeft ? ' + ' + (+plannedLeft.toFixed(1)) + 'km planned' : '') + '|w/c ' + dm(w) + ' · ' + wkKm[i].length + ' runs'};
+  });
+  h += '<div class="card wide"><div class="lbl">running · km per week</div>' + legend([{name:'done', col:CH.gold}, {name:'still planned this week', col:CH.gold, op:.35}])
+    + colChart(items, {w: 640, h: 170, aria: 'running kilometres per week, last 12 weeks'})
+    + tableView(['week of', 'km', 'runs'], weekStarts.map(function(w, i){ return [dm(w), +wkKm[i].reduce(function(a, r){ return a + r.km; }, 0).toFixed(1), wkKm[i].length]; })) + '</div>';
+
+  /* recent runs */
+  var recent = runs.slice(-8).reverse();
+  h += '<div class="card wide"><div class="lbl">recent runs</div>' + (recent.length ? '<table class="runs"><tr><th>date</th><th>km</th><th>time</th><th>pace</th><th>avg HR</th><th>aerobic TE</th></tr>'
+    + recent.map(function(r){ return '<tr><td>' + DOW[parse(r.d).getDay()] + ' ' + dm(r.d) + '</td><td>' + r.km.toFixed(1) + '</td><td>' + Math.round(r.mins) + ' min</td><td>' + paceText(r.mins, r.km) + '</td><td>' + (r.hr || '–') + '</td><td>' + (r.te != null ? r.te.toFixed(1) : '–') + '</td></tr>'; }).join('') + '</table>'
+    : '<div class="soft" style="font-size:13px">no runs synced yet</div>') + '</div>';
+
+  /* 28 nights */
+  var days28 = []; for(var k = 27; k >= 0; k--) days28.push(ymd(addDays(parse(s), -k)));
+  var N = function(d){ return nights[d] || {}; };
+  h += '<div class="card"><div class="lbl">HRV · last night average, ms</div>'
+    + lineChart(days28.map(function(d){ var n = N(d); return {lab: dms(d), vals: [n.hrv != null ? n.hrv : null], tip: (n.hrv != null ? n.hrv + ' ms' : 'no reading') + '|' + dm(d) + (n.hrvStatus ? ' · ' + n.hrvStatus : '')}; }), [{name:'HRV', col:CH.blue}], {aria:'HRV, last 28 nights'})
+    + tableView(['night', 'HRV', 'status'], days28.slice().reverse().map(function(d){ return [dm(d), N(d).hrv, N(d).hrvStatus]; })) + '</div>';
+  h += '<div class="card"><div class="lbl">resting heart rate · bpm</div>'
+    + lineChart(days28.map(function(d){ var n = N(d); return {lab: dms(d), vals: [n.rhr != null ? n.rhr : null], tip: (n.rhr != null ? n.rhr + ' bpm' : 'no reading') + '|' + dm(d)}; }), [{name:'resting HR', col:CH.blue}], {aria:'resting heart rate, last 28 nights'})
+    + tableView(['night', 'bpm'], days28.slice().reverse().map(function(d){ return [dm(d), N(d).rhr]; })) + '</div>';
+  h += '<div class="card"><div class="lbl">sleep · hours</div>'
+    + colChart(days28.map(function(d, i){ var n = N(d); return {lab: i % 7 === 6 ? dms(d) : '', segs: [{v: n.sleepH || 0, col: CH.sleep}], tip: (n.sleepH != null ? n.sleepH + ' h' : 'no reading') + '|' + dm(d) + (n.sleepScore != null ? ' · score ' + n.sleepScore : '')}; }), {aria:'sleep hours, last 28 nights', max: 10})
+    + tableView(['night', 'hours', 'score'], days28.slice().reverse().map(function(d){ return [dm(d), N(d).sleepH, N(d).sleepScore]; })) + '</div>';
+  h += '<div class="card"><div class="lbl">body battery at wake & readiness</div>' + legend([{name:'body battery', col:CH.bb, line:true}, {name:'readiness', col:CH.rd, line:true}])
+    + lineChart(days28.map(function(d){ var n = N(d); return {lab: dms(d), vals: [n.bbWake != null ? n.bbWake : null, n.readiness != null ? n.readiness : null],
+        tip: 'battery ' + (n.bbWake != null ? n.bbWake : '–') + ' · readiness ' + (n.readiness != null ? n.readiness : '–') + '|' + dm(d)}; }),
+      [{name:'body battery', col:CH.bb}, {name:'readiness', col:CH.rd}], {aria:'body battery at wake and readiness, last 28 days', min:0, max:100})
+    + tableView(['day', 'battery', 'readiness'], days28.slice().reverse().map(function(d){ return [dm(d), N(d).bbWake, N(d).readiness]; })) + '</div>';
+
+  /* fuel this week from the hub itself */
+  var fItems = [];
+  for(var f = 0; f < 7; f++){ var fs = ymd(addDays(ws, f)), fd = getDay(fs), ft = targets(fd), fe = totals(fd, true), tracked = isTracked(fs);
+    fItems.push({lab: DOW[parse(fs).getDay()].charAt(0), segs: [{v: tracked ? fe.kcal : 0, col: CH.amber}], ref: ft.kcal,
+      tip: (tracked ? fmt(fe.kcal) + ' kcal eaten' : 'plan only') + '|' + shortDay(fs) + ' · target ' + fmt(ft.kcal)}); }
+  h += '<div class="card"><div class="lbl">fuel this week · kcal</div>' + legend([{name:'eaten', col:CH.amber}, {name:'target', col:'var(--text)', line:true}])
+    + colChart(fItems, {aria:'kilocalories eaten against target this week'})
+    + tableView(['day', 'eaten', 'target'], fItems.map(function(it, i){ var fs = ymd(addDays(ws, i)); return [shortDay(fs), isTracked(fs) ? fmt(totals(getDay(fs), true).kcal) : 'plan only', fmt(targets(getDay(fs)).kcal)]; })) + '</div>';
+  return h + '</div>';
+}
+
+/* one tooltip for every chart: value first, label second, text only */
+(function(){
+  var tip = document.getElementById('tip');
+  function show(el, ev){
+    var parts = (el.getAttribute('data-tip') || '').split('|');
+    tip.textContent = '';
+    var b = document.createElement('b'); b.textContent = parts[0]; tip.appendChild(b);
+    if(parts[1]){ var sp = document.createElement('span'); sp.textContent = parts[1]; tip.appendChild(sp); }
+    tip.style.display = 'block'; move(ev);
+  }
+  function move(ev){ var x = ev.clientX + 14, y = ev.clientY + 14; if(x + tip.offsetWidth > innerWidth - 8) x = ev.clientX - tip.offsetWidth - 14; tip.style.left = x + 'px'; tip.style.top = y + 'px'; }
+  document.addEventListener('pointerover', function(ev){ var el = ev.target.closest && ev.target.closest('[data-tip]'); if(el) show(el, ev); });
+  document.addEventListener('pointermove', function(ev){ if(tip.style.display === 'block') move(ev); });
+  document.addEventListener('pointerout', function(ev){ var el = ev.target.closest && ev.target.closest('[data-tip]'); if(el) tip.style.display = 'none'; });
+})();
+
 /* ───────────── today ───────────── */
 function viewToday(){
   var s = todayStr(), day = getDay(s), now = new Date(), hr = now.getHours();
@@ -559,11 +812,13 @@ function viewToday(){
   h += '<div class="card ' + tc + '"><div class="lbl">today</div><div class="row" style="align-items:flex-start"><div>'
     + '<div style="font-size:18px;font-weight:500">' + esc(title) + '</div><div class="soft" style="font-size:12px;margin-top:4px">' + esc(sub) + '</div></div>'
     + (extra > 0 ? '<span class="chip ' + (day.type) + '">+' + fmt(extra) + ' kcal</span>' : '') + '</div>'
+    + (day && day.actual ? '<div style="margin-top:10px;font-size:13px;color:var(--green)">✓ done ' + (+day.actual.km).toFixed(1) + 'km in ' + day.actual.mins + ' min · targets now use the actual</div>' : '')
     + (day && day.type === 'run' ? '<div style="margin-top:12px">' + hbcdChips(day) + '</div>' : '')
     + '<div class="btns" style="margin-top:14px">'
     + (day && day.type === 'sp' ? '<a class="btn blue" href="../srsandp/index.html">open session</a>' : '')
     + '<button class="btn" data-act="editday" data-day="' + s + '">' + (day && day.type ? 'move or swap' : 'plan today') + '</button></div></div>';
 
+  h += runWindowCard(s);
   h += fuelCard(s, day);
   h += mealsCard(s, true);
   h += '<div class="small" style="margin-top:-6px">' + (function(){ var t = targets(day), p = totals(day, false); return 'planned ' + fmt(p.kcal) + ' · to plan ' + fmt(Math.max(0, t.kcal - p.kcal)); })()
@@ -595,8 +850,9 @@ function viewToday(){
   h += '</div><div class="col c3"><div class="card"><div class="row"><div class="lbl" style="margin:0">health to-dos</div><button class="icon-btn" data-act="settings">edit</button></div>'
     + (todos.length ? todos.map(function(t){ return '<div class="item"><button class="tick' + (t.done ? ' on' : '') + '" data-act="todo" data-id="' + t.id + '" aria-label="toggle">✓</button><div class="nm" style="' + (t.done ? 'color:var(--muted);text-decoration:line-through' : '') + '">' + esc(t.text) + '</div></div>'; }).join('')
       : '<div class="soft" style="font-size:13px;margin-top:8px">nothing here · add them in settings</div>') + '</div>';
-  h += '<div class="card desk-only"><div class="lbl">calendar</div><div class="soft" style="font-size:13px">your calendar shows here in phase 3</div></div>';
-  return h + '</div></div>';
+  h += calendarCard(s) + '</div>';
+  if(DESK.matches) h += trendsSection(s);
+  return h + '</div>';
 }
 
 /* ───────────── week ───────────── */
@@ -971,8 +1227,11 @@ document.addEventListener('visibilitychange', function(){
 });
 setInterval(function(){ if(!document.hidden && !sync.inflight) syncNow(); }, 60000);
 
+setInterval(function(){ if(!document.hidden) liveRefresh(); }, 15 * 60000);
+
 render();
 syncNow();
+liveRefresh();
 </script>
 </body>
 </html>

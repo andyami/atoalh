@@ -132,5 +132,16 @@ class Apply(unittest.TestCase):
         self.assertNotIn("garmin", data)                                     # input not mutated
 
 
+class History(unittest.TestCase):
+    def test_runs_and_vo2_saved_once(self):
+        d = dict(db(nights={"2026-12-08": {"hrv": 40, "rhr": 50}}), runs=[{"d": "2026-12-07", "km": 9.4, "mins": 52, "hr": 150}], vo2max=50)
+        out, notes = hg.apply_garmin(hub(), TODAY, {}, set(), d)
+        self.assertEqual(out["garmin"]["runs"][0]["km"], 9.4)
+        self.assertEqual(out["garmin"]["vo2max"], 50)
+        self.assertIn("run history updated", notes)
+        again, notes2 = hg.apply_garmin(out, TODAY, {}, set(), d)
+        self.assertEqual((again, notes2), (out, []))
+
+
 if __name__ == "__main__":
     unittest.main()
