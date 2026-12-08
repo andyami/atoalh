@@ -449,6 +449,42 @@ function summaryLine(s){
   return '<div class="card row" style="font-size:12px;color:var(--soft)"><span>eaten ' + fmt(e.kcal) + '</span><span>planned ' + fmt(p.kcal) + '</span><span style="color:var(--amber)">to plan ' + fmt(Math.max(0, t.kcal - p.kcal)) + '</span></div>';
 }
 
+/* ───────────── readiness (from the mini PC garmin job) ───────────── */
+function garminTime(iso){
+  // python writes microseconds; trim to milliseconds so every browser parses it
+  var t = iso ? Date.parse(String(iso).replace(/(\.\d{3})\d+/, '$1')) : NaN;
+  return isNaN(t) ? null : t;
+}
+function agoText(ms){
+  var m = Math.round(ms / 60000);
+  return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 48 * 60 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + ' days ago';
+}
+function garminStale(){
+  // the job runs hourly 06:00–22:00, so allow the overnight gap
+  var g = D.garmin, t = g && garminTime(g.syncedAt), now = Date.now(), hr = new Date().getHours();
+  if(!t) return {stale:true, text:'no garmin data yet · start the garmin job on the mini PC'};
+  var age = now - t, limit = (hr >= 8 && hr <= 23 ? 3 : 10) * 3600000;
+  return {stale: age > limit, text: 'garmin synced ' + agoText(age) + (age > limit ? ' · check the garmin job on the mini PC' : '')};
+}
+function band(v, good, ok){ return v == null ? 'var(--muted)' : v >= good ? 'var(--green)' : v >= ok ? 'var(--amber)' : 'var(--red)'; }
+function readinessCard(s){
+  var nights = (D.garmin && D.garmin.nights) || {}, dates = Object.keys(nights).filter(function(d){ return d <= s; }).sort();
+  var nd = dates.length ? dates[dates.length - 1] : null, n = nd ? nights[nd] : {}, st = garminStale();
+  var hrvCol = {balanced:'var(--green)', unbalanced:'var(--amber)', low:'var(--red)', poor:'var(--red)'}[n.hrvStatus] || 'var(--muted)';
+  function tile(k, val, col, sub){
+    return '<div class="card tile"><div style="font-size:10px;color:var(--muted)">' + k + '</div>'
+      + '<div class="num" style="font-size:26px;margin:4px 0;color:' + (val == null ? 'var(--muted)' : col) + '">' + (val == null ? '–' : esc(String(val))) + '</div>'
+      + '<div class="small">' + sub + '</div></div>';
+  }
+  var when = !nd ? 'last night' : nd === s ? 'last night' : 'night to ' + shortDay(nd);
+  return '<div><div class="lbl">readiness · ' + when + '</div><div class="tiles">'
+    + tile('SLEEP', n.sleepH, band(n.sleepScore, 80, 60), n.sleepH == null ? 'hours' : 'hours' + (n.sleepScore != null ? ' · score ' + n.sleepScore : ''))
+    + tile('BATTERY', n.bbWake, band(n.bbWake, 60, 35), 'at wake')
+    + tile('HRV', n.hrv, hrvCol, 'ms' + (n.hrvStatus ? ' · ' + esc(n.hrvStatus) : ''))
+    + '</div><div class="small" style="margin-top:8px' + (st.stale ? ';color:var(--amber)' : '') + '">'
+    + (n.readiness != null ? 'garmin readiness ' + n.readiness + ' · ' : '') + 'recovery markers only · ' + esc(st.text) + '</div></div>';
+}
+
 /* ───────────── today ───────────── */
 function viewToday(){
   var s = todayStr(), day = getDay(s), now = new Date(), hr = now.getHours();
@@ -479,10 +515,7 @@ function viewToday(){
   h += '<div class="small" style="margin-top:-6px">' + (function(){ var t = targets(day), p = totals(day, false); return 'planned ' + fmt(p.kcal) + ' · to plan ' + fmt(Math.max(0, t.kcal - p.kcal)); })()
     + ' · <a href="#" data-act="tab" data-v="food">log & edit →</a></div>';
 
-  /* readiness (phase 2) */
-  h += '<div><div class="lbl">readiness · last night</div><div class="tiles">'
-    + ['SLEEP','BATTERY','HRV'].map(function(k){ return '<div class="card tile"><div style="font-size:10px;color:var(--muted)">' + k + '</div><div class="num" style="font-size:26px;margin:4px 0;color:var(--muted)">–</div><div class="small">sync soon</div></div>'; }).join('')
-    + '</div><div class="small" style="margin-top:8px">recovery markers only · fills in once garmin sync is set up</div></div>';
+  h += readinessCard(s);
 
   /* week strip */
   var ws = monday(new Date()), cells = '', km = 0, kmDone = 0, nextRun = null;
@@ -537,7 +570,7 @@ function viewWeek(){
       + '</button>';
   }
   h += '<button class="btn ghost-gold" data-act="fillweek">fill the week\'s defaults</button>'
-    + '<div class="small">tap a day to plan it, move it or swap S&P and rest · runs will come from your garmin calendar once sync is set up</div>';
+    + '<div class="small">tap a day to plan it, move it or swap S&P and rest · runs come from your garmin calendar every hour; days you plan by hand are kept · to drop a garmin run, set the day to rest</div>';
   return h;
 }
 

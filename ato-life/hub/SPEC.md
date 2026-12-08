@@ -94,7 +94,7 @@ Each device keeps a local copy in localStorage (`atoHub_v1`) and works offline.
 ## Phases
 
 1. **hub, manual** — done: everything above, days picked by hand, backup export / import.
-2. **sync** — done for phone ↔ mini PC via the Worker. Still to do: mini PC job (Windows Task Scheduler, hourly 06:00–22:00) using the saved Garmin sign-in: reads planned workouts from the Garmin calendar (writes them as days with `source: 'garmin'` unless the day was edited by hand, `source: 'manual'`), and finished activities, sleep, body battery and HRV → writes to the Worker. Nightly `garmin-givemydata` sync with a stale-data warning in the hub. Planned sessions also written to the `ATO | Health & Fitness` Google Calendar so the family home page keeps its exercise line.
+2. **sync** — done for phone ↔ mini PC via the Worker. Mini PC garmin job done (`garmin-job/`, task "ato hub garmin"): planned runs, actuals and readiness, with readiness tiles and a stale-data warning on the today screen. Still to do: the Google Calendar line below. Original brief: mini PC job (Windows Task Scheduler, hourly 06:00–22:00) using the saved Garmin sign-in: reads planned workouts from the Garmin calendar (writes them as days with `source: 'garmin'` unless the day was edited by hand, `source: 'manual'`), and finished activities, sleep, body battery and HRV → writes to the Worker. Nightly `garmin-givemydata` sync with a stale-data warning in the hub. Planned sessions also written to the `ATO | Health & Fitness` Google Calendar so the family home page keeps its exercise line.
 3. **actuals**: after a run syncs, the day's targets switch to the actual distance; readiness tiles fill in; calendar on the today screen; weather for the run window.
 
 ## Housekeeping
