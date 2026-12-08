@@ -15,6 +15,11 @@ What it writes, and nothing else:
   day adds a garmin run day; on a rest or S&P day only `actual` is set.
 - **`garmin`** `{syncedAt, nights: {date: {sleepH, sleepScore, bbWake, hrv, hrvStatus, readiness}}}`, last 7 nights.
 
+Then it puts the hub's planned sessions for the next 14 days on the **ATO | Health & Fitness**
+Google Calendar (the family home page's exercise line): one all-day, free event per run or S&P
+day, titled like the hub (`7km easy`, `S&P A · 35 min`). Rest days get nothing. Only events the
+job made (tagged `atoHub=1`) are ever changed or removed, and past days are left alone.
+
 ## keys
 
 Nothing is stored in the repo. The job reads one generic credential from Windows
@@ -27,6 +32,23 @@ cmdkey /generic:ato-hub-garmin /user:https://<your-worker>.workers.dev /pass
 
 Garmin needs no new key: it reuses garmin-givemydata's saved session.
 
+### google calendar (service account)
+
+1. In [Google Cloud console](https://console.cloud.google.com/): create a project (or use one),
+   enable the **Google Calendar API**, then IAM & Admin → Service accounts → create one
+   (no roles needed) → Keys → Add key → JSON. A `.json` file downloads.
+2. In Google Calendar: settings for **ATO | Health & Fitness** → Share with specific people →
+   add the service account's email (`…@….iam.gserviceaccount.com`) with **Make changes to events**.
+   Copy the **Calendar ID** from "Integrate calendar" on the same page.
+3. Store the key (only the account email is printed), then delete the `.json` file:
+
+```powershell
+python store_calendar_key.py "$HOME\Downloads\<key>.json" --calendar "<calendar id>"
+python store_calendar_key.py --check
+```
+
+Without the `ato-hub-gcal` credential the job just skips the calendar.
+
 ## use
 
 Run with garmin-givemydata's Python (`~\garmin-givemydata\venv\Scripts\python.exe`):
@@ -35,7 +57,8 @@ Run with garmin-givemydata's Python (`~\garmin-givemydata\venv\Scripts\python.ex
 python hub_garmin.py --dry-run --show-calendar   # check, save nothing
 python hub_garmin.py                             # normal run
 python hub_garmin.py --no-garmin                 # skip garmin, use local db + cached calendar
-python -m unittest test_hub_garmin.py            # tests
+python hub_garmin.py --no-calendar               # skip the google calendar line
+python -m unittest test_hub_garmin.py test_gcal.py   # tests
 .\install-task.ps1                               # schedule it (-Uninstall to remove)
 ```
 

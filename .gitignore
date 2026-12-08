@@ -1,0 +1,7 @@
+# keys and secrets: never commit (public repo)
+atoalh-calendar-*.json
+*service-account*.json
+*-key.json
+*credentials*.json
+*.pem
+.env

@@ -9,6 +9,8 @@ Each run:
        days[date].actual         - finished runs, last 7 days
        garmin                    - readiness for the last 7 nights + syncedAt
   4. PUTs with baseRev; on 409 re-applies to the returned data and retries
+  5. puts the hub's planned sessions (next 14 days) on the ATO | Health & Fitness
+     Google Calendar for the family home page (gcal.py), if that key is set up
 
 No personal data or keys live here. The Worker URL and sync key are read from
 Windows Credential Manager (generic credential "ato-hub-garmin": user name =
@@ -36,6 +38,8 @@ import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # wincred / gcal, even with python -I
+
 CRED_TARGET = "ato-hub-garmin"
 DEVICE = "mini-pc"
 DAYS_AHEAD = 14          # planned runs: today .. today+13
@@ -62,32 +66,13 @@ log = logging.getLogger("hub_garmin")
 
 def read_credential(target=CRED_TARGET):
     """Return (worker_url, token) from a generic Windows credential, or raise."""
-    import ctypes
-    from ctypes import wintypes
-
-    class CREDENTIAL(ctypes.Structure):
-        _fields_ = [("Flags", wintypes.DWORD), ("Type", wintypes.DWORD),
-                    ("TargetName", wintypes.LPWSTR), ("Comment", wintypes.LPWSTR),
-                    ("LastWritten", wintypes.FILETIME), ("CredentialBlobSize", wintypes.DWORD),
-                    ("CredentialBlob", ctypes.POINTER(ctypes.c_ubyte)), ("Persist", wintypes.DWORD),
-                    ("AttributeCount", wintypes.DWORD), ("Attributes", ctypes.c_void_p),
-                    ("TargetAlias", wintypes.LPWSTR), ("UserName", wintypes.LPWSTR)]
-
-    advapi = ctypes.WinDLL("advapi32", use_last_error=True)
-    advapi.CredReadW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
-                                 ctypes.POINTER(ctypes.POINTER(CREDENTIAL))]
-    advapi.CredReadW.restype = wintypes.BOOL
-    advapi.CredFree.argtypes = [ctypes.c_void_p]
-    pcred = ctypes.POINTER(CREDENTIAL)()
-    if not advapi.CredReadW(target, 1, 0, ctypes.byref(pcred)):   # 1 = CRED_TYPE_GENERIC
+    import wincred
+    c = wincred.read(target)
+    if c is None:
         raise RuntimeError(f'no "{target}" credential in Windows Credential Manager (see README.md)')
-    try:
-        c = pcred.contents
-        raw = bytes(c.CredentialBlob[:c.CredentialBlobSize])
-        token = raw.decode("utf-16-le") if len(raw) % 2 == 0 else raw.decode("utf-8")
-        url = (c.UserName or "").strip().rstrip("/")
-    finally:
-        advapi.CredFree(pcred)
+    raw = c["secret"]
+    token = raw.decode("utf-16-le") if len(raw) % 2 == 0 else raw.decode("utf-8")   # cmdkey stores UTF-16
+    url = c["user"].strip().rstrip("/")
     token = token.strip("\x00").strip()
     if "<" in url or ">" in url:
         raise RuntimeError(f'"{target}" credential still has the example URL: add it again with your real Worker URL')
@@ -389,7 +374,8 @@ def main(argv=None):
     p.add_argument("--no-garmin", action="store_true", help="skip the garmin refresh; use the local db and cached calendar")
     p.add_argument("--gmd-dir", default=str(DEFAULT_GMD_DIR), help="garmin-givemydata code folder")
     p.add_argument("--data-dir", default=str(DEFAULT_DATA_DIR), help="garmin-givemydata data folder")
-    p.add_argument("--show-calendar", action="store_true", help="print the calendar items found (for checking)")
+    p.add_argument("--show-calendar", action="store_true", help="print the garmin calendar items found (for checking)")
+    p.add_argument("--no-calendar", action="store_true", help="skip the google calendar line")
     p.add_argument("-v", "--verbose", action="store_true")
     args = p.parse_args(argv)
     setup_logging(args.verbose)
@@ -409,32 +395,47 @@ def main(argv=None):
         plans, covered = planned_runs(cal)
         db = read_db(args.data_dir, today)
 
-        hub = Hub(url, token)
-        remote = hub.get()
-        if remote.get("data") is None:
-            raise RuntimeError("the hub has no synced data yet: turn on sync in the hub first")
-        for attempt in range(1, MAX_TRIES + 1):
-            new, notes = apply_garmin(remote["data"], today, plans, covered, db)
-            if new == remote["data"]:
-                log.info("no changes (rev %s)", remote.get("rev"))
-                return 0
-            for n in notes:
-                log.info("change: %s", n)
-            if args.dry_run:
-                log.info("dry run: nothing saved")
-                return 0
-            status, body = hub.put(new, remote.get("rev", 0))
-            if status == 200:
-                log.info("saved rev %s", body.get("rev"))
-                return 0
-            if status != 409:
-                raise RuntimeError(f"PUT /data failed: {status} {body.get('error', '')}")
-            log.info("someone saved first (rev %s), re-applying (try %d)", body.get("rev"), attempt)
-            remote = body
-        raise RuntimeError(f"gave up after {MAX_TRIES} clashes")
+        final = save_to_hub(Hub(url, token), today, plans, covered, db, args.dry_run)
     except Exception as e:  # noqa: BLE001  log and fail the task
         log.error("failed: %s", e, exc_info=args.verbose)
         return 1
+
+    # the family calendar line follows whatever the hub now says (hand-planned days included)
+    if args.no_calendar:
+        return 0
+    try:
+        import gcal
+        gcal.sync(final, today, DAYS_AHEAD, dry_run=args.dry_run)
+    except Exception as e:  # noqa: BLE001  the hub is saved; report the calendar separately
+        log.error("calendar failed: %s", e, exc_info=args.verbose)
+        return 1
+    return 0
+
+
+def save_to_hub(hub, today, plans, covered, db, dry_run):
+    """Apply the job's changes with baseRev, retrying on 409. Returns the hub data as it now stands."""
+    remote = hub.get()
+    if remote.get("data") is None:
+        raise RuntimeError("the hub has no synced data yet: turn on sync in the hub first")
+    for attempt in range(1, MAX_TRIES + 1):
+        new, notes = apply_garmin(remote["data"], today, plans, covered, db)
+        if new == remote["data"]:
+            log.info("no changes (rev %s)", remote.get("rev"))
+            return new
+        for n in notes:
+            log.info("change: %s", n)
+        if dry_run:
+            log.info("dry run: nothing saved")
+            return new
+        status, body = hub.put(new, remote.get("rev", 0))
+        if status == 200:
+            log.info("saved rev %s", body.get("rev"))
+            return new
+        if status != 409:
+            raise RuntimeError(f"PUT /data failed: {status} {body.get('error', '')}")
+        log.info("someone saved first (rev %s), re-applying (try %d)", body.get("rev"), attempt)
+        remote = body
+    raise RuntimeError(f"gave up after {MAX_TRIES} clashes")
 
 
 if __name__ == "__main__":

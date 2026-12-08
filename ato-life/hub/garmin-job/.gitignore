@@ -1,2 +1,4 @@
 __pycache__/
 downloaded_files/
+# the job keeps its keys in Windows Credential Manager; no key or json file belongs here
+*.json

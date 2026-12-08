@@ -104,14 +104,68 @@ a{color:var(--gold);text-decoration:none}
 .pick{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:12px;color:var(--text)}
 .toast{position:fixed;left:50%;bottom:calc(var(--tab) + env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-50%);background:var(--card2);border:1px solid var(--border2);border-radius:20px;padding:9px 16px;font-size:12px;z-index:90;color:var(--text)}
 .icon-btn{background:none;border:1px solid var(--border2);border-radius:20px;color:var(--soft);font-size:11px;padding:5px 10px}
+
+/* ───────────── layout wrappers: invisible on phones ───────────── */
+.nav-in,.v-today,.v-week,.v-food,.col,.wk-days,.fd-meals,.fd-side{display:contents}
+.nav-brand,.nav-right,.desk-only{display:none}
+
+/* ───────────── desktop / laptop (768px+) ───────────── */
+@media (min-width:768px){
+  :root{--top:56px}
+  /* top nav */
+  .tabs{top:0;bottom:auto;border-top:none;border-bottom:1px solid var(--border);display:block;padding-bottom:0}
+  .nav-in{display:flex;align-items:center;gap:4px;max-width:1360px;margin:0 auto;padding:0 32px;height:var(--top)}
+  .nav-brand{display:block;font-family:var(--head);font-weight:800;font-size:18px;letter-spacing:-.01em;margin-right:20px}
+  .nav-brand span{color:var(--gold)}
+  .tabs button{height:var(--top);padding:0 14px;font-size:11px}
+  .tabs button.on{box-shadow:inset 0 -2px 0 var(--gold)}
+  .nav-right{display:flex;align-items:center;gap:8px;margin-left:auto}
+  .desk-only{display:block}
+  .toast{bottom:24px}
+  /* page */
+  .app{max-width:1360px;padding:calc(var(--top) + 28px) 32px 48px;gap:20px}
+  /* today: 2 columns, then 3 */
+  .v-today{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"head head" "c1 c2" "c1 c3";grid-template-rows:auto auto 1fr;gap:20px;align-items:start}
+  .v-today>.t-head{grid-area:head}
+  .col{display:flex;flex-direction:column;gap:16px;min-width:0}
+  .col.c1{grid-area:c1}.col.c2{grid-area:c2}.col.c3{grid-area:c3}
+  /* week: header row, then 4 + 3 grid */
+  .v-week{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nav nav" "title title" "chips fill" "days days" "note note";gap:16px 20px;align-items:center}
+  .v-week>.wk-nav{grid-area:nav}.v-week>.h1{grid-area:title}.v-week>.chips{grid-area:chips}
+  .v-week>.wk-fill{grid-area:fill;width:auto;padding:10px 18px}.v-week>.small{grid-area:note}
+  .wk-days{grid-area:days;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
+  .wk-days .day{height:100%;justify-content:flex-start}
+  .wk-days .day .row{flex-wrap:wrap;align-items:flex-start}
+  /* food: picker + targets on top, meals left, quick add right */
+  .v-food{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-areas:"lbl lbl" "title title" "days tgt" "meals side";gap:16px 24px;align-items:start}
+  .v-food>.lbl{grid-area:lbl}.v-food>.h1{grid-area:title}.v-food>.fd-days{grid-area:days}.v-food>.mgrid{grid-area:tgt;align-self:center}
+  .fd-meals{grid-area:meals;display:flex;flex-direction:column;gap:12px;min-width:0}
+  .fd-side{grid-area:side;display:flex;flex-direction:column;gap:16px;min-width:0}
+  /* sheets become centred dialogs */
+  .scrim{align-items:center;padding:24px}
+  .sheet{max-width:560px;max-height:85vh;border:1px solid var(--border2);border-radius:18px;padding:24px}
+}
+@media (min-width:1200px){
+  .nav-in{padding:0 40px}
+  .app{padding-left:40px;padding-right:40px}
+  .v-today{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"head head head" "c1 c2 c3";grid-template-rows:auto 1fr}
+}
+@media (min-width:1280px){
+  .wk-days{grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+  .wk-days .day{padding:12px}
+}
 </style>
 </head>
 <body>
 <main class="app" id="app"></main>
 <nav class="tabs" id="tabs">
-  <button data-act="tab" data-v="today">TODAY</button>
-  <button data-act="tab" data-v="week">WEEK</button>
-  <button data-act="tab" data-v="food">FOOD</button>
+  <div class="nav-in">
+    <span class="nav-brand">ato <span>hub</span></span>
+    <button data-act="tab" data-v="today">TODAY</button>
+    <button data-act="tab" data-v="week">WEEK</button>
+    <button data-act="tab" data-v="food">FOOD</button>
+    <div class="nav-right" id="nav-right"></div>
+  </div>
 </nav>
 <div id="sheet-root"></div>
 <div id="toast-root"></div>
@@ -491,9 +545,9 @@ function viewToday(){
   if(addDefaultBreakfast(s)) persist();
   day = getDay(s);
   var greet = hr < 12 ? 'good morning,' : hr < 17 ? 'good afternoon,' : 'good evening,';
-  var h = '<div style="display:flex;flex-direction:column;gap:8px"><div class="row"><div class="lbl" style="margin:0">' + longDay(s) + '</div>'
-    + '<div style="display:flex;gap:6px;align-items:center">' + syncChip() + '<button class="icon-btn" data-act="settings">settings</button></div></div>'
-    + '<div class="h1">' + greet + '<br><span>andrew</span></div></div>';
+  var h = '<div class="v-today"><div class="t-head" style="display:flex;flex-direction:column;gap:8px"><div class="row"><div class="lbl" style="margin:0">' + longDay(s) + '</div>'
+    + '<div style="display:flex;gap:6px;align-items:center">' + (DESK.matches ? '' : syncChip() + '<button class="icon-btn" data-act="settings">settings</button>') + '</div></div>'
+    + '<div class="h1">' + greet + '<br><span>andrew</span></div></div><div class="col c1">';
 
   /* session card */
   var tc = typeClass(day), extra = extraKcal(day);
@@ -515,7 +569,7 @@ function viewToday(){
   h += '<div class="small" style="margin-top:-6px">' + (function(){ var t = targets(day), p = totals(day, false); return 'planned ' + fmt(p.kcal) + ' · to plan ' + fmt(Math.max(0, t.kcal - p.kcal)); })()
     + ' · <a href="#" data-act="tab" data-v="food">log & edit →</a></div>';
 
-  h += readinessCard(s);
+  h += '</div><div class="col c2">' + readinessCard(s);
 
   /* week strip */
   var ws = monday(new Date()), cells = '', km = 0, kmDone = 0, nextRun = null;
@@ -538,20 +592,21 @@ function viewToday(){
 
   /* to-dos */
   var todos = D.settings.todos;
-  h += '<div class="card"><div class="row"><div class="lbl" style="margin:0">health to-dos</div><button class="icon-btn" data-act="settings">edit</button></div>'
+  h += '</div><div class="col c3"><div class="card"><div class="row"><div class="lbl" style="margin:0">health to-dos</div><button class="icon-btn" data-act="settings">edit</button></div>'
     + (todos.length ? todos.map(function(t){ return '<div class="item"><button class="tick' + (t.done ? ' on' : '') + '" data-act="todo" data-id="' + t.id + '" aria-label="toggle">✓</button><div class="nm" style="' + (t.done ? 'color:var(--muted);text-decoration:line-through' : '') + '">' + esc(t.text) + '</div></div>'; }).join('')
       : '<div class="soft" style="font-size:13px;margin-top:8px">nothing here · add them in settings</div>') + '</div>';
-  return h;
+  h += '<div class="card desk-only"><div class="lbl">calendar</div><div class="soft" style="font-size:13px">your calendar shows here in phase 3</div></div>';
+  return h + '</div></div>';
 }
 
 /* ───────────── week ───────────── */
 function viewWeek(){
   var ws = UI.weekStart, s0 = todayStr(), runs = 0, km = 0, sps = [], h = '';
   for(var i = 0; i < 7; i++){ var dd = getDay(ymd(addDays(ws, i))); if(dd && dd.type === 'run'){ runs++; km += +dd.run.km || 0; } if(dd && dd.type === 'sp') sps.push(dd.sp.session); }
-  h += '<div class="row"><div class="lbl" style="margin:0">week of ' + ws.getDate() + ' ' + MON[ws.getMonth()] + '</div>'
+  h += '<div class="v-week"><div class="row wk-nav"><div class="lbl" style="margin:0">week of ' + ws.getDate() + ' ' + MON[ws.getMonth()] + '</div>'
     + '<div style="display:flex;gap:6px"><button class="icon-btn" data-act="wk" data-v="-1" aria-label="previous week">‹</button><button class="icon-btn" data-act="wk" data-v="0">now</button><button class="icon-btn" data-act="wk" data-v="1" aria-label="next week">›</button></div></div>'
     + '<div class="h1">the <span>week</span></div>'
-    + '<div class="chips"><span class="chip run">' + runs + ' runs · ' + (+km.toFixed(1)) + 'km</span><span class="chip sp">S&P ' + (sps.length ? esc(sps.join(' + ')) : '–') + '</span><span class="chip rest">rest</span><span class="chip">tracked mon–fri</span></div>';
+    + '<div class="chips"><span class="chip run">' + runs + ' runs · ' + (+km.toFixed(1)) + 'km</span><span class="chip sp">S&P ' + (sps.length ? esc(sps.join(' + ')) : '–') + '</span><span class="chip rest">rest</span><span class="chip">tracked mon–fri</span></div><div class="wk-days">';
   for(var j = 0; j < 7; j++){
     var s = ymd(addDays(ws, j)), d = getDay(s), t = targets(d), tracked = isTracked(s), isToday = s === s0;
     var meals = SLOTS.map(function(slot){
@@ -569,8 +624,8 @@ function viewWeek(){
       + (tracked ? '<div class="meals" style="width:100%">' + meals + '</div>' : '')
       + '</button>';
   }
-  h += '<button class="btn ghost-gold" data-act="fillweek">fill the week\'s defaults</button>'
-    + '<div class="small">tap a day to plan it, move it or swap S&P and rest · runs come from your garmin calendar every hour; days you plan by hand are kept · to drop a garmin run, set the day to rest</div>';
+  h += '</div><button class="btn ghost-gold wk-fill" data-act="fillweek">fill the week\'s defaults</button>'
+    + '<div class="small">tap a day to plan it, move it or swap S&P and rest · runs come from your garmin calendar every hour; days you plan by hand are kept · to drop a garmin run, set the day to rest</div></div>';
   return h;
 }
 
@@ -584,18 +639,18 @@ function viewFood(){
     var ds = ymd(addDays(ws, i)), dd = getDay(ds);
     pills += '<button data-act="fday" data-day="' + ds + '" class="' + (ds === s ? 'on' : '') + '" style="padding:9px 0">' + DOW[parse(ds).getDay()] + '<br><span class="num" style="font-size:13px">' + parse(ds).getDate() + '</span></button>';
   }
-  h += '<div class="lbl" style="margin:0">' + shortDay(s) + ' · ' + esc(sessionText(day)) + '</div>'
+  h += '<div class="v-food"><div class="lbl" style="margin:0">' + shortDay(s) + ' · ' + esc(sessionText(day)) + '</div>'
     + '<div class="h1">log <span>food</span></div>'
-    + '<div class="row"><button class="icon-btn" data-act="fwk" data-v="-7" aria-label="previous week">‹</button><div class="seg" style="grid-template-columns:repeat(7,minmax(0,1fr));flex:1">' + pills + '</div><button class="icon-btn" data-act="fwk" data-v="7" aria-label="next week">›</button></div>'
+    + '<div class="row fd-days"><button class="icon-btn" data-act="fwk" data-v="-7" aria-label="previous week">‹</button><div class="seg" style="grid-template-columns:repeat(7,minmax(0,1fr));flex:1">' + pills + '</div><button class="icon-btn" data-act="fwk" data-v="7" aria-label="next week">›</button></div>'
     + '<div class="mgrid" style="text-align:center">'
     + [['KCAL', fmt(t.kcal), 'var(--amber)'], ['PROTEIN', t.p + 'g', 'var(--blue-l)'], ['CARBS', t.c + 'g', 'var(--green)'], ['FAT', t.f + 'g', 'var(--amber)']].map(function(x){
         return '<div class="card" style="padding:10px 4px"><div class="num" style="font-size:16px;color:' + x[2] + '">' + x[1] + '</div><div style="font-size:10px;color:var(--muted)">' + x[0] + '</div></div>'; }).join('')
     + '</div>';
-  h += mealsCard(s, false);
+  h += '<div class="fd-meals">' + mealsCard(s, false) + '</div>';
 
   /* quick add */
   var q = UI.qa;
-  h += '<div class="card" style="display:flex;flex-direction:column;gap:12px;border-color:rgba(197,145,0,.35)">'
+  h += '<div class="fd-side"><div class="card" style="display:flex;flex-direction:column;gap:12px;border-color:rgba(197,145,0,.35)">'
     + '<div class="lbl" style="margin:0;color:var(--gold)">quick add</div>'
     + '<label class="field">name<input id="qa-name" type="text" placeholder="e.g. tesco meal deal" autocomplete="off"></label>'
     + '<div class="field">section<div class="seg" style="grid-template-columns:repeat(4,minmax(0,1fr))">'
@@ -605,7 +660,7 @@ function viewFood(){
     + '<button class="btn pri" data-act="qaadd">add to ' + DOW_L[parse(s).getDay()] + '</button></div>';
 
   h += summaryLine(s);
-  h += '<button class="btn" data-act="myfoods">my foods</button>';
+  h += '<button class="btn" data-act="myfoods">my foods</button></div></div>';
   return h;
 }
 
@@ -728,9 +783,13 @@ function sheetEditFood(d){
 }
 
 /* ───────────── render ───────────── */
+/* 768px+ shows the sync chip and settings in the top nav instead of the today header */
+var DESK = window.matchMedia('(min-width:768px)');
+(DESK.addEventListener ? DESK.addEventListener.bind(DESK, 'change') : DESK.addListener.bind(DESK))(function(){ render(); });
 function render(){
   var app = document.getElementById('app');
   app.innerHTML = UI.tab === 'week' ? viewWeek() : UI.tab === 'food' ? viewFood() : viewToday();
+  document.getElementById('nav-right').innerHTML = DESK.matches ? syncChip() + '<button class="icon-btn" data-act="settings">settings</button>' : '';
   Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function(b){ b.classList.toggle('on', b.getAttribute('data-v') === UI.tab); });
   renderSheet();
 }
