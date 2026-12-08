@@ -73,7 +73,9 @@ No hydration drink or gels in training; gels only on race days (future).
     source: 'manual'|'garmin',
     items: [{ id, foodId?, name?, slot, kcal?, p?, c?, f?, qty: 1, eaten: false, auto?: 'hbcd-before'|'hbcd-after' }],
     actual?: { km, mins }                // phase 3: from Garmin after the run
-  } }
+  } },
+  garmin?: { syncedAt,                   // written only by the mini PC job (garmin-job/)
+             nights: { 'YYYY-MM-DD': { sleepH, sleepScore, bbWake, hrv, hrvStatus, readiness } } }  // last 7
 }
 ```
 

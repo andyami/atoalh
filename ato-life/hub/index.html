@@ -734,6 +734,7 @@ var ACT = {
     if(mv){
       var other = ensureDay(mv), keys = ['type','run','sp','source','actual'], tmp = {};
       keys.forEach(function(k){ tmp[k] = day[k]; day[k] = other[k]; other[k] = tmp[k]; });
+      day.source = 'manual'; other.source = 'manual';   // a moved garmin run must not be put back by the garmin job
       syncHbcd(other);
     }
     syncHbcd(day); persist(); closeSheet(); render(); toast(mv ? 'swapped with ' + shortDay(mv) : 'saved');
