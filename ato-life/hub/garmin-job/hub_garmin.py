@@ -145,6 +145,7 @@ def refresh_garmin(gmd_dir, data_dir, today):
     Returns {"months": {"YYYY-MM": calendar json}, "workouts": {id: workout json}}.
     """
     os.environ["GARMIN_DATA_DIR"] = str(data_dir)
+    os.chdir(data_dir)                         # the browser driver writes downloaded_files/ into the cwd
     sys.path.insert(0, str(gmd_dir))
     import garmin_givemydata as gmd           # noqa: E402  (needs GARMIN_DATA_DIR set first)
     from garmin_client import GarminClient     # noqa: E402
@@ -361,6 +362,8 @@ def apply_garmin(data, today, plans, covered, db):
     if out.get("garmin") != block:
         if (out.get("garmin") or {}).get("nights") != block["nights"]:
             notes.append("readiness updated")
+        else:
+            notes.append("garmin sync time updated")
         out["garmin"] = block
     return out, notes
 
