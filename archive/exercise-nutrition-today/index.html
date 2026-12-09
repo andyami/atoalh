@@ -355,7 +355,7 @@ html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:var
 /* ── CONFIG ── */
 var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyNysb2IY2AuYJDU97EV3z6Fs-xw_aAjvJ4nrv0mTdmSgBqppj7ITdmRjLW3IW-znOZ/exec';
 var SECRET     = 'ato-cal-2026';
-var WORKER_URL = 'https://ato-nutrition.andy1996ohare.workers.dev/nutrition';
+var WORKER_URL = ''; // ato-nutrition worker retired dec 2026 (MFP pipeline replaced by the hub)
 
 /* ── SLOTS ── */
 var SLOTS = [
@@ -693,6 +693,7 @@ function nutGreeting(){
 
 /* ── NUTRITION: MFP SYNC ── */
 async function fetchNutrition(){
+  if(!WORKER_URL) return;
   var dot=document.getElementById('sync-dot');
   var txt=document.getElementById('sync-text');
   dot.className='sync-dot loading';
