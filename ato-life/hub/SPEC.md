@@ -30,7 +30,18 @@ carbs   = (kcal − protein×4 − fat×9) / 4
 - Defaults: restKcal 2,300, weight 72.8 kg (→ 69 kcal/km), protein 145, fat 65.
 - Running kcal comes from distance × bodyweight, never Garmin's calorie figure (HR-based estimates are unreliable for Andy).
 - Weight is a setting only. It is never charted or shown on the dashboard.
-- S&P minutes: post-op weeks 1–2 ≈ 20, weeks 3–4 ≈ 30, weeks 5–6 ≈ 35, then full sessions A / B ≈ 50.
+- S&P minutes: post-op weeks 1–2 ≈ 20, weeks 3–4 ≈ 30, weeks 5–6 ≈ 35, then full sessions A / B ≈ 50. Cardiac rehab counts the same way (S&P session `rehab`, 5 kcal/min, usually 60).
+
+Running coach adjustments (dec 2026), applied on top of the formula:
+
+| day | carbs | fat |
+|---|---|---|
+| long run day (planned run ≥ 90 min, not a race) | 6 g/kg, including run fuel | normal |
+| day before a long run | formula + 1 g/kg | normal |
+| the 2 days before a race of 15 km+ (carb load, low fibre) | 8 g/kg | 50 g |
+| race day | formula | normal |
+
+kcal is rebuilt from protein × 4 + fat × 9 + carbs × 4 on adjusted days. Deload weeks need no rule: carbs follow the lower mileage. Never cut calories in a build block.
 
 ## Weekly pattern
 
@@ -48,14 +59,24 @@ carbs   = (kcal − protein×4 − fat×9) / 4
 - Quick add saves either to that day only, or to my foods (permanent).
 - Elvanse note on breakfast: shake from 9:00 (food only delays the peak; nothing to enforce).
 
-## HBCD rule (auto-added to snacks on run days)
+## Run fuel rule (auto-added to snacks on run days)
 
-| planned run | before | after |
-|---|---|---|
-| under 75 min | 25 g (1 × HBCD 1) | 25 g |
-| 75 min or more | 50 g (2 × HBCD 1) | 25 g |
+From the running coach, dec 2026. `fuelPlan()` in index.html and `fuel_plan()` in garmin-job/hub_garmin.py must stay identical.
 
-No hydration drink or gels in training; gels only on race days (future).
+- **Harder session** = label contains fartlek, tempo, threshold, interval, HMP / HM pace or race. Strides don't count (`easy+strides` is easy). The edit-day sheet can override it (`run.hard`).
+
+| planned run | before (20–30 min out) | during | after |
+|---|---|---|---|
+| under 60 min, easy | nothing | water | nothing |
+| 60–90 min, or any harder session | HBCD 25 g | water | normal carb + protein meal |
+| over 90 min | HBCD 50 g | SiS Beta gel at 40–45 min, then every 30 (stop 10 min before the end) | HBCD 50 g, **optional**: only if the next meal is 1h+ away; not counted until ticked |
+| race | HBCD 25 g, 20 min before; breakfast 2–2.5 g/kg carbs 3h before, low fat; sodium tab + 500 ml water | gels at ~40 and ~75 min, sodium tab at halfway | HBCD 50 g + 30 g protein, then a normal meal |
+
+- SiS Beta Fuel gel: 158 kcal, 40 g carbs.
+- No HBCD between 6:00 and 9:30 (Elvanse window). Before a run earlier than 9:30, a normal carb breakfast after the dose instead.
+- 25–30 g protein within 60 min after any run of 60+ min, any harder session, S&P and rehab (counts toward the 145 g).
+- S&P must never be the day before a long run or a harder session (or the same day). The hub warns when saving a clash and flags it on the week card. Rehab is exempt.
+- Coach's workout names: `RTR07 01 | 7km easy | ~40 min`. Types: easy, long, recovery, fartlek, tempo, threshold, intervals, HMP, race; `+strides` on easy runs. The garmin job reads the label and the minutes from the name.
 
 ## Data model (storage key `atoHub_v1`)
 

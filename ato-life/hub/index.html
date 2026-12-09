@@ -230,10 +230,11 @@ var MEALPREP = [{"id":"mp001","name":"smoky beef & bacon pasta bake","short":"pa
 var SEED_FOODS = [
   {id:'bf360ss', name:'meal 360 | semi-skimmed', slot:'breakfast', kcal:634, p:46, c:65, f:21, source:'seed'},
   {id:'bf360al', name:'meal 360 | almond milk',  slot:'breakfast', kcal:512, p:34, c:46, f:20, source:'seed'},
-  {id:'hbcd1',   name:'HBCD 1 · 25g',            slot:'snack',     kcal:95,  p:0,  c:24, f:0,  source:'seed'}
+  {id:'hbcd1',   name:'HBCD 1 · 25g',            slot:'snack',     kcal:95,  p:0,  c:24, f:0,  source:'seed'},
+  {id:'gelbeta', name:'SiS beta fuel gel',       slot:'snack',     kcal:158, p:0,  c:40, f:0,  source:'seed'}
 ].concat(MEALPREP);
 var SLOTS = ['breakfast','dinner','tea','snack'];
-var SP_MINS = [20,30,35,50];
+var SP_MINS = [20,30,35,50,60];
 var KEY = 'atoHub_v1';
 
 /* ───────────── store (swap for the Worker in phase 2) ───────────── */
@@ -434,13 +435,13 @@ function runMinsDefault(km){ return Math.round((Number(km) || 0) * 5.6); }
 function sessionText(day){
   if(!day || !day.type) return 'not planned';
   if(day.type === 'run') return (+day.run.km).toFixed(day.run.km % 1 ? 1 : 0) + 'km' + (day.run.label ? ' ' + day.run.label : '');
-  if(day.type === 'sp') return 'S&P ' + day.sp.session + (day.sp.note ? ' · ' + day.sp.note : '');
+  if(day.type === 'sp') return (day.sp.session === 'rehab' ? 'cardiac rehab' : 'S&P ' + day.sp.session) + (day.sp.note ? ' · ' + day.sp.note : '');
   return 'rest';
 }
 function sessionShort(day){
   if(!day || !day.type) return '–';
   if(day.type === 'run') return (+day.run.km).toFixed(day.run.km % 1 ? 1 : 0);
-  if(day.type === 'sp') return 'S&P';
+  if(day.type === 'sp') return day.sp.session === 'rehab' ? 'rehab' : 'S&P';
   return 'rest';
 }
 function durationText(day){
@@ -449,15 +450,54 @@ function durationText(day){
   if(day.type === 'sp') return '~' + n0(day.sp.mins) + ' min';
   return '';
 }
-function targets(day){
-  var s = D.settings, kcal = s.restKcal;
-  if(day && day.type === 'run'){ var km = day.actual ? day.actual.km : day.run.km; kcal += (Number(km) || 0) * s.kcalPerKmPerKg * s.weightKg; }
-  if(day && day.type === 'sp') kcal += (Number(day.sp.mins) || 0) * s.spKcalPerMin;
-  kcal = n0(kcal);
-  var c = Math.max(0, n0((kcal - s.proteinG * 4 - s.fatG * 9) / 4));
-  return {kcal:kcal, p:s.proteinG, c:c, f:s.fatG};
+/* fuelling rules from the running coach (dec 2026) — mirrored in garmin-job/hub_garmin.py fuel_plan() */
+var HARD_RE = /(fartlek|tempo|threshold|interval|hmp|hm pace|race)/i;
+function runHard(run){ return run && run.hard != null ? !!run.hard : HARD_RE.test((run && run.label) || ''); }
+function runIsRace(run){ return /\brace\b/i.test((run && run.label) || ''); }
+function runMins(day){ return day && day.type === 'run' ? Number(day.actual ? day.actual.mins : day.run.mins) || 0 : 0; }
+function isLongDay(day){ return !!(day && day.type === 'run' && !runIsRace(day.run) && runMins(day) >= 90); }
+function isHardDay(day){ return !!(day && day.type === 'run' && runHard(day.run)); }
+function carbLoadFor(s){
+  /* the two days before a race of 15km or more */
+  if(!s) return null;
+  for(var k = 1; k <= 2; k++){
+    var rs = ymd(addDays(parse(s), k)), rd = getDay(rs);
+    if(rd && rd.type === 'run' && runIsRace(rd.run) && (+rd.run.km || 0) >= 15) return rs;
+  }
+  return null;
 }
-function extraKcal(day){ return targets(day).kcal - D.settings.restKcal; }
+function fuelPlan(day){
+  if(!day || day.type !== 'run' || !day.run) return null;
+  var m = Number(day.run.mins) || 0, hard = runHard(day.run);
+  if(runIsRace(day.run)) return {race:true, hard:true, mins:m, before:1, gels:m > 90 ? 2 : m > 60 ? 1 : 0, after:2, afterOptional:false, protein:true};
+  return {race:false, hard:hard, mins:m,
+          before: m > 90 ? 2 : (m >= 60 || hard) ? 1 : 0,
+          gels: m > 90 ? Math.floor((m - 55) / 30) + 1 : 0,
+          after: m > 90 ? 2 : 0, afterOptional:true,
+          protein: m >= 60 || hard};
+}
+function targets(day, s){
+  var st = D.settings, w = st.weightKg, p = st.proteinG, f = st.fatG, kcal = st.restKcal, note = '';
+  if(day && day.type === 'run'){ var km = day.actual ? day.actual.km : day.run.km; kcal += (Number(km) || 0) * st.kcalPerKmPerKg * w; }
+  if(day && day.type === 'sp') kcal += (Number(day.sp.mins) || 0) * st.spKcalPerMin;
+  var c = (kcal - p * 4 - f * 9) / 4;
+  var race = carbLoadFor(s);
+  if(race){ f = 50; c = 8 * w; note = 'carb load for ' + shortDay(race) + ' · 8 g/kg carbs, low fibre, fat 50g'; }
+  else if(isLongDay(day)){ c = 6 * w; note = 'long run day · 6 g/kg carbs including run fuel'; }
+  else if(s){ var nx = getDay(ymd(addDays(parse(s), 1))); if(isLongDay(nx)){ c += w; note = 'long run tomorrow · +1 g/kg carbs'; } }
+  c = Math.max(0, n0(c));
+  return {kcal:note ? n0(p * 4 + f * 9 + c * 4) : n0(kcal), p:p, c:c, f:f, note:note};
+}
+function extraKcal(day, s){ return targets(day, s).kcal - D.settings.restKcal; }
+function spClash(s){
+  /* S&P (not rehab) the day before a long run or a harder session */
+  var d = getDay(s);
+  if(!d || d.type !== 'sp' || !d.sp || d.sp.session === 'rehab') return '';
+  var nx = getDay(ymd(addDays(parse(s), 1)));
+  if(isLongDay(nx)) return 'S&P the day before a long run · move it';
+  if(isHardDay(nx)) return 'S&P the day before a harder session · move it';
+  return '';
+}
 function itemMacros(it){
   var q = Number(it.qty) || 1, src = it.foodId ? food(it.foodId) : it;
   if(!src) return {kcal:0, p:0, c:0, f:0};
@@ -465,8 +505,9 @@ function itemMacros(it){
 }
 function itemName(it){
   var src = it.foodId ? food(it.foodId) : it, nm = src ? src.name : 'removed food';
-  if(it.auto === 'hbcd-before') nm = 'HBCD ' + (25 * (it.qty || 1)) + 'g · before';
-  if(it.auto === 'hbcd-after') nm = 'HBCD 25g · after';
+  if(it.auto === 'hbcd-before') nm = 'HBCD ' + (25 * (it.qty || 1)) + 'g · 20–30 min before';
+  if(it.auto === 'hbcd-after') nm = 'HBCD ' + (25 * (it.qty || 1)) + 'g · after' + (it.optional ? ' · only if your next meal is 1h+ away' : '');
+  if(it.auto === 'gel') nm = 'SiS beta gel × ' + (it.qty || 1) + ' · during';
   return nm;
 }
 function totals(day, eatenOnly){
@@ -474,6 +515,7 @@ function totals(day, eatenOnly){
   if(!day) return t;
   day.items.forEach(function(it){
     if(eatenOnly && !it.eaten) return;
+    if(!eatenOnly && it.optional && !it.eaten) return;
     var m = itemMacros(it); t.kcal += m.kcal; t.p += m.p; t.c += m.c; t.f += m.f;
   });
   return t;
@@ -481,17 +523,44 @@ function totals(day, eatenOnly){
 function syncHbcd(day){
   var keep = {};
   day.items = day.items.filter(function(it){ if(it.auto){ keep[it.auto] = it; return false; } return true; });
-  if(day.type === 'run'){
-    var before = keep['hbcd-before'] || {id:uid('i'), foodId:'hbcd1', slot:'snack', eaten:false, auto:'hbcd-before'};
-    before.qty = (Number(day.run.mins) || 0) >= 75 ? 2 : 1;
-    var after = keep['hbcd-after'] || {id:uid('i'), foodId:'hbcd1', slot:'snack', qty:1, eaten:false, auto:'hbcd-after'};
-    day.items.push(before, after);
+  var f = fuelPlan(day) || {before:0, gels:0, after:0};
+  function put(key, foodId, qty, optional){
+    var it = keep[key];
+    if(!qty){ if(it && it.eaten) day.items.push(it); return; }   // never throw away something already taken
+    it = it || {id:uid('i'), slot:'snack', eaten:false, auto:key};
+    it.foodId = foodId; it.qty = qty;
+    if(optional) it.optional = true; else delete it.optional;
+    day.items.push(it);
   }
+  put('hbcd-before', 'hbcd1', f.before, false);
+  put('gel', 'gelbeta', f.gels, false);
+  put('hbcd-after', 'hbcd1', f.after, f.afterOptional);
 }
-function hbcdChips(day){
-  if(!day || day.type !== 'run') return '';
-  var b = (Number(day.run.mins) || 0) >= 75 ? 50 : 25;
-  return '<div class="chips"><span class="chip hb">HBCD ' + b + 'g before</span><span class="chip hb">HBCD 25g after</span></div>';
+function fuelChips(day, s, compact){
+  var out = [];
+  if(day && day.type === 'run'){
+    var f = fuelPlan(day);
+    if(f.race){
+      out.push('<span class="chip hb">breakfast ~2–2.5 g/kg carbs, 3h before · low fat</span>');
+      out.push('<span class="chip hb">sodium tab + 500ml water with breakfast</span>');
+      out.push('<span class="chip hb">HBCD 25g · 20 min before</span>');
+      if(f.gels) out.push('<span class="chip hb">gels at ~40' + (f.gels > 1 ? ' & ~75' : '') + ' min · sodium tab halfway</span>');
+      out.push('<span class="chip hb">after: HBCD 50g + 30g protein</span>');
+    } else {
+      if(f.before) out.push('<span class="chip hb">HBCD ' + (25 * f.before) + 'g · 20–30 min before</span>');
+      if(f.gels) out.push('<span class="chip hb">' + f.gels + ' × SiS beta gel · 40–45 min, then every 30</span>');
+      if(f.after) out.push('<span class="chip hb">HBCD 50g after · if next meal is 1h+ away</span>');
+      if(!f.before && !f.gels) out.push('<span class="chip">no HBCD · water + normal meals</span>');
+      if(f.protein) out.push('<span class="chip">25–30g protein within 60 min</span>');
+    }
+  } else if(day && day.type === 'sp'){
+    out.push('<span class="chip">25–30g protein within 60 min</span>');
+  }
+  if(s){ var cl = spClash(s); if(cl) out.push('<span class="chip" style="color:var(--amber);border-color:rgba(240,180,41,.5)">⚠ ' + esc(cl) + '</span>'); }
+  if(!out.length) return '';
+  var tip = (!compact && day && day.type === 'run' && fuelPlan(day).before)
+    ? '<div class="small" style="margin-top:6px">no HBCD 6:00–9:30 (elvanse window) · running before 9:30? have a normal carb breakfast after your dose instead</div>' : '';
+  return '<div class="chips">' + out.join('') + '</div>' + tip;
 }
 function addDefaultBreakfast(s){
   var day = ensureDay(s);
@@ -515,7 +584,7 @@ function toast(msg){
 
 /* ───────────── shared pieces ───────────── */
 function fuelCard(s, day){
-  var t = targets(day), e = totals(day, true);
+  var t = targets(day, s), e = totals(day, true);
   var left = t.kcal - e.kcal, pct = t.kcal ? Math.min(100, e.kcal / t.kcal * 100) : 0;
   var col = left < 0 ? 'var(--red)' : 'var(--amber)';
   function mac(lbl, color, tg, ea){
@@ -528,6 +597,7 @@ function fuelCard(s, day){
     + '<div style="display:flex;align-items:baseline;gap:8px"><span class="num" style="font-size:36px;color:' + col + '">' + fmt(Math.abs(left)) + '</span>'
     + '<span class="soft" style="font-size:13px">kcal ' + (left < 0 ? 'over' : 'left') + ' of ' + fmt(t.kcal) + '</span></div>'
     + '<div class="bar" style="margin:10px 0 16px"><div style="width:' + pct + '%;background:' + col + '"></div></div>'
+    + (t.note ? '<div class="small" style="margin:-8px 0 12px;color:var(--teal)">' + esc(t.note) + '</div>' : '')
     + '<div class="tiles" style="gap:10px">' + mac('PROTEIN', 'var(--blue)', t.p, e.p) + mac('CARBS', 'var(--green)', t.c, e.c) + mac('FAT', 'var(--amber)', t.f, e.f) + '</div></div>';
 }
 function mealsCard(s, compact){
@@ -552,7 +622,7 @@ function mealsCard(s, compact){
     + (tracked ? '' : '<div class="small">plan only — weekends aren\'t tracked</div>');
 }
 function summaryLine(s){
-  var day = getDay(s), t = targets(day), e = totals(day, true), p = totals(day, false);
+  var day = getDay(s), t = targets(day, s), e = totals(day, true), p = totals(day, false);
   return '<div class="card row" style="font-size:12px;color:var(--soft)"><span>eaten ' + fmt(e.kcal) + '</span><span>planned ' + fmt(p.kcal) + '</span><span style="color:var(--amber)">to plan ' + fmt(Math.max(0, t.kcal - p.kcal)) + '</span></div>';
 }
 
@@ -767,12 +837,12 @@ function trendsSection(s){
 
   /* fuel this week from the hub itself */
   var fItems = [];
-  for(var f = 0; f < 7; f++){ var fs = ymd(addDays(ws, f)), fd = getDay(fs), ft = targets(fd), fe = totals(fd, true), tracked = isTracked(fs);
+  for(var f = 0; f < 7; f++){ var fs = ymd(addDays(ws, f)), fd = getDay(fs), ft = targets(fd, fs), fe = totals(fd, true), tracked = isTracked(fs);
     fItems.push({lab: DOW[parse(fs).getDay()].charAt(0), segs: [{v: tracked ? fe.kcal : 0, col: CH.amber}], ref: ft.kcal,
       tip: (tracked ? fmt(fe.kcal) + ' kcal eaten' : 'plan only') + '|' + shortDay(fs) + ' · target ' + fmt(ft.kcal)}); }
   h += '<div class="card"><div class="lbl">fuel this week · kcal</div>' + legend([{name:'eaten', col:CH.amber}, {name:'target', col:'var(--text)', line:true}])
     + colChart(fItems, {aria:'kilocalories eaten against target this week'})
-    + tableView(['day', 'eaten', 'target'], fItems.map(function(it, i){ var fs = ymd(addDays(ws, i)); return [shortDay(fs), isTracked(fs) ? fmt(totals(getDay(fs), true).kcal) : 'plan only', fmt(targets(getDay(fs)).kcal)]; })) + '</div>';
+    + tableView(['day', 'eaten', 'target'], fItems.map(function(it, i){ var fs = ymd(addDays(ws, i)); return [shortDay(fs), isTracked(fs) ? fmt(totals(getDay(fs), true).kcal) : 'plan only', fmt(targets(getDay(fs), fs).kcal)]; })) + '</div>';
   return h + '</div>';
 }
 
@@ -803,7 +873,7 @@ function viewToday(){
     + '<div class="h1">' + greet + '<br><span>andrew</span></div></div><div class="col c1">';
 
   /* session card */
-  var tc = typeClass(day), extra = extraKcal(day);
+  var tc = typeClass(day), extra = extraKcal(day, s);
   var title = day && day.type === 'sp' ? 'S&P ' + day.sp.session + (day.sp.note ? ' · ' + day.sp.note : '') : sessionText(day);
   var sub = day && day.type === 'run' ? durationText(day) + ' · pace & RPE'
           : day && day.type === 'sp' ? durationText(day) + ' · warm-up first'
@@ -813,7 +883,7 @@ function viewToday(){
     + '<div style="font-size:18px;font-weight:500">' + esc(title) + '</div><div class="soft" style="font-size:12px;margin-top:4px">' + esc(sub) + '</div></div>'
     + (extra > 0 ? '<span class="chip ' + (day.type) + '">+' + fmt(extra) + ' kcal</span>' : '') + '</div>'
     + (day && day.actual ? '<div style="margin-top:10px;font-size:13px;color:var(--green)">✓ done ' + (+day.actual.km).toFixed(1) + 'km in ' + day.actual.mins + ' min · targets now use the actual</div>' : '')
-    + (day && day.type === 'run' ? '<div style="margin-top:12px">' + hbcdChips(day) + '</div>' : '')
+    + (day && (day.type === 'run' || day.type === 'sp') ? '<div style="margin-top:12px">' + fuelChips(day, s) + '</div>' : '')
     + '<div class="btns" style="margin-top:14px">'
     + (day && day.type === 'sp' ? '<a class="btn blue" href="../srsandp/index.html">open session</a>' : '')
     + '<button class="btn" data-act="editday" data-day="' + s + '">' + (day && day.type ? 'move or swap' : 'plan today') + '</button></div></div>';
@@ -821,7 +891,7 @@ function viewToday(){
   h += runWindowCard(s);
   h += fuelCard(s, day);
   h += mealsCard(s, true);
-  h += '<div class="small" style="margin-top:-6px">' + (function(){ var t = targets(day), p = totals(day, false); return 'planned ' + fmt(p.kcal) + ' · to plan ' + fmt(Math.max(0, t.kcal - p.kcal)); })()
+  h += '<div class="small" style="margin-top:-6px">' + (function(){ var t = targets(day, s), p = totals(day, false); return 'planned ' + fmt(p.kcal) + ' · to plan ' + fmt(Math.max(0, t.kcal - p.kcal)); })()
     + ' · <a href="#" data-act="tab" data-v="food">log & edit →</a></div>';
 
   h += '</div><div class="col c2">' + readinessCard(s);
@@ -842,8 +912,9 @@ function viewToday(){
   /* tomorrow */
   var ts = ymd(addDays(parse(s), 1)), td = getDay(ts);
   h += '<div class="card ' + typeClass(td) + '"><div class="lbl">tomorrow · ' + shortDay(ts) + '</div>'
-    + '<div class="row"><div style="font-size:14px">' + esc(sessionText(td)) + (td && td.type && td.type !== 'rest' ? ' · ' + durationText(td) : '') + '</div><span class="chip">' + fmt(targets(td).kcal) + ' kcal</span></div>'
-    + (td && td.type === 'run' ? '<div style="margin-top:10px">' + hbcdChips(td) + '</div>' : '') + '</div>';
+    + '<div class="row"><div style="font-size:14px">' + esc(sessionText(td)) + (td && td.type && td.type !== 'rest' ? ' · ' + durationText(td) : '') + '</div><span class="chip">' + fmt(targets(td, ts).kcal) + ' kcal</span></div>'
+    + (td && (td.type === 'run' || td.type === 'sp') ? '<div style="margin-top:10px">' + fuelChips(td, ts) + '</div>' : '')
+    + (targets(td, ts).note ? '<div class="small" style="margin-top:8px;color:var(--teal)">' + esc(targets(td, ts).note) + '</div>' : '') + '</div>';
 
   /* to-dos */
   var todos = D.settings.todos;
@@ -864,7 +935,7 @@ function viewWeek(){
     + '<div class="h1">the <span>week</span></div>'
     + '<div class="chips"><span class="chip run">' + runs + ' runs · ' + (+km.toFixed(1)) + 'km</span><span class="chip sp">S&P ' + (sps.length ? esc(sps.join(' + ')) : '–') + '</span><span class="chip rest">rest</span><span class="chip">tracked mon–fri</span></div><div class="wk-days">';
   for(var j = 0; j < 7; j++){
-    var s = ymd(addDays(ws, j)), d = getDay(s), t = targets(d), tracked = isTracked(s), isToday = s === s0;
+    var s = ymd(addDays(ws, j)), d = getDay(s), t = targets(d, s), tracked = isTracked(s), isToday = s === s0;
     var meals = SLOTS.map(function(slot){
       var its = d ? d.items.filter(function(it){ return it.slot === slot && !it.auto; }) : [];
       var txt = its.length ? its.map(function(it){ return (it.eaten ? '✓ ' : '') + itemName(it); }).join(', ') : '<span style="color:var(--gold)">choose</span>';
@@ -876,7 +947,8 @@ function viewWeek(){
     h += '<button class="day ' + typeClass(d) + (tracked ? '' : ' plan-only') + (isToday ? ' today-ring' : '') + '" data-act="editday" data-day="' + s + '"' + (s < s0 ? ' style="opacity:.75"' : '') + '>'
       + '<div class="row" style="width:100%"><span style="font-size:14px"><b style="font-weight:500">' + shortDay(s) + '</b> · ' + esc(sessionText(d)) + '</span>' + right + '</div>'
       + '<div class="mac">' + fmt(t.kcal) + ' kcal · P ' + t.p + ' · C ' + t.c + ' · F ' + t.f + '</div>'
-      + hbcdChips(d)
+      + (t.note ? '<div class="mac" style="color:var(--teal)">' + esc(t.note) + '</div>' : '')
+      + fuelChips(d, s, true)
       + (tracked ? '<div class="meals" style="width:100%">' + meals + '</div>' : '')
       + '</button>';
   }
@@ -887,7 +959,7 @@ function viewWeek(){
 
 /* ───────────── food ───────────── */
 function viewFood(){
-  var s = UI.foodDay, day = getDay(s), t = targets(day), ws = monday(parse(s)), h = '';
+  var s = UI.foodDay, day = getDay(s), t = targets(day, s), ws = monday(parse(s)), h = '';
   if(addDefaultBreakfast(s)) persist();
   day = getDay(s);
   var pills = '';
@@ -944,11 +1016,14 @@ function sheetEditDay(d){
     h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="field">distance (km)<input id="ed-km" type="number" inputmode="decimal" step="0.1" value="' + esc(run.km) + '"></label>'
       + '<label class="field">minutes<input id="ed-mins" type="number" inputmode="numeric" value="' + esc(run.mins) + '" placeholder="auto"></label></div>'
       + '<label class="field">type<input id="ed-label" type="text" value="' + esc(run.label || '') + '" placeholder="easy, long, fartlek…"></label>'
-      + '<div class="small">HBCD: 25g before (50g if 75 min or more) and 25g after are added to snacks</div>';
+      + (function(){ var hd = d.hard !== undefined ? d.hard : runHard(run);
+          return '<div class="field">effort<div class="seg" style="grid-template-columns:1fr 1fr">'
+            + '<button data-act="dhard" data-v="0" class="' + (!hd ? 'on' : '') + '">easy</button><button data-act="dhard" data-v="1" class="' + (hd ? 'on' : '') + '">harder session</button></div></div>'; })()
+      + '<div class="small">fartlek, tempo, threshold, intervals, HMP and races count as harder (strides don\'t). HBCD: none under 60 min easy · 25g before 60–90 min or harder · 50g before over 90 min, plus gels and an optional 50g after</div>';
   }
   if(ty === 'sp'){
-    h += '<div class="field">session<div class="seg" style="grid-template-columns:1fr 1fr">' + ['A','B'].map(function(x){ return '<button data-act="dsess" data-v="' + x + '" class="' + (sp.session === x ? 'on' : '') + '">S&P ' + x + '</button>'; }).join('') + '</div></div>'
-      + '<div class="field">minutes<div class="seg" style="grid-template-columns:repeat(4,minmax(0,1fr))">' + SP_MINS.map(function(m){ return '<button data-act="dmins" data-v="' + m + '" class="' + (+sp.mins === m ? 'on' : '') + '">' + m + '</button>'; }).join('') + '</div></div>'
+    h += '<div class="field">session<div class="seg" style="grid-template-columns:1fr 1fr 1fr">' + [['A','S&P A'],['B','S&P B'],['rehab','cardiac rehab']].map(function(x){ return '<button data-act="dsess" data-v="' + x[0] + '" class="' + (sp.session === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div></div>'
+      + '<div class="field">minutes<div class="seg" style="grid-template-columns:repeat(5,minmax(0,1fr))">' + SP_MINS.map(function(m){ return '<button data-act="dmins" data-v="' + m + '" class="' + (+sp.mins === m ? 'on' : '') + '">' + m + '</button>'; }).join('') + '</div></div>'
       + '<label class="field">note<input id="ed-note" type="text" value="' + esc(sp.note || '') + '" placeholder="post-op w1"></label>';
   }
   if(ty){
@@ -1064,14 +1139,23 @@ var ACT = {
   myfoods: function(){ openSheet('myfoods'); },
   editday: function(el){ openSheet('editday', {day:el.getAttribute('data-day')}); },
   dtype: function(el){ UI.sheet.data.type = el.getAttribute('data-v') || null; if(UI.sheet.data.type === 'sp') UI.sheet.data.sp = null; renderSheet(); },
-  dsess: function(el){ var day = getDay(UI.sheet.data.day); var sp = (day && day.sp) || UI.sheet.data.sp; captureSp(); UI.sheet.data.spEdit.session = el.getAttribute('data-v'); applySpEdit(); },
+  dsess: function(el){ captureSp(); var v = el.getAttribute('data-v'), e = UI.sheet.data.spEdit; if(v === 'rehab' && /^post-op/.test(e.note || '')) e.note = ''; if(v !== 'rehab' && e.session === 'rehab' && !e.note) e.note = 'post-op w1'; e.session = v; applySpEdit(); },
   dmins: function(el){ captureSp(); UI.sheet.data.spEdit.mins = +el.getAttribute('data-v'); applySpEdit(); },
+  dhard: function(el){
+    var keep = ['ed-km','ed-mins','ed-label','ed-move'].map(val);
+    UI.sheet.data.hard = el.getAttribute('data-v') === '1'; renderSheet();
+    ['ed-km','ed-mins','ed-label','ed-move'].forEach(function(id, i){ var e = document.getElementById(id); if(e) e.value = keep[i]; });
+  },
   saveday: function(el){
-    var s = el.getAttribute('data-day'), ty = UI.sheet.data.type, day = ensureDay(s);
+    var s = el.getAttribute('data-day'), ty = UI.sheet.data.type, mvTo = val('ed-move');
+    var before = {}; [s, mvTo].forEach(function(k){ if(k) before[k] = clone(D.days[k]); });
+    var day = ensureDay(s);
     if(ty === 'run'){
       var km = numv('ed-km'); if(!km || km <= 0){ toast('add a distance'); return; }
       var mins = numv('ed-mins'); if(!mins) mins = runMinsDefault(km);
+      var hard = UI.sheet.data.hard !== undefined ? UI.sheet.data.hard : (day.run && day.run.hard != null ? day.run.hard : undefined);
       day.type = 'run'; day.run = {km:Math.round(km * 10) / 10, mins:Math.round(mins), label:tidyName(val('ed-label') || '')}; day.sp = null;
+      if(hard !== undefined && hard !== HARD_RE.test(day.run.label)) day.run.hard = hard;
     } else if(ty === 'sp'){
       var sp = currentSp(); sp.note = tidyName(val('ed-note') || '');
       day.type = 'sp'; day.sp = sp; day.run = null;
@@ -1085,7 +1169,14 @@ var ACT = {
       day.source = 'manual'; other.source = 'manual';   // a moved garmin run must not be put back by the garmin job
       syncHbcd(other);
     }
-    syncHbcd(day); persist(); closeSheet(); render(); toast(mv ? 'swapped with ' + shortDay(mv) : 'saved');
+    syncHbcd(day);
+    var clashes = [];
+    [s, mv].forEach(function(k){ if(!k) return; [k, ymd(addDays(parse(k), -1))].forEach(function(c){ var m = spClash(c); if(m && clashes.indexOf(shortDay(c) + ': ' + m) < 0) clashes.push(shortDay(c) + ': ' + m); }); });
+    if(clashes.length && !confirm('heads up from the running coach rules:\n\n' + clashes.join('\n') + '\n\nsave anyway?')){
+      Object.keys(before).forEach(function(k){ if(before[k] === undefined) delete D.days[k]; else D.days[k] = before[k]; });
+      return;
+    }
+    persist(); closeSheet(); render(); toast(mv ? 'swapped with ' + shortDay(mv) : 'saved');
   },
   picker: function(el){ openSheet('picker', {day:el.getAttribute('data-day'), slot:el.getAttribute('data-slot'), q:'', all:false}); },
   pkall: function(el){ UI.sheet.data.all = el.getAttribute('data-v') === '1'; UI.sheet.data.q = val('pk-q'); renderSheet(); },
@@ -1229,6 +1320,12 @@ setInterval(function(){ if(!document.hidden && !sync.inflight) syncNow(); }, 600
 
 setInterval(function(){ if(!document.hidden) liveRefresh(); }, 15 * 60000);
 
+/* fuelling rule v2 (dec 2026): re-plan today and future run days once */
+if((D.settings.fuelRule || 1) < 2){
+  var t0 = todayStr();
+  Object.keys(D.days).forEach(function(k){ if(k >= t0 && D.days[k].type) syncHbcd(D.days[k]); });
+  D.settings.fuelRule = 2; persist();
+}
 render();
 syncNow();
 liveRefresh();

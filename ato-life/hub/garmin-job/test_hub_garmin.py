@@ -64,9 +64,9 @@ class Apply(unittest.TestCase):
         out, notes = self.run_apply(hub())
         d9, d13 = out["days"]["2026-12-09"], out["days"]["2026-12-13"]
         self.assertEqual((d9["type"], d9["source"], d9["run"]["km"]), ("run", "garmin", 7.0))
-        self.assertEqual(autos(d9)["hbcd-before"]["qty"], 1)
-        self.assertEqual(autos(d13)["hbcd-before"]["qty"], 2)      # 90 min >= 75
-        self.assertEqual(autos(d13)["hbcd-after"]["qty"], 1)
+        self.assertEqual(autos(d9), {})                             # 40 min easy: no HBCD
+        self.assertEqual(autos(d13)["hbcd-before"]["qty"], 1)      # 90 min: 25g before, nothing after
+        self.assertNotIn("hbcd-after", autos(d13))
         self.assertEqual(len(notes), 3)                            # 2 plans + readiness
 
     def test_never_touches_hand_planned_days(self):
@@ -88,12 +88,20 @@ class Apply(unittest.TestCase):
         self.assertEqual(notes, [])
 
     def test_keeps_ticked_hbcd_when_run_gets_longer(self):
-        first, _ = self.run_apply(hub())
+        plan = dict(self.PLAN, **{"2026-12-09": {"km": 12.0, "mins": 70, "label": "easy"}})
+        first, _ = self.run_apply(hub(), plan)
         autos(first["days"]["2026-12-09"])["hbcd-before"]["eaten"] = True
-        longer = dict(self.PLAN, **{"2026-12-09": {"km": 14.0, "mins": 80, "label": "easy"}})
+        longer = dict(self.PLAN, **{"2026-12-09": {"km": 17.0, "mins": 100, "label": "long"}})
         out, _ = self.run_apply(first, longer)
         b = autos(out["days"]["2026-12-09"])["hbcd-before"]
         self.assertEqual((b["qty"], b["eaten"]), (2, True))
+
+    def test_keeps_ticked_hbcd_when_run_gets_shorter(self):
+        plan = dict(self.PLAN, **{"2026-12-09": {"km": 12.0, "mins": 70, "label": "easy"}})
+        first, _ = self.run_apply(hub(), plan)
+        autos(first["days"]["2026-12-09"])["hbcd-before"]["eaten"] = True
+        out, _ = self.run_apply(first)                                 # back to 40 min easy
+        self.assertTrue(autos(out["days"]["2026-12-09"])["hbcd-before"]["eaten"])
 
     def test_removed_from_calendar_becomes_unplanned(self):
         first, _ = self.run_apply(hub())
@@ -141,6 +149,45 @@ class History(unittest.TestCase):
         self.assertIn("run history updated", notes)
         again, notes2 = hg.apply_garmin(out, TODAY, {}, set(), d)
         self.assertEqual((again, notes2), (out, []))
+
+
+
+class CoachRules(unittest.TestCase):
+    def plan(self, mins, label, **kw):
+        return hg.fuel_plan(dict({"km": 10, "mins": mins, "label": label}, **kw))
+
+    def test_short_easy_needs_nothing(self):
+        self.assertEqual(self.plan(40, "easy"), {"before": 0, "gels": 0, "after": 0, "after_optional": True})
+        self.assertEqual(self.plan(45, "easy+strides")["before"], 0)          # strides don't count as harder
+
+    def test_harder_or_60_to_90(self):
+        self.assertEqual(self.plan(40, "fartlek")["before"], 1)
+        self.assertEqual(self.plan(40, "hmp")["before"], 1)
+        self.assertEqual(self.plan(60, "easy")["before"], 1)
+        self.assertEqual(self.plan(90, "long"), {"before": 1, "gels": 0, "after": 0, "after_optional": True})
+        self.assertEqual(self.plan(40, "easy", hard=True)["before"], 1)       # set by hand in the hub
+        self.assertEqual(self.plan(40, "tempo", hard=False)["before"], 0)
+
+    def test_over_90(self):
+        self.assertEqual(self.plan(100, "long"), {"before": 2, "gels": 2, "after": 2, "after_optional": True})
+        self.assertEqual(self.plan(120, "long")["gels"], 3)                   # 45, 75, 105
+
+    def test_race(self):
+        self.assertEqual(self.plan(110, "race"), {"before": 1, "gels": 2, "after": 2, "after_optional": False})
+
+    def test_coach_titles(self):
+        self.assertEqual(hg.parse_title("RTR07 01 | 7km easy+strides | ~40 min"), ("easy+strides", 40))
+        self.assertEqual(hg.parse_title("HM01 03 | 16km long | ~95 min"), ("long", 95))
+        self.assertEqual(hg.parse_title("RTR08 02 | 9.4km HMP"), ("hmp", None))
+        self.assertEqual(hg.parse_title("Easy Run"), (None, None))
+        self.assertEqual(hg.label_from("Recovery jog"), "recovery")
+
+    def test_title_minutes_used_when_garmin_has_no_time(self):
+        cal = {"months": {"2026-12": {"calendarItems": [
+            {"itemType": "workout", "sportTypeKey": "running", "date": "2026-12-09",
+             "title": "RTR09 01 | 7km easy | ~42 min", "distance": 7000}]}}, "workouts": {}}
+        runs, _ = hg.planned_runs(cal)
+        self.assertEqual(runs["2026-12-09"], {"km": 7.0, "mins": 42, "label": "easy"})
 
 
 if __name__ == "__main__":

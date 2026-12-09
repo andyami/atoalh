@@ -29,6 +29,7 @@ import logging
 import logging.handlers
 import os
 import random
+import re
 import sqlite3
 import string
 import sys
@@ -52,7 +53,12 @@ RUN_TYPES = {"running", "treadmill_running", "trail_running", "track_running",
              "indoor_running", "street_running", "virtual_run", "ultra_run"}
 PLANNED_ITEM_TYPES = {"workout", "fbtAdaptiveWorkout", "scheduledWorkout"}
 LABELS = ["long", "easy", "recovery", "tempo", "threshold", "fartlek", "interval",
-          "hill", "progression", "strides", "race", "parkrun"]
+          "hmp", "hill", "progression", "strides", "race", "parkrun"]
+# fuelling rules from the running coach (dec 2026): keep in step with fuelPlan() in ../index.html
+HARD_RE = re.compile(r"(fartlek|tempo|threshold|interval|hmp|hm pace|race)", re.I)
+RACE_RE = re.compile(r"\brace\b", re.I)
+# coach's workout names: "RTR07 01 | 7km easy+strides | ~40 min"
+TITLE_RE = re.compile(r"\|\s*([\d.]+)\s*km\s+([^|]+?)\s*(?:\|\s*~?\s*(\d+)\s*min)?\s*$", re.I)
 
 HOME = Path.home()
 DEFAULT_GMD_DIR = HOME / "garmin-givemydata"
@@ -191,11 +197,22 @@ def first_num(obj, *keys):
     return None
 
 
+def parse_title(title):
+    """(label, mins) from "RTR07 01 | 7km easy+strides | ~40 min"; (None, None) for other names."""
+    m = TITLE_RE.search(title or "")
+    if not m:
+        return None, None
+    return m.group(2).strip().lower(), (int(m.group(3)) if m.group(3) else None)
+
+
 def label_from(title):
+    label, _ = parse_title(title)
+    if label:
+        return label
     t = (title or "").lower()
     for word in LABELS:
         if word in t:
-            return "easy" if word == "recovery" else word
+            return word
     return ""
 
 
@@ -214,6 +231,9 @@ def planned_runs(cal):
             if not metres and not secs:
                 log.warning("planned run on %s (%s) has no distance or time, skipped", it["date"], it.get("title"))
                 continue
+            _, title_mins = parse_title(it.get("title"))
+            if not secs and title_mins:
+                secs = title_mins * 60
             km = round(metres / 1000, 1) if metres else round(secs / 60 / 5.6, 1)
             mins = round(secs / 60) if secs else round(km * 5.6)
             run = {"km": km, "mins": mins, "label": label_from(it.get("title"))}
@@ -286,22 +306,42 @@ def uid(prefix):
     return prefix + s + "".join(random.choice(digits) for _ in range(4))
 
 
+def fuel_plan(run):
+    """Same rule as the hub's fuelPlan(): HBCD servings before/after, gels during."""
+    m = run.get("mins") or 0
+    label = run.get("label") or ""
+    hard = bool(run["hard"]) if run.get("hard") is not None else bool(HARD_RE.search(label))
+    if RACE_RE.search(label):
+        return {"before": 1, "gels": 2 if m > 90 else 1 if m > 60 else 0, "after": 2, "after_optional": False}
+    return {"before": 2 if m > 90 else 1 if (m >= 60 or hard) else 0,
+            "gels": (m - 55) // 30 + 1 if m > 90 else 0,
+            "after": 2 if m > 90 else 0, "after_optional": True}
+
+
 def sync_hbcd(day):
-    """Same rule as the hub's syncHbcd. Leaves the day alone when it is already right."""
+    """Same rule as the hub's syncHbcd. Keeps ticked items; leaves the day alone when already right."""
     items = day.setdefault("items", [])
-    autos = {it.get("auto"): it for it in items if it.get("auto")}
-    if day.get("type") != "run":
-        if autos:
-            day["items"] = [it for it in items if not it.get("auto")]
+    keep = {it.get("auto"): it for it in items if it.get("auto")}
+    plan = fuel_plan(day["run"]) if day.get("type") == "run" and day.get("run") else {"before": 0, "gels": 0, "after": 0}
+    want = []
+    for key, food, qty, optional in (("hbcd-before", "hbcd1", plan["before"], False),
+                                     ("gel", "gelbeta", plan["gels"], False),
+                                     ("hbcd-after", "hbcd1", plan["after"], plan.get("after_optional", False))):
+        it = keep.get(key)
+        if not qty:
+            if it and it.get("eaten"):
+                want.append(it)          # never throw away something already taken
+            continue
+        it = dict(it) if it else {"id": uid("i"), "slot": "snack", "eaten": False, "auto": key}
+        it.update({"foodId": food, "qty": int(qty)})
+        if optional:
+            it["optional"] = True
+        else:
+            it.pop("optional", None)
+        want.append(it)
+    if [it for it in items if it.get("auto")] == want:
         return
-    want = 2 if (day["run"].get("mins") or 0) >= 75 else 1
-    b, a = autos.get("hbcd-before"), autos.get("hbcd-after")
-    if b and a and b.get("qty") == want and set(autos) == {"hbcd-before", "hbcd-after"}:
-        return
-    b = b or {"id": uid("i"), "foodId": "hbcd1", "slot": "snack", "eaten": False, "auto": "hbcd-before"}
-    b["qty"] = want
-    a = a or {"id": uid("i"), "foodId": "hbcd1", "slot": "snack", "qty": 1, "eaten": False, "auto": "hbcd-after"}
-    day["items"] = [it for it in items if not it.get("auto")] + [b, a]
+    day["items"] = [it for it in items if not it.get("auto")] + want
 
 
 def garmin_may_plan(day):
