@@ -122,5 +122,5 @@ Each device keeps a local copy in localStorage (`atoHub_v1`) and works offline.
 
 ## Housekeeping
 
-- Done: `ato-life/exercise-planner`, `ato-life/exercise-nutrition-today` and `home/weekly-meal-planner` moved into `archive/` (none were linked from the menu). Still to do: retire the planner's `exercise-brief` worker.
-- Retire the MFP → Apple Health → Shortcut → `ato-nutrition` worker pipeline.
+- Done: `ato-life/exercise-planner`, `ato-life/exercise-nutrition-today` and `home/weekly-meal-planner` moved into `archive/` (none were linked from the menu).
+- Done (dec 2026): retired the planner's `exercise-brief` worker and the MFP → Apple Health → Shortcut → `ato-nutrition` worker pipeline. Nothing live used them: the family brief (`index.html`) gets its exercise line from the Google Calendar proxy, and the menu links only the hub. The archived pages no longer call either worker. Andy deletes both workers in Cloudflare and the two iOS Shortcuts / automations by hand.
