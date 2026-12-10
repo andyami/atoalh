@@ -157,7 +157,11 @@ const CLIENT_ID    = '4224ec7d-8604-4ecb-99d0-f8c88e7723d6';
 const AUTHORITY    = 'https://login.microsoftonline.com/consumers';
 const SCOPES       = ['Files.Read'];
 const FILE_NAME    = 'BIFL 43 Crosshall Brow.xlsx';
-const DEFAULT_PATH = '/Documents/Life/First Home/BIFL/BIFL 43 Crosshall Brow.xlsx';
+const DEFAULT_PATH = '/Documents/Life/First Home/43 Crosshall Brow/BIFL 43 Crosshall Brow.xlsx';
+const OLD_PATHS    = ['/Documents/Life/First Home/BIFL/BIFL 43 Crosshall Brow.xlsx'];
+/* copies kept as backups share the file name - never load one of these */
+const isBackup     = f => /\/(bin|backups?[^/]*|archive|old)(\/|$)/i.test(((f && f.parentReference && f.parentReference.path) || '').replace(/^\/drive\/root:/,''));
+const folderOf     = f => (((f && f.parentReference && f.parentReference.path) || '').split('/').pop() || '');
 const GRAPH        = 'https://graph.microsoft.com/v1.0';
 const LS_FILE_ID   = 'atoalh.bifl.fileId';
 const LS_PATH      = 'atoalh.bifl.filePath';
@@ -361,7 +365,7 @@ function card(it, ts, open, showRoom){
 }
 
 function renderStatus(){
-  const src = META ? (META.source === 'device' ? `From ${esc(META.name)} On This Device` : `${esc(META.name)} · Saved ${when(META.modified)}`) : '';
+  const src = META ? (META.source === 'device' ? `From ${esc(META.name)} On This Device` : `${esc(META.name)}${META.folder ? ' In ' + esc(META.folder) : ''} · Saved ${when(META.modified)}`) : '';
   const ver = MODEL && MODEL.version ? ` · ${esc(MODEL.version.replace(/\s*\(.*\)\s*$/,''))}` : '';
   $('status').innerHTML = `<span>${src}${ver}</span><button data-act="refresh">↻ Refresh</button>${account ? '<button data-act="signout">Sign Out</button>' : ''}${NOTE ? `<div class="note">${NOTE}</div>` : ''}`;
 }
@@ -446,19 +450,28 @@ function cleanPath(p){
   if (!/\.xlsx$/i.test(s)) s = s.replace(/\/+$/,'') + '/' + FILE_NAME;
   return s.startsWith('/') ? s : '/' + s;
 }
+/* Order: a path you've typed in, the real location, the remembered file (only if
+   it isn't a backup), then a search that skips anything in Bin / Backups folders. */
 async function findFile(tk){
+  const tryPath = async p => { try { const f = await graph(`/me/drive/root:${encodeURI(p)}`, tk); return isBackup(f) ? null : f; } catch(e){ if (e.status !== 404) throw e; return null; } };
+  const typed = cleanPath(localStorage.getItem(LS_PATH));
+  if (typed){ const f = await tryPath(typed); if (f) return f; }
+  { const f = await tryPath(DEFAULT_PATH); if (f) return f; }
   const id = localStorage.getItem(LS_FILE_ID);
-  if (id){ try { return await graph(`/me/drive/items/${encodeURIComponent(id)}`, tk); } catch(e){ if (e.status !== 404) throw e; localStorage.removeItem(LS_FILE_ID); } }
-  const paths = [cleanPath(localStorage.getItem(LS_PATH)), DEFAULT_PATH, `/${FILE_NAME}`, `/Documents/${FILE_NAME}`].filter(Boolean);
-  for (const p of paths){
-    try { return await graph(`/me/drive/root:${encodeURI(p)}`, tk); }
+  if (id){
+    try { const f = await graph(`/me/drive/items/${encodeURIComponent(id)}`, tk); if (!isBackup(f)) return f; }
     catch(e){ if (e.status !== 404) throw e; }
+    localStorage.removeItem(LS_FILE_ID);
   }
+  for (const p of [...OLD_PATHS, `/${FILE_NAME}`, `/Documents/${FILE_NAME}`]){ const f = await tryPath(p); if (f) return f; }
   const s = await graph(`/me/drive/root/search(q='${encodeURIComponent(FILE_NAME.replace(/\.xlsx$/,''))}')?$select=id,name,lastModifiedDateTime&$top=50`, tk);
   const hits = (s.value||[]).filter(f => (f.name||'').toLowerCase() === FILE_NAME.toLowerCase())
                             .sort((a,b) => new Date(b.lastModifiedDateTime) - new Date(a.lastModifiedDateTime));
-  if (!hits.length){ const e = new Error('notfound'); e.notFound = true; throw e; }
-  return graph(`/me/drive/items/${encodeURIComponent(hits[0].id)}`, tk);
+  for (const h of hits){
+    const f = await graph(`/me/drive/items/${encodeURIComponent(h.id)}`, tk);
+    if (!isBackup(f)) return f;
+  }
+  const e = new Error('notfound'); e.notFound = true; throw e;
 }
 /* quiet = there's already a list on screen, so keep it and just refresh underneath */
 async function loadFromOneDrive(quiet){
@@ -474,7 +487,7 @@ async function loadFromOneDrive(quiet){
     const r = url ? await fetch(url) : await fetch(`${GRAPH}/me/drive/items/${encodeURIComponent(meta.id)}/content`, {headers:{Authorization:'Bearer '+tk}});
     if (!r.ok) throw new Error('Download Failed (' + r.status + ')');
     NOTE = '';
-    useWorkbook(await r.arrayBuffer(), {name:meta.name, modified:new Date(meta.lastModifiedDateTime).getTime(), source:'onedrive'});
+    useWorkbook(await r.arrayBuffer(), {name:meta.name, folder:folderOf(meta), modified:new Date(meta.lastModifiedDateTime).getTime(), source:'onedrive'});
   } catch (e) {
     console.error(e);
     if (quiet){
