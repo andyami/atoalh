@@ -7,7 +7,9 @@ Each run:
   3. changes only its own fields (see SPEC.md, "Sync"):
        days[date] planned runs   - only on days that are new, unplanned or source 'garmin'
        days[date].actual         - finished runs, last 7 days
-       garmin                    - readiness for the last 7 nights + syncedAt
+       garmin                    - readiness for the last 7 nights + syncedAt, and
+                                   garmin.planned: every planned run in the next 14 days
+                                   (the hub's run picker and upcoming list)
   4. PUTs with baseRev; on 409 re-applies to the returned data and retries
   5. puts the hub's planned sessions (next 14 days) on the ATO | Health & Fitness
      Google Calendar for the family home page (gcal.py), if that key is set up
@@ -216,12 +218,10 @@ def label_from(title):
     return ""
 
 
-def planned_runs(cal):
-    """{"YYYY-MM-DD": {km, mins, label}} plus the set of dates the calendar covers."""
-    runs, covered = {}, set()
-    for key, month in (cal.get("months") or {}).items():
-        y, m = map(int, key.split("-"))
-        covered.update(month_dates(date(y, m, 1)))
+def planned_list(cal):
+    """Every planned run in the cached calendar, oldest first: [{d, km, mins, label, name}]."""
+    out = []
+    for month in (cal.get("months") or {}).values():
         for it in month.get("calendarItems") or []:
             if not is_planned_run(it) or not it.get("date"):
                 continue
@@ -236,9 +236,28 @@ def planned_runs(cal):
                 secs = title_mins * 60
             km = round(metres / 1000, 1) if metres else round(secs / 60 / 5.6, 1)
             mins = round(secs / 60) if secs else round(km * 5.6)
-            run = {"km": km, "mins": mins, "label": label_from(it.get("title"))}
-            if it["date"] not in runs or km > runs[it["date"]]["km"]:   # two on one day: keep the longer
-                runs[it["date"]] = run
+            out.append({"d": it["date"], "km": km, "mins": mins, "label": label_from(it.get("title")),
+                        "name": (it.get("title") or "").strip()})
+    out.sort(key=lambda r: (r["d"], r["name"]))
+    return out
+
+
+def upcoming(planned, today):
+    """Planned runs in the job's window (today .. today+DAYS_AHEAD-1), for the hub's run picker and list."""
+    first, last = today.isoformat(), (today + timedelta(days=DAYS_AHEAD - 1)).isoformat()
+    return [r for r in planned if first <= r["d"] <= last]
+
+
+def planned_runs(cal):
+    """{"YYYY-MM-DD": {km, mins, label}} plus the set of dates the calendar covers."""
+    runs, covered = {}, set()
+    for key in (cal.get("months") or {}):
+        y, m = map(int, key.split("-"))
+        covered.update(month_dates(date(y, m, 1)))
+    for r in planned_list(cal):
+        run = {"km": r["km"], "mins": r["mins"], "label": r["label"]}
+        if r["d"] not in runs or run["km"] > runs[r["d"]]["km"]:   # two on one day: keep the longer
+            runs[r["d"]] = run
     return runs, covered
 
 
@@ -400,13 +419,18 @@ def apply_garmin(data, today, plans, covered, db):
         block["runs"] = db["runs"]
     if db.get("vo2max"):
         block["vo2max"] = db["vo2max"]
+    if "planned" in db:
+        block["planned"] = db["planned"]
     if out.get("garmin") != block:
         old = out.get("garmin") or {}
+        if old.get("planned") != block.get("planned"):
+            notes.append("upcoming runs list updated")
         if old.get("nights") != block["nights"]:
             notes.append("readiness updated")
         if old.get("runs") != block.get("runs") or old.get("vo2max") != block.get("vo2max"):
             notes.append("run history updated")
-        if old.get("nights") == block["nights"] and old.get("runs") == block.get("runs") and old.get("vo2max") == block.get("vo2max"):
+        if old.get("nights") == block["nights"] and old.get("runs") == block.get("runs") and old.get("vo2max") == block.get("vo2max") \
+                and old.get("planned") == block.get("planned"):
             notes.append("garmin sync time updated")
         out["garmin"] = block
     return out, notes
@@ -453,6 +477,7 @@ def main(argv=None):
                              it.get("sportTypeKey") or it.get("activityTypeKey"), it.get("title"))
         plans, covered = planned_runs(cal)
         db = read_db(args.data_dir, today)
+        db["planned"] = upcoming(planned_list(cal), today)
 
         final = save_to_hub(Hub(url, token), today, plans, covered, db, args.dry_run)
     except Exception as e:  # noqa: BLE001  log and fail the task

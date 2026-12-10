@@ -102,6 +102,10 @@ a{color:var(--gold);text-decoration:none}
 .sheet{background:var(--card);border:1px solid var(--border2);border-bottom:none;border-radius:18px 18px 0 0;width:100%;max-width:480px;max-height:88vh;overflow-y:auto;padding:20px 20px calc(env(safe-area-inset-bottom,0px) + 24px);display:flex;flex-direction:column;gap:14px}
 .sheet h2{font-family:var(--head);font-size:24px;font-weight:800;letter-spacing:-.01em}
 .pick{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:12px;color:var(--text)}
+.pick.on{background:rgba(197,145,0,.14);border-color:var(--gold)}
+.rl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--border);padding:8px 0;color:var(--text);font-size:13px}
+.rl:last-child{border-bottom:none}
+.rl .d{color:var(--muted);min-width:64px;display:inline-block}
 .toast{position:fixed;left:50%;bottom:calc(var(--tab) + env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-50%);background:var(--card2);border:1px solid var(--border2);border-radius:20px;padding:9px 16px;font-size:12px;z-index:90;color:var(--text)}
 .icon-btn{background:none;border:1px solid var(--border2);border-radius:20px;color:var(--soft);font-size:11px;padding:5px 10px}
 
@@ -449,6 +453,20 @@ function durationText(day){
   if(day.type === 'run') return '~' + n0(day.run.mins) + ' min';
   if(day.type === 'sp') return '~' + n0(day.sp.mins) + ' min';
   return '';
+}
+/* upcoming runs: the garmin job writes every planned run for the next 14 days to garmin.planned;
+   until it has, fall back to the days it planned */
+function kmText(km){ km = +km || 0; return km.toFixed(km % 1 ? 1 : 0) + 'km'; }
+function runText(r){ return kmText(r.km) + (r.label ? ' ' + r.label : ''); }
+function shortName(name){ var m = /^\s*([A-Za-z]+\d*\s*\d+)\s*\|/.exec(name || ''); return m ? m[1] : ''; }
+function plannedRuns(){
+  var s0 = todayStr(), g = D.garmin || {};
+  if(g.planned) return g.planned.filter(function(r){ return r.d >= s0; });
+  return Object.keys(D.days).sort().filter(function(k){ var x = D.days[k]; return k >= s0 && x.source === 'garmin' && x.type === 'run' && x.run && !x.actual; })
+    .map(function(k){ var r = D.days[k].run; return {d:k, km:r.km, mins:r.mins, label:r.label || '', name:''}; });
+}
+function plannedFor(s, km){
+  return ((D.garmin || {}).planned || []).filter(function(r){ return r.d === s && (km == null || Math.abs(r.km - km) < 0.05); })[0] || null;
 }
 /* fuelling rules from the running coach (dec 2026) — mirrored in garmin-job/hub_garmin.py fuel_plan() */
 var HARD_RE = /(fartlek|tempo|threshold|interval|hmp|hm pace|race)/i;
@@ -909,6 +927,8 @@ function viewToday(){
     + '<div class="soft" style="font-size:12px">running ' + (+kmDone.toFixed(1)) + ' / ' + (+km.toFixed(1)) + 'km' + (nextRun ? ' · next: ' + shortDay(nextRun).split(' ')[0] + ' ' + sessionText(getDay(nextRun)) : '') + '</div>'
     + '<div class="bar" style="margin-top:8px"><div style="width:' + (km ? Math.min(100, kmDone / km * 100) : 0) + '%;background:var(--gold)"></div></div></div>';
 
+  h += runsCard(s);
+
   /* tomorrow */
   var ts = ymd(addDays(parse(s), 1)), td = getDay(ts);
   h += '<div class="card ' + typeClass(td) + '"><div class="lbl">tomorrow · ' + shortDay(ts) + '</div>'
@@ -923,6 +943,35 @@ function viewToday(){
       : '<div class="soft" style="font-size:13px;margin-top:8px">nothing here · add them in settings</div>') + '</div>';
   h += calendarCard(s) + '</div>';
   if(DESK.matches) h += trendsSection(s);
+  return h + '</div>';
+}
+
+/* upcoming (the hub's plan, next 14 days) and done (garmin) */
+function runsCard(s){
+  var up = [], i, h = '';
+  for(i = 0; i < 14; i++){
+    var ds = ymd(addDays(parse(s), i)), dd = getDay(ds);
+    if(dd && dd.type === 'run' && dd.run && !dd.actual) up.push(ds);
+  }
+  var g = D.garmin || {}, done = (g.runs || []).slice().sort(function(a, b){ return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+  if(!g.runs){
+    done = Object.keys(D.days).filter(function(k){ return k <= s && D.days[k].actual; }).sort().reverse()
+      .map(function(k){ return {d:k, km:D.days[k].actual.km, mins:D.days[k].actual.mins}; });
+  }
+  done = done.slice(0, 5);
+  h += '<div class="card"><div class="lbl">coming up · next 2 weeks</div>';
+  h += up.length ? up.map(function(ds){
+      var dd = getDay(ds), p = plannedFor(ds, +dd.run.km), nm = shortName(dd.run.name || (p ? p.name : ''));
+      return '<button class="rl" data-act="editday" data-day="' + ds + '"><span><span class="d">' + (ds === s ? 'today' : shortDay(ds)) + '</span>' + esc(sessionText(dd)) + '</span>'
+        + '<span class="small">' + (nm ? esc(nm) + ' · ' : '') + esc(durationText(dd)) + (dd.source === 'manual' ? ' · by hand' : '') + '</span></button>';
+    }).join('')
+    : '<div class="soft" style="font-size:13px">no runs planned yet · they arrive from your garmin calendar every hour</div>';
+  h += '<div class="lbl" style="margin-top:16px">done</div>';
+  h += done.length ? done.map(function(r){
+      return '<div class="rl"><span><span class="d">' + shortDay(r.d) + '</span><span style="color:var(--green)">✓</span> ' + kmText(Math.round(r.km * 10) / 10) + '</span>'
+        + '<span class="small">' + n0(r.mins) + ' min · ' + paceText(r.mins, r.km) + '/km</span></div>';
+    }).join('')
+    : '<div class="soft" style="font-size:13px">no runs synced yet</div>';
   return h + '</div>';
 }
 
@@ -1008,11 +1057,26 @@ function renderSheet(){
 }
 function sheetEditDay(d){
   var s = d.day, day = getDay(s) || {}, ty = d.type !== undefined ? d.type : (day.type || null);
-  var run = day.run || {km:'', mins:'', label:'easy'}, sp = day.sp || {session:nextSpSession(s), mins:20, note:'post-op w1'};
+  var run = d.pick || day.run || {km:'', mins:'', label:'easy'}, sp = day.sp || {session:nextSpSession(s), mins:20, note:'post-op w1'};
   var h = '<div class="row"><h2>' + shortDay(s) + '</h2><button class="x" data-act="close" aria-label="close">×</button></div>'
     + '<div class="seg" style="grid-template-columns:repeat(4,minmax(0,1fr))">'
     + [['run','run'],['sp','S&P'],['rest','rest'],['', 'clear']].map(function(x){ return '<button data-act="dtype" data-v="' + x[0] + '" class="' + ((ty || '') === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>';
   if(ty === 'run'){
+    var plan = plannedRuns();
+    h += '<div class="field">from your plan' + (plan.length
+      ? plan.map(function(r, i){
+          var on = d.pick && d.pick.d === r.d && d.pick.name === r.name && +d.pick.km === +r.km, nm = shortName(r.name);
+          return '<button class="pick' + (on ? ' on' : '') + '" data-act="dpick" data-v="' + i + '"><div><div style="font-size:14px">' + (r.d === s ? 'this day' : shortDay(r.d)) + ' · ' + esc(runText(r)) + '</div>'
+            + '<div class="small">' + (nm ? esc(nm) + ' · ' : '') + '~' + n0(r.mins) + ' min' + (r.d !== s ? ' · moves it here' : '') + '</div></div>'
+            + '<span style="color:var(--gold);font-size:18px">' + (on ? '✓' : '+') + '</span></button>';
+        }).join('')
+      : '<div class="small">no upcoming runs from garmin yet · type one below</div>') + '</div>';
+    if(d.pick && d.pick.d !== s){
+      var was = getDay(d.pick.d), there = was && was.type === 'run' && was.run && !was.actual && Math.abs(+was.run.km - +d.pick.km) < 0.05;
+      h += '<div class="small" style="color:var(--teal)">' + (there
+        ? 'saving moves this run from ' + shortDay(d.pick.d) + ' to ' + shortDay(s) + ' · ' + shortDay(d.pick.d) + ' gets ' + (day.type ? 'this day\'s ' + esc(sessionText(day)) : 'nothing planned')
+        : 'copies this run to ' + shortDay(s) + ' (' + shortDay(d.pick.d) + ' has something else now)') + ' · your watch keeps garmin\'s date</div>';
+    }
     h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="field">distance (km)<input id="ed-km" type="number" inputmode="decimal" step="0.1" value="' + esc(run.km) + '"></label>'
       + '<label class="field">minutes<input id="ed-mins" type="number" inputmode="numeric" value="' + esc(run.mins) + '" placeholder="auto"></label></div>'
       + '<label class="field">type<input id="ed-label" type="text" value="' + esc(run.label || '') + '" placeholder="easy, long, fartlek…"></label>'
@@ -1026,7 +1090,7 @@ function sheetEditDay(d){
       + '<div class="field">minutes<div class="seg" style="grid-template-columns:repeat(5,minmax(0,1fr))">' + SP_MINS.map(function(m){ return '<button data-act="dmins" data-v="' + m + '" class="' + (+sp.mins === m ? 'on' : '') + '">' + m + '</button>'; }).join('') + '</div></div>'
       + '<label class="field">note<input id="ed-note" type="text" value="' + esc(sp.note || '') + '" placeholder="post-op w1"></label>';
   }
-  if(ty){
+  if(ty && !(ty === 'run' && d.pick && d.pick.d !== s)){
     var ws = monday(parse(s)), opts = '<option value="">keep on ' + shortDay(s) + '</option>';
     for(var i = 0; i < 7; i++){ var o = ymd(addDays(ws, i)); if(o !== s) opts += '<option value="' + o + '">swap with ' + shortDay(o) + ' (' + esc(sessionText(getDay(o))) + ')</option>'; }
     h += '<label class="field">move<select id="ed-move">' + opts + '</select></label>';
@@ -1141,6 +1205,12 @@ var ACT = {
   dtype: function(el){ UI.sheet.data.type = el.getAttribute('data-v') || null; if(UI.sheet.data.type === 'sp') UI.sheet.data.sp = null; renderSheet(); },
   dsess: function(el){ captureSp(); var v = el.getAttribute('data-v'), e = UI.sheet.data.spEdit; if(v === 'rehab' && /^post-op/.test(e.note || '')) e.note = ''; if(v !== 'rehab' && e.session === 'rehab' && !e.note) e.note = 'post-op w1'; e.session = v; applySpEdit(); },
   dmins: function(el){ captureSp(); UI.sheet.data.spEdit.mins = +el.getAttribute('data-v'); applySpEdit(); },
+  dpick: function(el){
+    var r = plannedRuns()[+el.getAttribute('data-v')]; if(!r) return;
+    var d = UI.sheet.data, same = d.pick && d.pick.d === r.d && d.pick.name === r.name && +d.pick.km === +r.km;
+    d.pick = same ? null : {d:r.d, km:r.km, mins:r.mins, label:r.label || '', name:r.name || ''};
+    delete d.hard; renderSheet();
+  },
   dhard: function(el){
     var keep = ['ed-km','ed-mins','ed-label','ed-move'].map(val);
     UI.sheet.data.hard = el.getAttribute('data-v') === '1'; renderSheet();
@@ -1148,20 +1218,32 @@ var ACT = {
   },
   saveday: function(el){
     var s = el.getAttribute('data-day'), ty = UI.sheet.data.type, mvTo = val('ed-move');
-    var before = {}; [s, mvTo].forEach(function(k){ if(k) before[k] = clone(D.days[k]); });
-    var day = ensureDay(s);
+    var pick = ty === 'run' && UI.sheet.data.pick && UI.sheet.data.pick.d !== s ? UI.sheet.data.pick : null;
+    var before = {}; [s, mvTo, pick && pick.d].forEach(function(k){ if(k) before[k] = clone(D.days[k]); });
+    var day = ensureDay(s), prev = {type:day.type || null, run:clone(day.run) || null, sp:clone(day.sp) || null};
     if(ty === 'run'){
       var km = numv('ed-km'); if(!km || km <= 0){ toast('add a distance'); return; }
       var mins = numv('ed-mins'); if(!mins) mins = runMinsDefault(km);
       var hard = UI.sheet.data.hard !== undefined ? UI.sheet.data.hard : (day.run && day.run.hard != null ? day.run.hard : undefined);
       day.type = 'run'; day.run = {km:Math.round(km * 10) / 10, mins:Math.round(mins), label:tidyName(val('ed-label') || '')}; day.sp = null;
       if(hard !== undefined && hard !== HARD_RE.test(day.run.label)) day.run.hard = hard;
+      var pk = UI.sheet.data.pick;
+      if(pk && pk.name && Math.abs(+pk.km - day.run.km) < 0.05) day.run.name = pk.name;   // keeps the coach's RTR name
     } else if(ty === 'sp'){
       var sp = currentSp(); sp.note = tidyName(val('ed-note') || '');
       day.type = 'sp'; day.sp = sp; day.run = null;
     } else if(ty === 'rest'){ day.type = 'rest'; day.run = null; day.sp = null; }
     else { day.type = null; day.run = null; day.sp = null; }
     day.source = 'manual'; delete day.actual;
+    var from = null;
+    if(pick){
+      /* picked a run planned for another day: it moves here and that day takes what this day had */
+      var src = getDay(pick.d);
+      if(src && src.type === 'run' && src.run && Math.abs(+src.run.km - +pick.km) < 0.05 && !src.actual){
+        src.type = prev.type; src.run = prev.run; src.sp = prev.sp; src.source = 'manual';
+        syncHbcd(src); from = pick.d;
+      }
+    }
     var mv = val('ed-move');
     if(mv){
       var other = ensureDay(mv), keys = ['type','run','sp','source','actual'], tmp = {};
@@ -1171,12 +1253,12 @@ var ACT = {
     }
     syncHbcd(day);
     var clashes = [];
-    [s, mv].forEach(function(k){ if(!k) return; [k, ymd(addDays(parse(k), -1))].forEach(function(c){ var m = spClash(c); if(m && clashes.indexOf(shortDay(c) + ': ' + m) < 0) clashes.push(shortDay(c) + ': ' + m); }); });
+    [s, mv, from].forEach(function(k){ if(!k) return; [k, ymd(addDays(parse(k), -1))].forEach(function(c){ var m = spClash(c); if(m && clashes.indexOf(shortDay(c) + ': ' + m) < 0) clashes.push(shortDay(c) + ': ' + m); }); });
     if(clashes.length && !confirm('heads up from the running coach rules:\n\n' + clashes.join('\n') + '\n\nsave anyway?')){
       Object.keys(before).forEach(function(k){ if(before[k] === undefined) delete D.days[k]; else D.days[k] = before[k]; });
       return;
     }
-    persist(); closeSheet(); render(); toast(mv ? 'swapped with ' + shortDay(mv) : 'saved');
+    persist(); closeSheet(); render(); toast(mv ? 'swapped with ' + shortDay(mv) : from ? 'moved from ' + shortDay(from) : 'saved');
   },
   picker: function(el){ openSheet('picker', {day:el.getAttribute('data-day'), slot:el.getAttribute('data-slot'), q:'', all:false}); },
   pkall: function(el){ UI.sheet.data.all = el.getAttribute('data-v') === '1'; UI.sheet.data.q = val('pk-q'); renderSheet(); },

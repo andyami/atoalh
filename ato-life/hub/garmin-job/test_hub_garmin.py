@@ -190,5 +190,35 @@ class CoachRules(unittest.TestCase):
         self.assertEqual(runs["2026-12-09"], {"km": 7.0, "mins": 42, "label": "easy"})
 
 
+class PlannedList(unittest.TestCase):
+    CAL = {"months": {"2026-12": {"calendarItems": [
+        {"itemType": "workout", "sportTypeKey": "running", "date": "2026-12-12",
+         "title": "RTR09 02 | 14km long | ~85 min", "distance": 14000},
+        {"itemType": "workout", "sportTypeKey": "running", "date": "2026-12-09",
+         "title": "RTR09 01 | 7km easy | ~42 min", "distance": 7000},
+        {"itemType": "workout", "sportTypeKey": "running", "date": "2026-12-09", "title": "shakeout", "distance": 3000},
+        {"itemType": "workout", "sportTypeKey": "running", "date": "2026-12-01", "title": "old", "distance": 5000},
+        {"itemType": "workout", "sportTypeKey": "running", "date": "2026-12-30", "title": "far off", "distance": 5000},
+        {"itemType": "workout", "sportTypeKey": "strength_training", "date": "2026-12-10", "title": "S&P"}]}}, "workouts": {}}
+
+    def test_lists_every_run_with_its_name_in_the_window(self):
+        got = hg.upcoming(hg.planned_list(self.CAL), TODAY)
+        self.assertEqual([(r["d"], r["name"]) for r in got],
+                         [("2026-12-09", "RTR09 01 | 7km easy | ~42 min"), ("2026-12-09", "shakeout"),
+                          ("2026-12-12", "RTR09 02 | 14km long | ~85 min")])
+        self.assertEqual(got[0], {"d": "2026-12-09", "km": 7.0, "mins": 42, "label": "easy",
+                                  "name": "RTR09 01 | 7km easy | ~42 min"})
+
+    def test_written_to_the_garmin_block_only_when_given(self):
+        d = db()
+        out, _ = hg.apply_garmin(hub(), TODAY, {}, set(), d)
+        self.assertNotIn("planned", out["garmin"])
+        d["planned"] = hg.upcoming(hg.planned_list(self.CAL), TODAY)
+        out, notes = hg.apply_garmin(out, TODAY, {}, set(), d)
+        self.assertEqual(len(out["garmin"]["planned"]), 3)
+        self.assertIn("upcoming runs list updated", notes)
+        self.assertNotIn("garmin sync time updated", notes)
+
+
 if __name__ == "__main__":
     unittest.main()
