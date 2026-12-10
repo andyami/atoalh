@@ -13,8 +13,8 @@ Andy's personal day / week dashboard. Replaces the E&N tool, the exercise planne
 
 ## Screens
 
-1. **today** — greeting, today's session card (open session / move or swap), fuel left (kcal + protein / carbs / fat), meals for the day with ticks, readiness (phase 2), run window weather (phase 3), this week strip, tomorrow card with HBCD, calendar (phase 3), health to-dos. On desktop (768px+) a "your trends" section follows with Garmin stats and charts.
-2. **week** — Mon–Sun cards with session, targets, HBCD chips and meals; tap a day to edit (type, distance, minutes, label, S&P session); fill week defaults; weekends marked plan only.
+1. **today** — greeting, today's session card (open session / move or swap), fuel left (kcal + protein / carbs / fat), meals for the day with ticks, readiness (phase 2), run window weather (phase 3), this week strip, runs list (coming up in the next 2 weeks from the hub's plan, with the coach's RTR name, and the last 5 done from Garmin), tomorrow card with HBCD, calendar (phase 3), health to-dos. On desktop (768px+) a "your trends" section follows with Garmin stats and charts.
+2. **week** — Mon–Sun cards with session, targets, HBCD chips and meals; tap a day to edit (type, distance, minutes, label, S&P session; for a run, pick from your plan: the upcoming Garmin runs in `garmin.planned`. Picking a run planned for another day moves it here and that day takes what this day had; both become `manual`, and the watch keeps Garmin's date); fill week defaults; weekends marked plan only.
 3. **food** — pick a day; per slot (breakfast, dinner, tea, snack) choose foods and tick them eaten; quick add (name, section, kcal / P / C / F, just this once or save to my foods); manage my foods.
 4. **settings** — weight, rest-day kcal, protein, fat, default breakfast, tracked days, health to-dos, backup export / import.
 
@@ -89,7 +89,7 @@ From the running coach, dec 2026. `fuelPlan()` in index.html and `fuel_plan()` i
             source: 'seed'|'mealprep'|'custom', hidden? }],
   days: { 'YYYY-MM-DD': {
     type: 'run'|'sp'|'rest',
-    run: { km, mins, label },            // label e.g. 'easy', 'long', 'fartlek'
+    run: { km, mins, label, name? },     // label e.g. 'easy', 'long', 'fartlek'; name = coach's workout name when picked from the plan
     sp:  { session: 'A'|'B', mins, note },
     source: 'manual'|'garmin',
     items: [{ id, foodId?, name?, slot, kcal?, p?, c?, f?, qty: 1, eaten: false, auto?: 'hbcd-before'|'hbcd-after' }],
@@ -98,6 +98,7 @@ From the running coach, dec 2026. `fuelPlan()` in index.html and `fuel_plan()` i
   garmin?: { syncedAt,                   // written only by the mini PC job (garmin-job/)
              nights: { 'YYYY-MM-DD': { sleepH, sleepScore, rhr, bbWake, hrv, hrvStatus, readiness } },  // last 28
              runs: [ { d, km, mins, hr, te } ],  // last 84 days
+             planned: [ { d, km, mins, label, name } ],  // every planned Garmin run, next 14 days (picker + list)
              vo2max }
 }
 ```

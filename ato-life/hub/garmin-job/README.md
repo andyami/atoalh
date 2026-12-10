@@ -14,6 +14,8 @@ What it writes, and nothing else:
 - **`days[date].actual`** `{km, mins}` from finished runs, last 7 days. A run on an unplanned
   day adds a garmin run day; on a rest or S&P day only `actual` is set.
 - **`garmin`** `{syncedAt, nights: {date: {sleepH, sleepScore, bbWake, hrv, hrvStatus, readiness}}}`, last 7 nights.
+  Also `garmin.planned`: every planned run in the next 14 days `{d, km, mins, label, name}`,
+  even on days planned by hand, for the hub's "from your plan" picker and runs list.
 
 Then it puts the hub's planned sessions for the next 14 days on the **ATO | Health & Fitness**
 Google Calendar (the family home page's exercise line): one all-day, free event per run or S&P
