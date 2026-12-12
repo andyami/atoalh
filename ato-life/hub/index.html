@@ -116,6 +116,12 @@ a{color:var(--gold);text-decoration:none}
 .wx .h.best{border-color:var(--gold);background:rgba(197,145,0,.1);color:var(--text)}
 .wx .h .num{font-size:15px;color:var(--text);margin:2px 0}
 /* calendar */
+.rem-h{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;border-top:1px solid var(--border);padding:10px 0 6px;margin-top:8px;font-size:13px;color:var(--text);text-align:left;cursor:pointer}
+.rem-h:first-of-type{border-top:0;margin-top:4px}
+.rem{display:flex;gap:10px;align-items:baseline;margin-top:7px;font-size:13px}
+.rem .dot{width:7px;height:7px;border-radius:50%;border:1px solid var(--border2);flex-shrink:0;transform:translateY(-1px)}
+.rem .nm{flex:1;min-width:0}
+.rem .due{font-size:11px;flex-shrink:0;padding-left:8px}
 .ev{display:flex;gap:10px;align-items:baseline;margin-top:8px;font-size:13px}
 .ev .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;transform:translateY(-1px)}
 .ev .tm{width:48px;flex-shrink:0;font-size:11px;color:var(--muted)}
@@ -386,7 +392,7 @@ function connectSync(url, token, device){
     sync.base = null; writeJSON(BASE_KEY, null);
     sync.meta = {rev:remote.data ? -1 : 0, dirty:true}; saveMeta();
     return reconcile(remote, 0);
-  }).then(function(){ sync.inflight = false; setSync('ok'); closeSheet(); render(); toast('sync connected'); },
+  }).then(function(){ sync.inflight = false; setSync('ok'); closeSheet(); render(); toast('sync connected'); remindersRefresh(); },
           function(e){
             sync.inflight = false; syncFail(e);
             var msg = sync.state === 'error' ? sync.msg : 'couldn\'t reach the worker · check the address';
@@ -736,6 +742,72 @@ function runWindowCard(s){
   return h + '</div></div>';
 }
 
+/* ───────────── apple reminders (the "hub reminders" iPhone Shortcut posts them to the worker) ───────────── */
+var REM_LS = 'atoHub_rem';
+var REM = readJSON(REM_LS), REM_UI = {err:false, open:{}};
+var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+var REM_SHORTCUT = 'shortcuts://run-shortcut?name=' + encodeURIComponent('hub reminders');
+function remindersRefresh(){
+  if(!sync.cfg) return;
+  fetch(sync.cfg.url.replace(/\/+$/, '') + '/reminders', {cache:'no-store', headers:{'Authorization':'Bearer ' + sync.cfg.token}})
+    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(j){
+      var changed = !REM || REM.updatedAt !== j.updatedAt || REM_UI.err;
+      REM = j; REM_UI.err = false; writeJSON(REM_LS, j);
+      if(changed && !UI.sheet) keepQa(render);
+    }, function(){ if(!REM_UI.err){ REM_UI.err = true; if(!UI.sheet) keepQa(render); } });
+}
+function remWhen(due){
+  // the shortcut sends ISO 8601 ("2026-12-12T17:00:00Z") or a bare date; returns {t, day, time}
+  if(!due) return null;
+  var t = /^\d{4}-\d{2}-\d{2}$/.test(due) ? parse(due) : new Date(Date.parse(String(due).replace(/(\.\d{3})\d+/, '$1')));
+  if(isNaN(t)) return null;
+  var hm = t.getHours() || t.getMinutes() ? pad(t.getHours()) + ':' + pad(t.getMinutes()) : '';
+  return {t:t, day:ymd(t), time:hm};
+}
+function remDueText(w, s){
+  if(!w) return null;
+  var ts = ymd(addDays(parse(s), 1)), over = w.day < s || (w.day === s && w.time && w.t < new Date());
+  var d = w.day === s ? 'today' : w.day === ts ? 'tomorrow' : shortDay(w.day).toLowerCase();
+  return {text:(over ? 'overdue · ' : '') + d + (w.time ? ' ' + w.time : ''), col: over ? 'var(--red)' : w.day === s ? 'var(--amber)' : 'var(--muted)'};
+}
+function remLists(){
+  var all = (REM && REM.lists) || [], want = D.settings.remindersLists || [];
+  if(!want.length) return all;
+  var out = [];
+  want.forEach(function(n){
+    var m = all.filter(function(l){ return l.name.toLowerCase() === String(n).trim().toLowerCase(); })[0];
+    out.push(m || {name:n, items:[], missing:true});
+  });
+  return out;
+}
+function remindersCard(s){
+  if(!sync.cfg) return '';    // reminders come through the sync worker
+  var h = '<div class="card"><div class="row"><div class="lbl" style="margin:0">reminders</div>'
+    + (IOS ? '<a class="icon-btn" href="' + REM_SHORTCUT + '">refresh</a>' : '') + '</div>';
+  if(!REM || !REM.updatedAt){
+    return h + '<div class="soft" style="font-size:13px;margin-top:8px">' + (REM_UI.err ? 'reminders unavailable right now' : 'nothing yet · run the hub reminders shortcut on your iPhone') + '</div></div>';
+  }
+  remLists().forEach(function(l, i){
+    var items = l.items.map(function(it, k){ return {it:it, w:remWhen(it.due), k:k}; });
+    items.sort(function(a, b){ return a.w && b.w ? a.w.t - b.w.t : a.w ? -1 : b.w ? 1 : a.k - b.k; });
+    var open = i === 0 ? REM_UI.open[l.name] !== false : !!REM_UI.open[l.name];
+    var over = items.filter(function(x){ var d = remDueText(x.w, s); return d && d.col === 'var(--red)'; }).length;
+    h += '<button class="rem-h" data-act="remlist" data-v="' + attr(l.name) + '" data-first="' + (i === 0 ? 1 : 0) + '">'
+      + '<span>' + esc(l.name.toLowerCase()) + '</span><span class="small">' + (over ? '<span style="color:var(--red)">' + over + ' overdue</span> · ' : '') + l.items.length + ' ' + (open ? '▾' : '▸') + '</span></button>';
+    if(!open) return;
+    if(l.missing){ h += '<div class="small" style="margin:4px 0 2px">the shortcut didn\'t send this list · check the name in settings</div>'; return; }
+    if(!items.length){ h += '<div class="small" style="color:var(--green);margin:4px 0 2px">✓ all done</div>'; return; }
+    items.forEach(function(x){
+      var d = remDueText(x.w, s);
+      h += '<div class="rem"><span class="dot"></span><span class="nm">' + esc(x.it.title) + '</span>' + (d ? '<span class="due" style="color:' + d.col + '">' + esc(d.text) + '</span>' : '') + '</div>';
+    });
+  });
+  var age = Date.now() - (garminTime(REM.updatedAt) || 0), stale = age > 12 * 3600000;
+  return h + '<div class="small" style="margin-top:12px' + (stale ? ';color:var(--amber)' : '') + '">from apple reminders · updated ' + agoText(age)
+    + (stale ? ' · run the shortcut on your iPhone' : '') + (REM_UI.err ? ' · offline' : '') + ' · tick them off in reminders</div></div>';
+}
+
 /* ───────────── desktop: garmin trends (inline svg, single axis each) ───────────── */
 var CH = {gold:'#C59100', blue:'#4a9eff', sleep:'#8fbfff', bb:'#20a98a', rd:'#9278ee', amber:'#f0b429'};
 function niceMax(v){ if(!(v > 0)) return 1; var p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
@@ -906,6 +978,7 @@ function viewToday(){
     + (day && day.type === 'sp' ? '<a class="btn blue" href="../srsandp/index.html">open session</a>' : '')
     + '<button class="btn" data-act="editday" data-day="' + s + '">' + (day && day.type ? 'move or swap' : 'plan today') + '</button></div></div>';
 
+  h += remindersCard(s);
   h += runWindowCard(s);
   h += fuelCard(s, day);
   h += mealsCard(s, true);
@@ -1133,6 +1206,7 @@ function sheetSettings(){
     + s.todos.map(function(t){ return '<div class="row"><span style="font-size:13px">' + esc(t.text) + '</span><button class="x" data-act="rmtodo" data-id="' + t.id + '" aria-label="delete">×</button></div>'; }).join('')
     + '<div style="display:flex;gap:8px"><input id="st-todo" type="text" placeholder="add a to-do" style="flex:1;background:var(--card2);border:1px solid var(--border2);border-radius:9px;padding:11px 12px;font-size:16px"><button class="btn" style="width:auto;padding:0 16px" data-act="addtodo">add</button></div>'
     + sheetSyncSection()
+    + sheetRemindersSection()
     + '<div class="lbl" style="margin:8px 0 0">backup</div>'
     + '<div class="small">everything is saved on this device for now. export a backup before switching phones or clearing safari.</div>'
     + '<div class="btns"><button class="btn" data-act="export">export</button><label class="btn" style="cursor:pointer">import<input id="st-import" type="file" accept="application/json" style="display:none"></label></div>'
@@ -1152,6 +1226,15 @@ function sheetSyncSection(){
     + '<button class="btn" data-act="genkey">generate a new key (first device only)</button>'
     + '<label class="field">device name<input id="sy-dev" type="text" placeholder="phone or mini pc" autocomplete="off"></label>'
     + '<button class="btn pri" data-act="connect">connect</button>';
+}
+function sheetRemindersSection(){
+  if(!sync.cfg) return '';
+  var sent = ((REM && REM.lists) || []).map(function(l){ return l.name; });
+  return '<div class="lbl" style="margin:8px 0 0">reminders</div>'
+    + '<div class="small">lists to show on today, in order, separated by commas. the first one is open, the rest fold away. leave blank to show every list the shortcut sends.</div>'
+    + '<label class="field">lists<input id="st-rem" type="text" value="' + attr((D.settings.remindersLists || []).join(', ')) + '" placeholder="e.g. today & tomorrow, joint" autocomplete="off"></label>'
+    + '<div class="small">' + (sent.length ? 'the shortcut sends: ' + esc(sent.join(', ')) : 'nothing sent yet · run the hub reminders shortcut') + '</div>'
+    + '<button class="btn" data-act="saveremlists">save lists</button>';
 }
 function sheetMyFoods(){
   var h = '<div class="row"><h2>my foods</h2><button class="x" data-act="close" aria-label="close">×</button></div>';
@@ -1297,6 +1380,16 @@ var ACT = {
   todo: function(el){ D.settings.todos.forEach(function(t){ if(t.id === el.getAttribute('data-id')) t.done = !t.done; }); persist(); render(); },
   addtodo: function(){ var t = (val('st-todo') || '').trim(); if(!t) return; D.settings.todos.push({id:uid('t'), text:tidyName(t), done:false}); persist(); renderSheet(); render(); },
   rmtodo: function(el){ D.settings.todos = D.settings.todos.filter(function(t){ return t.id !== el.getAttribute('data-id'); }); persist(); render(); },
+  remlist: function(el){
+    var n = el.getAttribute('data-v'), first = el.getAttribute('data-first') === '1';
+    var open = first ? REM_UI.open[n] !== false : !!REM_UI.open[n];
+    REM_UI.open[n] = !open; render();
+  },
+  saveremlists: function(){
+    var v = val('st-rem').split(',').map(function(x){ return x.trim(); }).filter(Boolean);
+    if(v.length) D.settings.remindersLists = v; else delete D.settings.remindersLists;
+    persist(); closeSheet(); render(); toast('reminder lists saved');
+  },
   savesettings: function(){
     var s = D.settings, w = numv('st-weight'), r = numv('st-rest'), p = numv('st-p'), f = numv('st-f');
     if(w && w > 30 && w < 200) s.weightKg = w;
@@ -1397,8 +1490,10 @@ document.addEventListener('visibilitychange', function(){
   if(document.hidden){ if(sync.cfg && sync.meta.dirty){ clearTimeout(sync.timer); syncNow(); } return; }
   if(!UI.sheet) render();
   syncNow();
+  remindersRefresh();
 });
 setInterval(function(){ if(!document.hidden && !sync.inflight) syncNow(); }, 60000);
+setInterval(function(){ if(!document.hidden) remindersRefresh(); }, 5 * 60000);
 
 setInterval(function(){ if(!document.hidden) liveRefresh(); }, 15 * 60000);
 
@@ -1411,6 +1506,7 @@ if((D.settings.fuelRule || 1) < 2){
 render();
 syncNow();
 liveRefresh();
+remindersRefresh();
 </script>
 </body>
 </html>

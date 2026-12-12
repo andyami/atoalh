@@ -115,6 +115,15 @@ Each device keeps a local copy in localStorage (`atoHub_v1`) and works offline.
 - KV free plan: 1,000 writes and 100,000 reads a day — a busy day is well under 100 writes.
 - **Anything else that writes (the mini PC Garmin job) must follow the same rule:** GET, change only its own fields (e.g. `days[date].run` when `source` is `garmin`, `days[date].actual`, a top-level `garmin` block for readiness), PUT with `baseRev`, and on 409 re-apply its change to the returned data and retry.
 
+## Apple reminders (built, dec 2026)
+
+Andy keeps Apple Reminders (lists: today & tomorrow, future, eventually, plus joint lists shared with Ami). Apple has no web API, so an iPhone Shortcut, **hub reminders**, pushes them.
+
+- The Shortcut finds every open reminder and posts one line per reminder, `list || title || due` (due is ISO 8601 or empty), as JSON `{"text": …}` to `POST /reminders` on the sync Worker with the same sync key. It runs from personal automations (when Reminders is closed, plus a few times a day for Ami's changes to joint lists) and from the card's refresh button (`shortcuts://run-shortcut?name=hub%20reminders`, iPhone only).
+- The Worker parses the lines and keeps `{lists: [{name, items: [{title, due}]}], count, updatedAt}` under its own KV key `reminders`, apart from the hub data, so it never clashes with the phone or the mini PC. `GET /reminders` returns it. Nothing lands in the public repo.
+- The today screen shows a read-only **reminders** card under the session card (only on devices connected to sync). The first list is open and the rest fold away; items sort by due date, then undated. Due text: `overdue · …` red, today amber, later muted. The footer says when the Shortcut last ran and turns amber after 12 h. Ticking off happens in Reminders.
+- Which lists show, and their order, is `settings.remindersLists` (array of names, case-insensitive; missing = every list sent). The hub caches the last copy in `atoHub_rem` and refetches on open, on return to the app and every 5 min.
+
 ## Phases
 
 1. **hub, manual** — done: everything above, days picked by hand, backup export / import.
