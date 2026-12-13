@@ -156,17 +156,17 @@ mark{background:color-mix(in srgb,var(--acc) 35%,transparent);color:inherit;bord
 const CLIENT_ID    = '4224ec7d-8604-4ecb-99d0-f8c88e7723d6';
 const AUTHORITY    = 'https://login.microsoftonline.com/consumers';
 const SCOPES       = ['Files.Read'];
-const FILE_NAME    = 'BIFL 43 Crosshall Brow.xlsx';
-const DEFAULT_PATH = '/Documents/Life/First Home/43 Crosshall Brow/BIFL 43 Crosshall Brow.xlsx';
-const OLD_PATHS    = ['/Documents/Life/First Home/BIFL/BIFL 43 Crosshall Brow.xlsx'];
+const FILE_NAME    = 'FH Finances.xlsx';   /* the BIFL list moved into FH Finances in Dec 2026 */
+const DEFAULT_PATH = '/Documents/Life/Finances/FH Finances.xlsx';
+const OLD_PATHS    = [];
 /* copies kept as backups share the file name - never load one of these */
 const isBackup     = f => /\/(bin|backups?[^/]*|archive|old)(\/|$)/i.test(((f && f.parentReference && f.parentReference.path) || '').replace(/^\/drive\/root:/,''));
 const folderOf     = f => (((f && f.parentReference && f.parentReference.path) || '').split('/').pop() || '');
 const GRAPH        = 'https://graph.microsoft.com/v1.0';
-const LS_FILE_ID   = 'atoalh.bifl.fileId';
-const LS_PATH      = 'atoalh.bifl.filePath';
+const LS_FILE_ID   = 'atoalh.bifl2.fileId';
+const LS_PATH      = 'atoalh.bifl2.filePath';
 const LS_UI        = 'atoalh.bifl.ui';
-const LS_CACHE     = 'atoalh.bifl.cache';
+const LS_CACHE     = 'atoalh.bifl2.cache';
 const PRIOS        = ['Essential','Soon','Later','Optional'];
 const MON          = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
@@ -185,7 +185,7 @@ const ID_RE = /^[A-Z]{2,4}-\d{2,3}\b/;
 
 /* =========================================================================
    READ THE WORKBOOK
-   Purchased status is worked out here from the Purchased List itself,
+   Purchased status is worked out here from the Spending page itself (Complete? = Yes),
    so it's right even if Excel hasn't recalculated the Master List flags.
    ========================================================================= */
 function buildModel(wb){
@@ -201,17 +201,19 @@ function buildModel(wb){
              why:col('whyitsrecommended','why'), notes:col('notes'), wait:col('waitforhouse'), bought:col('purchased')};
   for (const k of ['id','room','item','model']) if (C[k] < 0) throw new Error(`Master List Is Missing The '${k}' Column`);
 
-  /* purchased item IDs from the Purchased List */
+  /* purchased item IDs: rows on the Spending page with Complete? = Yes.
+     A part-buy (Complete? blank) keeps the item on the list. */
   const bought = new Set();
-  const pl = wb.Sheets['Purchased List'];
+  const pl = wb.Sheets['Spending'];
   if (pl){
     const pr = XLSX.utils.sheet_to_json(pl, {header:1, raw:true, defval:null, blankrows:false});
-    const ph = pr.findIndex(r => r && r.some(c => norm(c) === 'itemid'));
-    const idc = ph >= 0 ? pr[ph].findIndex(c => norm(c) === 'itemid') : -1;
-    for (let i = ph + 1; i < pr.length; i++){
+    const ph = pr.findIndex(r => r && r.some(c => norm(c) === 'itempickfromlist'));
+    const H2 = ph >= 0 ? pr[ph].map(norm) : [];
+    const pc = H2.indexOf('itempickfromlist'), cc = H2.indexOf('complete');
+    for (let i = ph + 1; ph >= 0 && i < pr.length; i++){
       const r = pr[i] || [];
-      const a = txt(r[0]).match(ID_RE), b = idc >= 0 ? txt(r[idc]).match(ID_RE) : null;
-      if (a) bought.add(a[0]); if (b) bought.add(b[0]);
+      const a = txt(r[pc]).match(ID_RE);
+      if (a && /^y/i.test(txt(r[cc]))) bought.add(a[0]);
     }
   }
 
@@ -221,7 +223,6 @@ function buildModel(wb){
     const id = txt(r[C.id]); if (!ID_RE.test(id)) continue;
     const room = txt(r[C.room]) || 'Other';
     if (!roomOrder.includes(room)) roomOrder.push(room);
-    if (C.bought >= 0 && /^purchased$/i.test(txt(r[C.bought]))) bought.add(id);
     let it = map.get(id);
     if (!it){
       it = {id, room, cat:txt(r[C.cat]), name:txt(r[C.item]), prio:txt(r[C.prio]), wait:false, opts:[], order:map.size};
@@ -521,7 +522,7 @@ function showGate(kind, msg, err){
   let h = '';
   if (kind === 'loading') h = `<div class="spin"></div><p>${esc(msg)}</p>`;
   else if (kind === 'signin') h = `<h2>Connect To OneDrive</h2><p>Sign In With The Microsoft Account That Holds <b>${FILE_NAME}</b>. You'll Only Need To Do This Once On Each Phone.</p>${e}<button class="primary" data-act="signin">Sign In With Microsoft</button>${fileBtn}`;
-  else if (kind === 'notfound') h = `<h2>Can't Find The BIFL File</h2><p>Signed In As ${esc(account && account.username)}, But ${FILE_NAME} Isn't In The BIFL Folder. If It's Been Renamed Or Moved, Enter Where It Is Now:</p><input type="text" id="pathIn" placeholder="${DEFAULT_PATH}" value="${esc(localStorage.getItem(LS_PATH)||'')}"><button class="primary" data-act="path">Look Here</button><button class="secondary" data-act="retry">Try Search Again</button><br>${fileBtn}<br><button class="secondary" data-act="signout">Use A Different Microsoft Account</button>`;
+  else if (kind === 'notfound') h = `<h2>Can't Find FH Finances</h2><p>Signed In As ${esc(account && account.username)}, But ${FILE_NAME} Isn't In Documents › Life › Finances. If It's Been Renamed Or Moved, Enter Where It Is Now:</p><input type="text" id="pathIn" placeholder="${DEFAULT_PATH}" value="${esc(localStorage.getItem(LS_PATH)||'')}"><button class="primary" data-act="path">Look Here</button><button class="secondary" data-act="retry">Try Search Again</button><br>${fileBtn}<br><button class="secondary" data-act="signout">Use A Different Microsoft Account</button>`;
   else h = `<h2>Something Went Wrong</h2>${e}<button class="primary" data-act="retry">Try Again</button>${fileBtn}<br><button class="secondary" data-act="signout">Sign Out</button>`;
   $('gateBody').innerHTML = h;
 }

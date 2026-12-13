@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>ATOALH — House</title>
+<title>ATOALH — FH Finances</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -142,11 +142,77 @@ details.card[open] summary::before{content:'▾ '}
 @keyframes s{to{transform:rotate(360deg)}}
 .hide{display:none!important}
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.two,.two.wide{grid-template-columns:1fr}.help{grid-template-columns:1fr}}
+.kpis{grid-template-columns:repeat(7,minmax(0,1fr))}
+.in{background:#0f1210;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:4px 7px;font:inherit;font-size:12.5px;min-width:0}
+.in:focus{outline:none;border-color:var(--blue)}
+select.in{padding:4px 4px}
+input.in.money{width:86px;text-align:right}
+.it{display:grid;grid-template-columns:minmax(0,1fr) 112px 150px 92px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:12.5px}
+.it:first-of-type{border-top:0}
+.it .nm{min-width:0}
+.it .nm div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .nm small{display:block;color:var(--muted);font-size:10.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .amt{text-align:right}
+.it .amt small{display:block;font-size:10.5px;color:var(--muted)}
+.it.ch{box-shadow:inset 3px 0 0 var(--plan);padding-left:8px}
+.pri{font-size:10px;border-radius:5px;padding:1px 6px;margin-left:6px;white-space:nowrap;border:1px solid var(--dim);color:var(--muted)}
+.pri.Essential{border-color:#d46b6b;color:#e48a8a}.pri.Soon{border-color:var(--plan);color:var(--plan)}.pri.Optional{border-color:#5b8fd6;color:#8fb6ec}.pri.Later{border-color:var(--dim)}
+details.room{border-top:1px solid var(--line);padding:7px 0}
+details.room summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+details.room summary>span::before{content:'▸ ';color:var(--dim)}
+details.room[open] summary>span::before{content:'▾ '}
+details.room summary::-webkit-details-marker{display:none}
+details.room summary b{color:var(--text);font-weight:500}
+.sub2{font-size:11.5px;color:var(--muted);margin:12px 0 4px;display:flex;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:11.5px;color:var(--muted)}
+.chip b{color:var(--text);font-weight:500}
+.pj{display:grid;grid-template-columns:34px minmax(0,1fr) 92px 104px 26px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:12.5px}
+.pj:first-of-type{border-top:0}
+.pj.off .nm{opacity:.45}
+.pj .nm{min-width:0}
+.pj .nm div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pj .nm small{display:block;color:var(--muted);font-size:10.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pj.ch{box-shadow:inset 3px 0 0 var(--plan);padding-left:6px}
+.x{background:none;border:0;color:var(--dim);font-size:15px;line-height:1}
+.x:hover{color:var(--up)}
+.addp{display:grid;grid-template-columns:minmax(0,1fr) 110px 92px 104px auto;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.btn{background:none;border:1px solid var(--line);color:var(--text);border-radius:999px;padding:5px 12px;font-size:12px}
+.btn:hover{border-color:var(--blue)}
+.btn.pri2{background:var(--blue);border-color:var(--blue);color:#06121f;font-weight:500}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fld{background:var(--panel2);border-radius:12px;padding:8px 10px}
+.fld .l{font-size:11px;color:var(--muted)}
+.fld .v{font-size:17px;font-weight:500;margin-top:2px}
+.fld .n{font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+.fld input.in{width:100%;margin-top:4px;font-size:14px}
+.bal{display:grid;grid-template-columns:minmax(0,1fr) 100px 110px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:12.5px}
+.bal:first-of-type{border-top:0}
+.bal small{display:block;color:var(--muted);font-size:10.5px}
+#savebar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;background:#1b201c;border:1px solid color-mix(in srgb,var(--plan) 60%,#2c342d);border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:10px;align-items:center;font-size:12.5px;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:8;max-width:calc(100vw - 24px);flex-wrap:wrap}
+#savebar b{color:var(--plan);font-weight:500}
+#savebar .msg{color:var(--muted)}
+.okmsg{color:var(--down)}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){
+  body{padding:14px 12px 90px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .it{grid-template-columns:minmax(0,1fr) 132px;row-gap:6px}
+  .it .nm{grid-column:1;grid-row:1}.it .amt{grid-column:2;grid-row:1}
+  .it .whn{grid-column:1;grid-row:2;justify-self:start}.it .pl{grid-column:2;grid-row:2}
+  .pj{grid-template-columns:34px minmax(0,1fr) 86px 26px;row-gap:6px}
+  .pj .sw{grid-row:1;grid-column:1}.pj .nm{grid-row:1;grid-column:2}.pj input.in{grid-row:1;grid-column:3}.pj .x,.pj>span:last-child{grid-row:1;grid-column:4}
+  .pj .by{grid-row:2;grid-column:2 / span 2}
+  .addp{grid-template-columns:1fr 1fr}
+  .mbox{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .seg{display:flex;flex-wrap:wrap}.seg button{white-space:nowrap}
+  #wf{height:220px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><h1>House</h1><span class="sub" id="sub"></span><span class="spacer"></span><a class="back" href="../../menu/index.html">← Menu</a></div>
+  <div class="top"><h1>FH Finances</h1><span class="sub" id="sub"></span><span class="spacer"></span><a class="back" href="../../menu/index.html">← Menu</a></div>
 
   <div class="gate" id="gate">
     <div id="gateBody"></div>
@@ -157,20 +223,28 @@ details.card[open] summary::before{content:'▾ '}
     <div id="warns"></div>
     <div class="kpis" id="kpis"></div>
 
-    <div class="card"><h2><span>From Savings To Spare Money</span><span>What We'll Have By Completion, Then Each Cost And Plan Taken Off</span></h2><div id="wf"></div>
-      <div class="legend"><span><i style="background:#2d6fbf"></i>Money We Have</span><span><i style="background:var(--up)"></i>Buying Costs & Spending</span><span><i style="background:var(--plan)"></i>Plans</span><span><i style="background:var(--dad)"></i>Dad's Money (House Things Only)</span><span><i style="background:var(--down)"></i>Coming In</span></div></div>
+    <div class="card"><h2><span>From Savings To Spare Money</span><span>What We'll Have By Completion, Then Each Cost, The Shopping And The Projects Taken Off</span></h2><div id="wf"></div>
+      <div class="legend"><span><i style="background:#2d6fbf"></i>Money We Have</span><span><i style="background:var(--up)"></i>Buying Costs</span><span><i style="background:var(--plan)"></i>Shopping & Projects</span><span><i style="background:var(--dad)"></i>Dad's Money (House Things Only)</span></div></div>
+
+    <div class="two wide">
+      <div class="card"><h2><span>Moving-In Shopping</span><b id="shopTot"></b></h2><div id="shop"></div></div>
+      <div>
+        <div class="card"><h2><span>Projects</span><b id="projTot"></b></h2><div id="proj"></div></div>
+        <div class="card"><h2><span>Loan Planner</span><span id="loanNote"></span></h2><div id="loan"></div></div>
+      </div>
+    </div>
 
     <div class="two">
-      <div class="card"><h2><span>Plans · What If<button class="reset hide" id="planReset">Back To Sheet</button></span><b id="planTot"></b></h2><div id="plans"></div></div>
+      <div class="card"><h2><span>Live Balances</span><span id="balNote"></span></h2><div id="bal"></div></div>
       <div class="card"><h2><span>Buying Costs</span><b id="costTot"></b></h2><div id="costs"></div></div>
     </div>
 
     <div class="card"><h2><span>Timeline · Savings Month By Month</span><span>Tap A Month To See What's In It</span></h2><div id="tl"></div>
-      <div class="legend"><span><i style="background:var(--down)"></i>Money In</span><span><i style="background:var(--up)"></i>Money Out</span><span><i style="background:var(--plan)"></i>Plans</span><span><i style="background:var(--blue);height:3px;vertical-align:3px"></i>Savings At Month End (Nationwide + LISA)</span><span style="margin-left:auto" id="tlNote"></span></div>
+      <div class="legend"><span><i style="background:var(--down)"></i>Money In</span><span><i style="background:var(--up)"></i>Money Out</span><span><i style="background:var(--plan)"></i>Shopping & Projects</span><span><i style="background:var(--blue);height:3px;vertical-align:3px"></i>Savings At Month End (Nationwide + Starling + LISA)</span><span style="margin-left:auto" id="tlNote"></span></div>
       <div class="weeks" id="month"></div></div>
 
     <div class="two">
-      <div class="card"><h2><span>Spent On The House</span><b id="spentTot"></b></h2><div id="spent"></div></div>
+      <div class="card"><h2><span>Spent So Far</span><b id="spentTot"></b></h2><div id="spent"></div></div>
       <div class="card"><h2><span>Money Coming In</span><b id="inTot"></b></h2><div id="moneyIn"></div></div>
     </div>
 
@@ -182,18 +256,18 @@ details.card[open] summary::before{content:'▾ '}
     <details class="card" id="helpCard"><summary>Where To Update Things In FH Finances.xlsx</summary>
       <div class="help">
         <div><h3>Money In · Spending · Buying Costs</h3>
-          <b>Money lands</b>: Money In page. Set Status to Received and add the date. Paydays are rows with Type Payday. "Moving in only" = house things only.<br>
-          <b>Paid something</b>: Spending page, next empty row: date, what, Status Paid, amount, Type and Paid from. If it's a buying cost, pick it in the Buying cost column so it ticks off.<br>
-          <b>A quote changes</b>: Buying Costs page, Estimate column. Include? No leaves it out. <b>Due</b> dates go in the Due column.<br>
-          <b>Completion date</b>: Mortgage Process B6 (dropdown). <b>Bank check</b>: type the latest balances at the bottom of Mortgage Process.</div>
-        <div><h3>Plans</h3>
-          One row per idea: Plan, Area, Month (any day in the month), Estimate, Include?, Paid from.<br>
-          <b>Yes</b> = counted in Spare After Plans. <b>No</b> = listed but not counted. <b>Done</b> = paid, and logged under MONEY GOING OUT so it isn't counted twice.<br>
-          The switches on this page are just for trying things out. They don't change the sheet and reset when you refresh.</div>
+          <b>Money lands</b>: Money In page. Move the row from Still To Come to Received and put the date in. "Moving In Only" = house things only.<br>
+          <b>Bought something</b>: Spending page, next empty row. Pick the item (or Not BIFL, or Other Money Out), amount, Paid From. Set <b>Complete? = Yes</b> when that purchase finishes the item; leave it blank for a part-buy.<br>
+          <b>Paid a buying cost</b>: Buying Costs page, Paid So Far, Date Paid and Paid From.<br>
+          <b>Completion date</b>: Mortgage Process B6.</div>
+        <div><h3>Shopping · Projects · Loan</h3>
+          Everything you change on this page (plan per item, budgets, When, projects, loan, balances) counts straight away as a what-if.
+          <b>Save To Workbook</b> writes it into FH Finances: Item Planner columns Q-S, the Projects table, the Loan Planner on Projects (L11-L13) and Live Balances on the Overview.<br>
+          Saving uses Excel Online, so if the file is open in Excel on the PC, make sure AutoSave is on (or close it) first.</div>
         <div><h3>FH Monthly Bills</h3>
           <b>Pay rise</b> the page starts on: W4 (ATO), X4 (ALH).<br>
           <b>House bills</b>: the Joint list from H31, amounts in column J.<br>
-          <b>Savings each payday once moved in</b>: M7. The timeline uses it after completion.<br>
+          <b>Savings each payday once moved in</b>: M7.<br>
           <b>Pots</b>: M8:M12, Office F7, Beauty T7.<br><br>
           Save in Excel, then press ↻ Refresh here.</div>
       </div></details>
@@ -201,6 +275,7 @@ details.card[open] summary::before{content:'▾ '}
     <div class="status" id="status"></div>
   </div>
 </div>
+<div id="savebar" class="hide"></div>
 <div id="tip"></div>
 
 <script>
@@ -209,18 +284,24 @@ details.card[open] summary::before{content:'▾ '}
    ========================================================================= */
 const CLIENT_ID  = '4224ec7d-8604-4ecb-99d0-f8c88e7723d6';
 const AUTHORITY  = 'https://login.microsoftonline.com/consumers';
-const SCOPES     = ['Files.Read'];
+const SCOPES     = ['Files.ReadWrite'];   /* ReadWrite so the page can save plans back to the workbook */
 const FILE_NAME  = 'FH Finances.xlsx';
 const DEFAULT_PATH = '/Documents/Life/Finances/FH Finances.xlsx';
 const GRAPH      = 'https://graph.microsoft.com/v1.0';
 const LS_FILE_ID = 'atoalh.house.fileId';
 const LS_PATH    = 'atoalh.house.filePath';
 const LS_UI      = 'atoalh.house.ui';
+const LS_EDIT    = 'atoalh.house.edits';
 
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const COL = {in:'#5fbf7f', out:'#f18a59', plan:'#e0b84a', dad:'#b48cf2', blue:'#4a9eff', have:'#2d6fbf'};
 const JNT_SHADES = ['#D9C4A3','#BFA27C','#A3825D','#8C6A4A','#C9B596','#715239','#5A4130','#E6D7BF','#9C7B57'];
+const PRI = ['Essential','Soon','Optional','Later'];
+const WHEN = ['Moving In','First Year','Later'];
+const PLANS = ['Rank 1','Rank 2','Rank 3','Cheapest','Custom'];
+const PAID_BY = ['Savings',"Dad's Money",'Loan'];
+const MODES = [['plan','Our Plan'],['r1','All Rank 1'],['r2','Rank 2'],['r3','Rank 3'],['cheap','Cheapest']];
 
 /* =========================================================================
    HELPERS
@@ -249,15 +330,17 @@ function xlDate(v){
   const u = new Date(Date.UTC(1899,11,30) + Math.round(v)*864e5);
   return day(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate());
 }
+const toSerial = d => d ? Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(1899,11,30))/864e5) : '';
 const pmt = (P, rate, yrs) => { const i = rate/1200, n = yrs*12; if (P <= 0) return 0; return i ? P*i/(1-Math.pow(1+i,-n)) : P/n; };
+const pmtM = (P, apr, months) => { const i = apr/12; if (P <= 0 || !months) return 0; return i ? P*i/(1-Math.pow(1+i,-months)) : P/months; };
 function payoff(P, rate, yrs, extra, pay){
   const i = rate/1200, m = pay || pmt(P,rate,yrs); let b = P, n = 0, I = 0;
   while (b > 0.005 && n < 1200){ const x = b*i; I += x; b = b + x - m - extra; n++; }
   return {n, I};
 }
 const ym = n => Math.floor(n/12) + ' Yrs' + (n%12 ? ' ' + n%12 + ' Mth' + (n%12>1?'s':'') : '');
-/* paydays are the 25th, or the Friday before if the 25th is a weekend */
 function paydayIn(y, m){ let d = day(y, m, 25); while (d.getDay() === 0 || d.getDay() === 6) d = addDays(d, -1); return d; }
+const ID_RE = /^[A-Z]{2,4}-\d{2,3}\b/;
 
 /* =========================================================================
    WORKBOOK -> MODEL
@@ -267,53 +350,49 @@ function grid(wb, name){
   return XLSX.utils.sheet_to_json(ws, {header:1, raw:true, defval:null, blankrows:true});
 }
 const g = (G, r, c) => (G[r] && G[r][c] != null) ? G[r][c] : null;
-const C = s => XLSX.utils.decode_col(s);
 function findRow(G, col, pred, from=0){
   for (let r = from; r < G.length; r++){ const v = txt(g(G,r,col)); if (pred(v)) return r; }
   return -1;
 }
 const isText = t => v => norm(v) === norm(t);
-const startsText = t => v => norm(v).startsWith(norm(t));
-/* label in column A → value in column B */
-function labelled(G, label){ const r = findRow(G, 0, isText(label)); return r < 0 ? null : g(G, r, 1); }
-/* a table: header row found by its first header; columns matched by header text; stops at a stop row or after `blankStop` empty rows */
-function table(G, firstHeader, stop, warn, label){
-  const h = findRow(G, 0, isText(firstHeader));
-  if (h < 0){ warn.push(`Couldn't find the ${label} table (header "${firstHeader}" in column A)`); return {rows:[], cols:{}}; }
+function labelled(G, label, col=0){ const r = findRow(G, col, isText(label)); return r < 0 ? null : g(G, r, col+1); }
+/* a table whose header row is found by a header in column `col`; its columns run right until the first empty header cell */
+function block(G, col, firstHeader, stop, warn, label){
+  const h = findRow(G, col, isText(firstHeader));
+  if (h < 0){ warn.push(`Couldn't find the ${label} table (header "${firstHeader}")`); return {rows:[], h:-1}; }
   const cols = {};
-  (G[h] || []).forEach((v,i) => { if (v != null && txt(v)) cols[norm(v)] = i; });
+  for (let c = col; c < (G[h]||[]).length; c++){ const v = txt(g(G,h,c)); if (!v) break; cols[norm(v)] = c; }
   const rows = [];
   for (let r = h+1; r < G.length; r++){
-    const a = txt(g(G,r,0));
-    if (stop(a)) break;
-    if (/^─{3,}/.test(a)) break;
+    const a = txt(g(G,r,col));
+    if (stop && stop(a)) break;
     rows.push({r, get:k => { const i = cols[norm(k)]; return i == null ? null : g(G,r,i); }});
   }
-  return {rows, cols, h};
+  return {rows, h, cols};
 }
 
 function buildModel(wb){
   const warn = [];
   const MP = grid(wb, 'Mortgage Process');
   if (!MP) throw new Error('No "Mortgage Process" sheet in the workbook');
+  if (!wb.Sheets['Item Planner']) throw new Error('No "Item Planner" sheet - is this the combined FH Finances (Dec 2026 or later)?');
 
   /* ---- summary + mortgage ---- */
   const price = num(labelled(MP,'Agreed price')) || 0;
   const completion = xlDate(labelled(MP,'Completion date'));
-  if (!completion) warn.push('Completion date (B6) is empty');
+  if (!completion) warn.push('Completion date (Mortgage Process B6) is empty');
   const valuation = num(labelled(MP,"Lender's valuation")) || price;
   const depPct = num(labelled(MP,'Deposit %')) ?? .05;
   const loan = num(labelled(MP,'Loan')) ?? Math.round(Math.min(price,valuation)*(1-depPct)*100)/100;
   const deposit = price - loan;
   const rate = (num(labelled(MP,'Fixed rate')) ?? .0563) * 100;
   const term = num(labelled(MP,'Term (years)')) ?? 35;
-  const monthly = num(labelled(MP,'Monthly payment (fixed)')) ?? Math.round(pmt(loan,rate,term)*100)/100;
+  const monthly = num(labelled(MP,'Monthly payment (fixed)')) ?? (loan === 204250 && rate === 5.63 && term === 35 ? 1113.5 : Math.round(pmt(loan,rate,term)*100)/100);
   const fixEnds = xlDate(labelled(MP,'Fix ends'));
-  const svr = (num(labelled(MP,'Then Santander variable rate (today)')) ?? .0675) * 100;
+  const payDay = num(labelled(MP,'Payment day each month')) || 1;
   let firstPayD = xlDate(labelled(MP,'First payment taken'));
   let firstPayA = num(labelled(MP,'First payment amount'));
-  if (completion && !firstPayD){   /* same rule as the sheet: the 1st of next month, or a month later if that's under 2 weeks away */
-    const payDay = num(labelled(MP,'Payment day each month')) || 1;
+  if (completion && !firstPayD){
     firstPayD = day(completion.getFullYear(), completion.getMonth()+1, payDay);
     if ((firstPayD - completion)/864e5 < 14) firstPayD = day(completion.getFullYear(), completion.getMonth()+2, payDay);
   }
@@ -321,70 +400,98 @@ function buildModel(wb){
     const days = new Date(completion.getFullYear(), completion.getMonth()+1, 0).getDate() - completion.getDate() + 1;
     firstPayA = monthly + Math.round(loan*rate/100/365*days*100)/100;
   }
-  const sheetHave = num(labelled(MP,"Money we'll have by completion"));
 
-  /* ---- savings now ---- */
-  const sv = table(MP, 'Account', a => norm(a) === 'total', warn, 'SAVINGS NOW');
+  /* ---- savings at the start ---- */
+  const sv = block(MP, 0, 'Account', a => norm(a) === 'total', warn, 'SAVINGS AT THE START');
   const accounts = sv.rows.filter(x => txt(x.get('Account'))).map(x => ({n:txt(x.get('Account')), a:num(x.get('Balance')) || 0, d:xlDate(x.get('As at'))}));
   const startDate = (accounts.find(a => a.d) || {}).d || today();
   const startBal = sum(accounts.map(a => a.a));
   const lisa = sum(accounts.filter(a => /lisa|lifetime/i.test(a.n)).map(a => a.a));
+  const startNat = startBal - lisa;
 
-  /* ---- paydays + money coming in ---- */
-  /* Since Dec 2026 these live on their own "Money In" page (one table, Type = Payday for paydays).
-     Older files kept them as two tables on Mortgage Process, so that layout is still read if there's no Money In page. */
-  const MI = grid(wb, 'Money In');
-  let paydays, moneyIn;
-  if (MI){
-    const mt = table(MI, 'Date', () => false, warn, 'Money In');
-    const rows = mt.rows.filter(x => txt(x.get('From')) && num(x.get('Amount')));
-    const isPay = x => /^payday$/i.test(txt(x.get('Type')));
-    paydays = rows.filter(isPay).map(x => ({n:txt(x.get('From')), d:xlDate(x.get('Date')), a:num(x.get('Amount'))}))
-                  .filter(p => p.d && p.d > startDate);   /* earlier paydays are already in the starting balance */
-    moneyIn = rows.filter(x => !isPay(x))
-      .map(x => ({f:txt(x.get('From')), d:xlDate(x.get('Date')), s:txt(x.get('Status')) || 'Expected', u:txt(x.get('Can be used for')) || 'Anything',
-                  a:num(x.get('Amount')), n:txt(x.get('Notes'))}));
-  } else {
-    const pd = table(MP, 'Payday', a => !a, warn, 'SAVINGS EACH PAYDAY');
-    paydays = pd.rows.map(x => ({n:txt(x.get('Payday')), d:xlDate(x.get('Date')), a:num(x.get('Saved')) || 0})).filter(p => p.d);
-    const mi = table(MP, 'From', startsText('Total received'), warn, 'MONEY COMING IN');
-    moneyIn = mi.rows.filter(x => txt(x.get('From')) && num(x.get('Amount')))
-      .map(x => ({f:txt(x.get('From')), d:xlDate(x.get('Date')), s:txt(x.get('Status')) || 'Expected', u:txt(x.get('Can be used for')) || 'Anything',
-                  a:num(x.get('Amount')), n:txt(x.get('Notes'))}));
-  }
+  /* ---- money in: Received (A) and Still To Come (I) ---- */
+  const MI = grid(wb, 'Money In') || [];
+  const rec = block(MI, 0, 'Date', null, warn, 'Received');
+  const tcI = (MI[rec.h] || []).findIndex((v,i) => i > 0 && norm(v) === 'date');
+  const toc = tcI > 0 ? block(MI, tcI, 'Date', null, warn, 'Still To Come') : {rows:[]};
+  if (tcI <= 0) warn.push('Money In: couldn\'t find the Still To Come table');
+  const mapIn = (x, received) => ({f:txt(x.get('From')), d:xlDate(x.get('Date')), t:txt(x.get('Type')), s:received ? 'Received' : (txt(x.get('Status')) || 'Expected'),
+    u:txt(x.get('Can Be Used For')) || 'Anything', acct:txt(x.get('Account')), a:num(x.get('Amount')), n:txt(x.get('Notes'))});
+  const allIn = [...rec.rows.filter(x => txt(x.get('From')) && num(x.get('Amount'))).map(x => mapIn(x, true)),
+                 ...toc.rows.filter(x => txt(x.get('From')) && num(x.get('Amount'))).map(x => mapIn(x, false))];
+  const isPay = m => /^payday$/i.test(m.t);
+  const paydays = allIn.filter(isPay).filter(p => p.d && p.d > startDate).map(p => ({n:p.f, d:p.d, a:p.a, s:p.s}));
+  const moneyIn = allIn.filter(m => !isPay(m));
 
-  /* ---- buying costs (own "Buying Costs" page since Dec 2026) ---- */
-  const bc = table(grid(wb, 'Buying Costs') || MP, 'Item', a => norm(a) === 'total', warn, 'BUYING COSTS');
-  if (bc.h >= 0 && bc.cols['due'] == null) warn.push('No "Due" column in Buying costs yet. Dates for costs are estimated from "When"');
+  /* ---- buying costs ---- */
+  const BCG = grid(wb, 'Buying Costs');
+  const bc = block(BCG || [], 0, 'Item', a => norm(a) === 'total', warn, 'Buying Costs');
   const costs = bc.rows.filter(x => txt(x.get('Item')))
-    .map(x => ({i:txt(x.get('Item')), t:txt(x.get('Type')) || 'Other', w:txt(x.get('When')), to:txt(x.get('Paid to')),
-                a:num(x.get('Estimate')) ?? (/deposit/i.test(txt(x.get('Type'))) ? deposit : 0), inc:!/^no$/i.test(txt(x.get('Include?'))), due:xlDate(x.get('Due')), n:txt(x.get('Notes'))}));
+    .map(x => { const t = txt(x.get('Type')) || 'Other', a = num(x.get('Estimate')) ?? (/deposit/i.test(t) ? deposit : 0), paid = num(x.get('Paid So Far')) || 0, inc = !/^no$/i.test(txt(x.get('Include?')));
+      return {i:txt(x.get('Item')), t, w:txt(x.get('When')), to:txt(x.get('Paid To')), a, inc, paid, dp:xlDate(x.get('Date Paid')), from:txt(x.get('Paid From')),
+              due:xlDate(x.get('Due')), n:txt(x.get('Notes')), left: inc ? Math.max(0, a - paid) : 0}; });
 
-  /* ---- money going out ---- */
-  const SPG = grid(wb, 'Spending');   /* own "Spending" page since Dec 2026 */
-  const mo = SPG ? table(SPG, 'Date', () => false, warn, 'Spending') : table(MP, 'What', startsText('Spent so far'), warn, 'MONEY GOING OUT');
-  const out = mo.rows.filter(x => txt(x.get('What')) && num(x.get('Amount')))
-    .map(x => ({w:txt(x.get('What')), d:xlDate(x.get('Date')), s:txt(x.get('Status')) || 'Paid',
-                cost:txt(x.get('Buying cost (pick if it is one)')) || txt(x.get('Buying cost')), a:num(x.get('Amount')),
-                t:txt(x.get('Type')) || 'Other', from:txt(x.get('Paid from')), n:txt(x.get('Notes'))}));
-  for (const o of out) o.hist = !!(o.d && o.d <= startDate);   /* already out of the opening balance */
-  for (const c of costs){
-    const mine = out.filter(o => o.cost && norm(o.cost) === norm(c.i));
-    c.logged = sum(mine.map(o => o.a));
-    c.paid = sum(mine.filter(o => /^paid$/i.test(o.s)).map(o => o.a));
-    c.left = c.inc ? Math.max(0, c.a - c.logged) : 0;
+  /* ---- spending ---- */
+  const SPG = grid(wb, 'Spending') || [];
+  const sp = block(SPG, 0, 'Date', null, warn, 'Spending');
+  const out = sp.rows.filter(x => txt(x.get('Item (Pick From List)')) || (txt(x.get('What We Bought')) && num(x.get('Amount')) != null))
+    .map(x => { const lab = txt(x.get('Item (Pick From List)')), m = lab.match(ID_RE), from = txt(x.get('Paid From')), d = xlDate(x.get('Date'));
+      return {lab, id:m ? m[0] : null, other:/^other money out$/i.test(lab), w:txt(x.get('What We Bought')) || lab, shop:txt(x.get('Shop')), room:txt(x.get('Room')),
+              d, s:txt(x.get('Status')) || 'Paid', from, a:num(x.get('Amount')) || 0, done:/^y/i.test(txt(x.get('Complete?'))), n:txt(x.get('Notes')),
+              before:/before tracking/i.test(from)}; });
+  for (const o of out) o.hist = o.before || !!(o.d && o.d <= startDate);
+
+  /* ---- items: Item Planner + Master List options ---- */
+  const MLG = grid(wb, 'Master List') || [];
+  const opts = new Map();
+  const mlh = findRow(MLG, 0, isText('Item ID'));
+  const mlc = {}; (MLG[mlh]||[]).forEach((v,i) => { if (v != null) mlc[norm(v)] = i; });
+  for (let r = mlh+1; r < MLG.length; r++){
+    const id = txt(g(MLG,r,0)); if (!ID_RE.test(id)) continue;
+    const o = {rank:num(g(MLG,r,mlc['recommendationrank'])), model:txt(g(MLG,r,mlc['brandnameitemname'])), price:num(g(MLG,r,mlc['estimatedprice']))};
+    if (!opts.has(id)) opts.set(id, []);
+    if (o.model) opts.get(id).push(o);
   }
+  const IPG = grid(wb, 'Item Planner');
+  const ip = block(IPG, 0, 'Item ID', null, warn, 'Item Planner');
+  const spentBy = new Map(), doneBy = new Set();
+  const nameById = new Map(ip.rows.map(x => [txt(x.get('Item ID')), txt(x.get('Item'))]));
+  for (const o of out){ const nm = o.id && nameById.get(o.id); if (nm){ const w = o.w; o.w = nm + (w && w !== o.lab && !/^(unknown|various|owned\/not needed)$/i.test(w) && norm(w) !== norm(nm) ? ' · ' + w : ''); } }
+  for (const o of out) if (o.id){ spentBy.set(o.id, (spentBy.get(o.id)||0) + o.a); if (o.done) doneBy.add(o.id); }
+  const items = ip.rows.filter(x => ID_RE.test(txt(x.get('Item ID')))).map(x => {
+    const id = txt(x.get('Item ID')), os = (opts.get(id) || []).sort((a,b) => (a.rank ?? 99) - (b.rank ?? 99));
+    const avg = k => { const p = os.filter(o => o.rank === k && o.price != null).map(o => o.price); return p.length ? sum(p)/p.length : 0; };
+    const priced = os.filter(o => o.price != null).map(o => o.price);
+    const r1 = avg(1), r2 = avg(2), r3 = avg(3);
+    return {id, row:x.r + 1, name:txt(x.get('Item')), room:txt(x.get('Room')) || 'Other', cat:txt(x.get('Category')), prio:txt(x.get('Priority')),
+            when:txt(x.get('When')) || 'Moving In', plan:txt(x.get('Plan To Buy')) || 'Rank 1', custom:num(x.get('Custom Budget (£)')), notes:txt(x.get('Notes')),
+            opts:os, r1, r2:r2 > 0 ? r2 : r1, r3:r3 > 0 ? r3 : (r2 > 0 ? r2 : r1), cheap:priced.length ? Math.min(...priced) : 0,
+            spent:spentBy.get(id) || 0, done:doneBy.has(id)};
+  });
+  if (!items.length) warn.push('Item Planner: no items found');
 
-  /* ---- plans ---- */
-  const PL = grid(wb, 'Plans');
-  let plans = [];
-  if (!PL) warn.push('No "Plans" sheet yet, so no plans to show');
+  /* ---- projects + loan planner ---- */
+  const PJG = grid(wb, 'Projects');
+  let projects = [], loanIn = {apr:.069, term:36, amt:null};
+  if (!PJG) warn.push('No "Projects" sheet');
   else {
-    const pt = table(PL, 'Plan', startsText('Plans switched on'), warn, 'Plans');
-    plans = pt.rows.filter(x => txt(x.get('Plan')))
-      .map((x,i) => ({id:i, p:txt(x.get('Plan')), area:txt(x.get('Area')), d:xlDate(x.get('Month')), a:num(x.get('Estimate')),
-                      inc:txt(x.get('Include?')) || 'No', from:txt(x.get('Paid from')) || 'Savings', n:txt(x.get('Notes'))}));
+    const pt = block(PJG, 0, 'Project', null, warn, 'Projects');
+    projects = pt.rows.filter(x => txt(x.get('Project')))
+      .map((x,i) => ({key:'p'+i, p:txt(x.get('Project')), area:txt(x.get('Area')), d:xlDate(x.get('Month')), a:num(x.get('Estimate (£)')),
+                      inc:txt(x.get('Include?')) || 'No', by:txt(x.get('Paid By')) || 'Savings', who:txt(x.get('Who Does It')),
+                      locked:/^y/i.test(txt(x.get('Locked?'))), n:txt(x.get('Notes'))}));
+    const kc = 10;   /* labels in column K, values in L */
+    const amtRaw = labelled(PJG, 'Loan amount', kc), apr = num(labelled(PJG, 'APR', kc)), t = num(labelled(PJG, 'Term (months)', kc));
+    loanIn = {apr:apr ?? .069, term:t ?? 36, amt:null};
+    PJ_AMT_ROW = findRow(PJG, kc, isText('Loan amount')) + 1;
+    LOAN_AMT_SHEET = num(amtRaw);
   }
+
+  /* ---- live balances (Overview) ---- */
+  const OVG = grid(wb, 'Overview') || [];
+  const balRow = lab => { const r = findRow(OVG, 0, isText(lab)); return r < 0 ? null : {row:r+1, bank:num(g(OVG,r,1)), d:xlDate(g(OVG,r,2))}; };
+  const bals = {nat:balRow('Nationwide Joint Savings (NAT)'), sta:balRow('Starling Joint (STA)'), lisa:balRow('Moneybox Lifetime ISA (LISA)')};
+  if (!bals.nat) warn.push('Overview: couldn\'t find the Live Balances rows');
 
   /* ---- FH Monthly Bills ---- */
   const MB = grid(wb, 'FH Monthly Bills');
@@ -392,12 +499,12 @@ function buildModel(wb){
   if (!MB) warn.push('No "FH Monthly Bills" sheet');
   else monthlyBills = parseMonthly(MB, warn, monthly);
 
-  return {price, completion, valuation, loan, deposit, depPct, rate, term, monthly, fixEnds, svr, firstPayD, firstPayA, sheetHave,
-          accounts, startDate, startBal, lisa, paydays, moneyIn, costs, out, plans, mb:monthlyBills, warn};
+  return {price, completion, valuation, loan, deposit, depPct, rate, term, monthly, fixEnds, firstPayD, firstPayA,
+          accounts, startDate, startBal, startNat, lisa, paydays, moneyIn, costs, out, items, projects, loanIn, bals, mb:monthlyBills, warn};
 }
+let PJ_AMT_ROW = 11, LOAN_AMT_SHEET = null;
 
 function parseMonthly(G, warn, mortgage){
-  /* three side-by-side blocks (ATO, Joint, ALH), each starting at a "Payee / SP" header */
   let hr = -1, cols = [];
   for (let r = 0; r < Math.min(G.length, 120) && hr < 0; r++){
     const hits = []; (G[r]||[]).forEach((v,c) => { if (txt(v) === 'Payee / SP') hits.push(c); });
@@ -409,18 +516,16 @@ function parseMonthly(G, warn, mortgage){
     for (let r = hr+1; r < G.length; r++){
       const name = txt(g(G,r,c0)); if (!name) continue;
       if (/^notes$/i.test(name)) break;
-      const over = num(g(G,r,c0+4)), base = num(g(G,r,c0+2));   /* "£" override column wins, else the planned amount */
+      const over = num(g(G,r,c0+4)), base = num(g(G,r,c0+2));
       let a = over != null ? over : base;
-      if (a == null && /mortgage/i.test(name) && !/protection/i.test(name)) a = mortgage;   /* linked cell not worked out yet */
+      if (a == null && /mortgage/i.test(name) && !/protection/i.test(name)) a = mortgage;
       if (a) bills[who[k]].push({p:name, d:txt(g(G,r,c0+1)), a});
     }
   });
-  /* pots: label in a block's first column, amount in its last (+5) column */
   const pot = (k, label) => { const c0 = cols[k]; for (let r = 0; r < hr; r++) if (norm(g(G,r,c0)) === norm(label)) return num(g(G,r,c0+5)) || 0; return 0; };
   const office = pot(0,'Office'), beauty = pot(2,'Beauty'), savings = pot(1,'Savings');
   const potNames = ['Shopping','Petrol','Bobby','Joint Purchases','Home Maintenance'];
   const pots = potNames.map(n => ({n, a:pot(1,n)})).filter(p => p.a);
-  /* pay rise panel: "Pay rise (0% to 8%)" row → ATO/ALH picks; take-home table under "Pay rise" / "ATO take-home" */
   let rc = -1, rr = -1;
   for (let r = 0; r < G.length && rr < 0; r++) (G[r]||[]).forEach((v,c) => { if (rr < 0 && /^pay rise \(/i.test(txt(v))){ rr = r; rc = c; } });
   const pickA = rr >= 0 ? num(g(G,rr,rc+1)) : 0, pickL = rr >= 0 ? num(g(G,rr,rc+2)) : 0;
@@ -432,12 +537,12 @@ function parseMonthly(G, warn, mortgage){
     take.push({rise, ATO:num(g(G,r,tc0+1)), ALH:num(g(G,r,tc0+3))});
   }
   if (!take.length) warn.push('FH Monthly Bills: take-home table not found');
-  else if (take.some(x => x.ATO == null || x.ALH == null)){ warn.push('FH Monthly Bills: take-home figures are blank. Open FH Finances in Excel and save it so they get worked out'); take.length = 0; }
+  else if (take.some(x => x.ATO == null || x.ALH == null)){ warn.push('FH Monthly Bills: take-home figures are blank. Open FH Finances in Excel and save it once so they get worked out'); take.length = 0; }
   return {bills, office, beauty, savings, pots, pickA:pickA ?? 0, pickL:pickL ?? 0, take};
 }
 
 /* =========================================================================
-   MICROSOFT SIGN-IN + ONEDRIVE  (same pattern as the Bills page)
+   MICROSOFT SIGN-IN + ONEDRIVE
    ========================================================================= */
 let pca = null, account = null, MODEL = null, FILE_META = null;
 async function initAuth(){
@@ -455,15 +560,19 @@ async function token(){
   try { return (await pca.acquireTokenSilent({scopes:SCOPES, account})).accessToken; }
   catch (e) {
     if (e instanceof msal.InteractionRequiredAuthError || /interaction|login_required|consent/i.test(e.errorCode||'')){
-      await pca.acquireTokenRedirect({scopes:SCOPES, account}); return new Promise(()=>{});
+      saveEdits(); await pca.acquireTokenRedirect({scopes:SCOPES, account}); return new Promise(()=>{});
     }
     throw e;
   }
 }
-async function graph(path, tk){
-  const r = await fetch(GRAPH + path, {headers:{Authorization:'Bearer '+tk}});
-  if (!r.ok){ const err = new Error(`Microsoft Graph ${r.status}`); err.status = r.status; throw err; }
-  return r.json();
+async function graph(path, tk, opt={}){
+  const r = await fetch(GRAPH + path, {method:opt.method || 'GET', headers:{Authorization:'Bearer '+tk, 'Content-Type':'application/json', ...(opt.headers||{})},
+                                      body:opt.body ? JSON.stringify(opt.body) : undefined});
+  if (!r.ok){
+    let detail = ''; try { const j = await r.json(); detail = (j.error && (j.error.message || j.error.code)) || ''; } catch(e){}
+    const err = new Error(`Microsoft Graph ${r.status}${detail ? ': ' + detail : ''}`); err.status = r.status; throw err;
+  }
+  return r.status === 204 ? null : r.json().catch(() => null);
 }
 function cleanPath(p){
   if (!p) return null;
@@ -481,25 +590,26 @@ async function findFile(tk){
     try { return await graph(`/me/drive/root:${encodeURI(p)}`, tk); }
     catch(e){ if (e.status !== 404) throw e; }
   }
-  const s = await graph(`/me/drive/root/search(q='${encodeURIComponent(FILE_NAME.replace(/\.xlsx$/,''))}')?$select=id,name,lastModifiedDateTime&$top=50`, tk);
-  const hits = (s.value||[]).filter(f => (f.name||'').toLowerCase() === FILE_NAME.toLowerCase())
+  const s = await graph(`/me/drive/root/search(q='${encodeURIComponent(FILE_NAME.replace(/\.xlsx$/,''))}')?$select=id,name,lastModifiedDateTime,parentReference&$top=50`, tk);
+  const hits = (s.value||[]).filter(f => (f.name||'').toLowerCase() === FILE_NAME.toLowerCase() && !/backups/i.test((f.parentReference||{}).path||''))
                             .sort((a,b) => new Date(b.lastModifiedDateTime) - new Date(a.lastModifiedDateTime));
   if (!hits.length){ const e = new Error('notfound'); e.notFound = true; throw e; }
   return graph(`/me/drive/items/${encodeURIComponent(hits[0].id)}`, tk);
 }
-async function loadFromOneDrive(){
-  showGate('loading', 'Fetching FH Finances.xlsx From OneDrive…');
+async function loadFromOneDrive(quiet){
+  if (!quiet) showGate('loading', 'Fetching FH Finances.xlsx From OneDrive…');
   try {
     const tk = await token();
     const meta = await findFile(tk);
     localStorage.setItem(LS_FILE_ID, meta.id);
     const url = meta['@microsoft.graph.downloadUrl'];
-    const r = url ? await fetch(url) : await fetch(`${GRAPH}/me/drive/items/${encodeURIComponent(meta.id)}/content`, {headers:{Authorization:'Bearer '+tk}});
+    const r = url ? await fetch(url, {cache:'no-store'}) : await fetch(`${GRAPH}/me/drive/items/${encodeURIComponent(meta.id)}/content`, {headers:{Authorization:'Bearer '+tk}});
     if (!r.ok) throw new Error('Download Failed (' + r.status + ')');
-    FILE_META = {name:meta.name, modified:new Date(meta.lastModifiedDateTime), source:'onedrive'};
+    FILE_META = {id:meta.id, name:meta.name, modified:new Date(meta.lastModifiedDateTime), source:'onedrive'};
     useWorkbook(await r.arrayBuffer());
   } catch (e) {
     console.error(e);
+    if (quiet) return;
     if (e.notFound) return showGate('notfound');
     if (e.status === 401 || e.status === 403) return showGate('signin', null, 'Microsoft Said No Access (' + e.status + '). Try Signing In Again.');
     showGate('error', null, 'Couldn\'t Load The Workbook: ' + (e.message || String(e)));
@@ -509,6 +619,7 @@ function useWorkbook(buf){
   const wb = XLSX.read(buf, {type:'array', cellDates:false});
   try { MODEL = buildModel(wb); }
   catch (e) { console.error(e); return showGate('error', null, 'That Workbook Doesn\'t Look Like FH Finances: ' + e.message); }
+  pruneEdits();
   $('gate').classList.add('hide'); $('dash').classList.remove('hide');
   if (!UI.month) UI.month = mid(today());
   render();
@@ -518,12 +629,12 @@ function useWorkbook(buf){
    GATE
    ========================================================================= */
 function showGate(kind, msg, err){
-  $('dash').classList.add('hide'); $('gate').classList.remove('hide');
+  $('dash').classList.add('hide'); $('gate').classList.remove('hide'); $('savebar').classList.add('hide');
   const e = err ? `<div class="err">${esc(err)}</div>` : '';
   const fileBtn = `<button class="secondary" data-act="file">Or Open The File From This Device</button>`;
   let h = '';
   if (kind === 'loading') h = `<div class="spin"></div><p>${esc(msg)}</p>`;
-  else if (kind === 'signin') h = `<h2>Connect To OneDrive</h2><p>Sign In With The Microsoft Account That Holds <b>${FILE_NAME}</b>. If You've Already Signed In On The Bills Page, This Is Usually Skipped.</p>${e}<button class="primary" data-act="signin">Sign In With Microsoft</button>${fileBtn}`;
+  else if (kind === 'signin') h = `<h2>Connect To OneDrive</h2><p>Sign In With The Microsoft Account That Holds <b>${FILE_NAME}</b>. This Page Now Saves Plans Back To The Workbook, So Microsoft May Ask Once For Permission To Edit Your Files.</p>${e}<button class="primary" data-act="signin">Sign In With Microsoft</button>${fileBtn}`;
   else if (kind === 'notfound') h = `<h2>Can't Find ${FILE_NAME}</h2><p>Signed In As ${esc(account && account.username)}, But ${FILE_NAME} Isn't At ${DEFAULT_PATH}. Enter Its Location In OneDrive (Or Paste The Path From File Explorer):</p><input type="text" id="pathIn" placeholder="${DEFAULT_PATH}" value="${esc(localStorage.getItem(LS_PATH)||'')}"><button class="primary" data-act="path">Look Here</button><button class="secondary" data-act="retry">Try Search Again</button><br>${fileBtn}<br><button class="secondary" data-act="signout">Use A Different Microsoft Account</button>`;
   else h = `<h2>Something Went Wrong</h2>${e}<button class="primary" data-act="retry">Try Again</button>${fileBtn}<br><button class="secondary" data-act="signout">Sign Out</button>`;
   $('gateBody').innerHTML = h;
@@ -536,6 +647,8 @@ document.addEventListener('click', async ev => {
   if (act === 'file')   $('fileIn').click();
   if (act === 'path')   { const v = $('pathIn').value.trim(); if (v) localStorage.setItem(LS_PATH, v); localStorage.removeItem(LS_FILE_ID); loadFromOneDrive(); }
   if (act === 'signout'){ localStorage.removeItem(LS_FILE_ID); localStorage.removeItem(LS_PATH); if (account) await pca.logoutRedirect({account, postLogoutRedirectUri: location.origin + location.pathname}); else showGate('signin'); }
+  if (act === 'save')   saveToWorkbook();
+  if (act === 'undo')   { EDIT = blankEdit(); saveEdits(); render(); }
 });
 $('fileIn').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
@@ -545,43 +658,109 @@ $('fileIn').addEventListener('change', async e => {
 });
 
 /* =========================================================================
-   STATE (page-only; plan switches are not saved)
+   STATE
+   UI   = view settings (kept on this device)
+   EDIT = what-ifs not saved to the workbook yet (kept on this device until saved or undone)
    ========================================================================= */
-let UI = {termB:30, over:150, riseA:null, riseL:null, month:null};
+let UI = {termB:30, over:150, riseA:null, riseL:null, month:null, mode:'plan'};
 try { Object.assign(UI, JSON.parse(localStorage.getItem(LS_UI)) || {}); } catch(e){}
 UI.month = null;
-const saveUI = () => { try { localStorage.setItem(LS_UI, JSON.stringify({termB:UI.termB, over:UI.over, riseA:UI.riseA, riseL:UI.riseL})); } catch(e){} };
-let PLAN_OVERRIDE = {};   /* id -> true/false while trying things out */
+const saveUI = () => { try { localStorage.setItem(LS_UI, JSON.stringify({termB:UI.termB, over:UI.over, riseA:UI.riseA, riseL:UI.riseL, mode:UI.mode})); } catch(e){} };
+const blankEdit = () => ({items:{}, proj:null, loan:{}, bal:{}});
+let EDIT = blankEdit();
+try { const s = JSON.parse(localStorage.getItem(LS_EDIT)); if (s && s.items) EDIT = Object.assign(blankEdit(), s); } catch(e){}
+if (EDIT.proj) EDIT.proj = EDIT.proj.map(p => ({...p, d:p.d ? new Date(p.d) : null}));
+const saveEdits = () => { try { localStorage.setItem(LS_EDIT, JSON.stringify(EDIT)); } catch(e){} };
+let SAVE_STATE = null;   /* {busy} | {ok:msg} | {err:msg} */
+
+/* drop edits that now match the sheet */
+function pruneEdits(){
+  if (!MODEL) return;
+  for (const [id, e] of Object.entries(EDIT.items)){
+    const it = MODEL.items.find(x => x.id === id);
+    if (!it){ delete EDIT.items[id]; continue; }
+    for (const k of ['when','plan','custom']) if (k in e && (e[k] ?? null) === (it[k] ?? null)) delete e[k];
+    if (!Object.keys(e).length) delete EDIT.items[id];
+  }
+  if (EDIT.proj && JSON.stringify(projSig(EDIT.proj)) === JSON.stringify(projSig(MODEL.projects))) EDIT.proj = null;
+  saveEdits();
+}
+const projSig = ps => ps.map(p => [p.p, p.area, p.d ? +p.d : null, p.a ?? null, p.inc, p.by, p.who||'', !!p.locked, p.n||'']);
+function editCount(){
+  let n = Object.keys(EDIT.items).length;
+  if (EDIT.proj) n += 1;
+  if (Object.keys(EDIT.loan).length) n += 1;
+  if (Object.keys(EDIT.bal).length) n += 1;
+  return n;
+}
 
 /* =========================================================================
-   SUMS  (mirrors the formulas in Mortgage Process)
+   SUMS  (mirror the formulas in the workbook)
    ========================================================================= */
 const isDad = u => /moving in only/i.test(u);
 const isAfter = s => /after completion/i.test(s);
 const isPaid = s => /^paid$/i.test(s);
-function planOn(p){ if (/^done$/i.test(p.inc)) return false; return p.id in PLAN_OVERRIDE ? PLAN_OVERRIDE[p.id] : /^yes$/i.test(p.inc); }
+function itemView(it){
+  const e = EDIT.items[it.id] || {};
+  const when = e.when ?? it.when, plan = e.plan ?? it.plan, custom = 'custom' in e ? e.custom : it.custom;
+  return {...it, when, plan, custom, changed:!!EDIT.items[it.id]};
+}
+function planPrice(v, mode){
+  if (v.custom != null) return v.custom;
+  const ch = mode === 'plan' ? v.plan : {r1:'Rank 1', r2:'Rank 2', r3:'Rank 3', cheap:'Cheapest'}[mode];
+  if (ch === 'Custom') return 0;
+  if (ch === 'Cheapest') return v.cheap;
+  if (ch === 'Rank 3') return v.r3;
+  if (ch === 'Rank 2') return v.r2;
+  return v.r1;
+}
+function pickedOption(v){
+  if (v.custom != null || v.plan === 'Custom') return null;
+  const ch = UI.mode === 'plan' ? v.plan : {r1:'Rank 1', r2:'Rank 2', r3:'Rank 3', cheap:'Cheapest'}[UI.mode];
+  if (ch === 'Cheapest'){ const p = v.opts.filter(o => o.price != null).sort((a,b) => a.price - b.price); return p[0] || null; }
+  const want = ch === 'Rank 3' ? [3,2,1] : ch === 'Rank 2' ? [2,1] : [1];
+  for (const k of want){ const o = v.opts.find(o => o.rank === k); if (o) return o; }
+  return v.opts[0] || null;
+}
+function projectsNow(){ return EDIT.proj || MODEL.projects; }
+const projOn = p => /^yes$/i.test(p.inc);
 
 function calc(){
   const M = MODEL, comp = M.completion || today();
   const byComp = d => !d || d <= comp;
   const pays = M.paydays.filter(p => p.d <= comp);
   const famIn = M.moneyIn.filter(m => !isAfter(m.s) && byComp(m.d) && !(m.d && m.d <= M.startDate && /received/i.test(m.s)));
-  const outBy = M.out.filter(o => !o.hist && !o.cost && byComp(o.d));
-  const have = M.startBal + sum(pays.map(p => p.a)) + sum(famIn.map(m => m.a)) - sum(outBy.map(o => o.a));
+  const outBy = M.out.filter(o => !o.hist && byComp(o.d));
+  const costPaid = sum(M.costs.map(c => c.paid));
+  const have = M.startBal + sum(pays.map(p => p.a)) + sum(famIn.map(m => m.a)) - sum(outBy.map(o => o.a)) - costPaid;
   const costLeft = sum(M.costs.map(c => c.left));
   const left = have - costLeft;
   const dad = sum(famIn.filter(m => isDad(m.u)).map(m => m.a));
   const cashback = sum(M.moneyIn.filter(m => isAfter(m.s)).map(m => m.a));
-  const laterIn = M.moneyIn.filter(m => !isAfter(m.s) && m.d && m.d > comp);
-  const laterOut = M.out.filter(o => !o.hist && !o.cost && o.d && o.d > comp);
-  const plans = M.plans.map(p => ({...p, on:planOn(p)}));
-  const onP = plans.filter(p => p.on);
-  const planT = sum(onP.map(p => p.a || 0));
-  const dadPlans = sum(onP.filter(p => /dad/i.test(p.from)).map(p => p.a || 0));
-  const afterBuy = left + cashback + sum(laterIn.map(m => m.a)) - sum(laterOut.map(o => o.a));
-  const spare = afterBuy - planT;
+  const laterIn = [...M.moneyIn, ...M.paydays.filter(p => p.d > comp).map(p => ({f:p.n, d:p.d, a:p.a, s:'Expected', u:'Anything'}))].filter(m => !isAfter(m.s) && m.d && m.d > comp);
+
+  const items = M.items.map(itemView).map(v => {
+    const planned = planPrice(v, UI.mode), counts = v.when === 'Moving In' && !v.done;
+    return {...v, planned, left: v.done ? 0 : Math.max(0, planned - v.spent), counts, noPrice: counts && !planned};
+  });
+  const shopItems = items.filter(v => v.counts);
+  const shop = sum(shopItems.map(v => v.left));
+  const modeTot = {};
+  for (const [k] of MODES) modeTot[k] = sum(items.filter(v => v.counts).map(v => Math.max(0, planPrice(v, k) - v.spent)));
+
+  const projs = projectsNow().map(p => ({...p, on:projOn(p)}));
+  const onP = projs.filter(p => p.on);
+  const projCash = sum(onP.filter(p => !/loan/i.test(p.by)).map(p => p.a || 0));
+  const projDad = sum(onP.filter(p => /dad/i.test(p.by)).map(p => p.a || 0));
+  const projLoan = sum(onP.filter(p => /loan/i.test(p.by)).map(p => p.a || 0));
+  const spare = left - shop - projCash;
   const spentPaid = M.out.filter(o => isPaid(o.s));
-  return {comp, pays, famIn, outBy, have, costLeft, left, dad, cashback, laterIn, laterOut, plans, onP, planT, dadPlans, afterBuy, spare, spentPaid};
+
+  const L = {apr:EDIT.loan.apr ?? M.loanIn.apr, term:EDIT.loan.term ?? M.loanIn.term};
+  L.amt = EDIT.loan.amt ?? projLoan;
+  L.pay = pmtM(L.amt, L.apr, L.term); L.interest = Math.max(0, L.pay*L.term - L.amt);
+  return {comp, pays, famIn, outBy, costPaid, have, costLeft, left, dad, cashback, laterIn, items, shopItems, shop, modeTot,
+          projs, onP, projCash, projDad, projLoan, spare, spentPaid, loan:L};
 }
 
 /* estimated date for a buying cost with no Due date */
@@ -604,30 +783,25 @@ function render(){
   const days = Math.round((X.comp - t)/864e5);
   $('sub').textContent = M.completion ? `Completing ${dky(M.completion)} · ${days > 0 ? days + ' Days To Go' : days === 0 ? 'Completion Day' : 'Completed'}` : '';
 
-  /* warnings worth shouting about */
   let w = '';
-  if (M.sheetHave != null && Math.abs(M.sheetHave - X.have) > 1)
-    w += `<div class="warn"><b>Check:</b> the sheet says ${money(M.sheetHave)} by completion but this page works out ${money(X.have)}. If you've just edited the file in Excel, save it and press Refresh.</div>`;
-  if (X.spare < 0) w += `<div class="warn"><b>Over by ${gbp(-X.spare)}:</b> the plans switched on cost more than is left after buying.</div>`;
-  const noEst = X.onP.filter(p => !p.a);
-  if (noEst.length) w += `<div class="warn"><b>No estimate yet:</b> ${noEst.map(p => esc(p.p)).join(', ')}. Add a figure in the Plans sheet (Estimate column) so it counts.</div>`;
+  if (X.spare < 0) w += `<div class="warn"><b>Over by ${gbp(-X.spare)}:</b> the moving-in shopping and projects switched on cost more than is left after buying.</div>`;
+  const np = X.shopItems.filter(v => v.noPrice), npj = X.onP.filter(p => !p.a);
+  if (np.length || npj.length) w += `<div class="warn"><b>Not costed yet:</b> ${[np.length ? np.length + ' Moving-In Item' + (np.length>1?'s':'') + ' (' + np.slice(0,6).map(v => esc(v.name)).join(', ') + (np.length>6?'…':'') + ')' : '', npj.length ? npj.length + ' Project' + (npj.length>1?'s':'') + ' (' + npj.map(p => esc(p.p)).join(', ') + ')' : ''].filter(Boolean).join(' and ')}. They count as £0 until they have a budget, so the spare money is higher than it will really be.</div>`;
   $('warns').innerHTML = w;
 
-  /* KPIs */
-  const dadLeft = Math.max(0, X.dad - X.dadPlans);
   const k = [
-    ['Money By Completion', gbp(X.have), `Savings ${gbp(M.startBal)} + ${X.pays.length} Paydays + Family`],
+    ['Money By Completion', gbp(X.have), `Savings ${gbp(M.startBal)} + ${X.pays.length} Paydays + Family − Spent`],
     ['Still To Pay To Buy', gbp(X.costLeft), `Deposit ${gbp(M.costs.filter(c => /deposit/i.test(c.t)).reduce((s,c)=>s+c.left,0))} + Fees ${gbp(M.costs.filter(c => !/deposit/i.test(c.t)).reduce((s,c)=>s+c.left,0))}`],
     ['Left After Buying', gbp(X.left), X.dad ? `Incl. Dad's ${gbp(X.dad)} For House Things` : 'The Moving-In Money'],
-    ['Plans Switched On', gbp(X.planT), `${X.onP.length} Of ${X.plans.filter(p => !/^done$/i.test(p.inc)).length} Plans`],
-    ['Spare After Plans', gbp(X.spare), `Incl. ${gbp(X.cashback)} Cashback${dadLeft > 0 ? ' · ' + gbp(dadLeft) + " Of Dad's Unused" : ''}`, X.spare < 0 ? 'bad' : 'hero'],
-    ['Spent So Far', money(sum(X.spentPaid.map(o => o.a))), `${X.spentPaid.length} Payment${X.spentPaid.length === 1 ? '' : 's'} Logged`],
-    ['First Mortgage Payment', gbp(M.firstPayA), M.firstPayD ? `About ${dk(M.firstPayD)} · Then ${money(M.monthly)}/Mo` : '']];
+    ['Moving-In Shopping', gbp(X.shop), `${X.shopItems.length} Items · ${MODES.find(m => m[0] === UI.mode)[1]}`],
+    ['Projects Switched On', gbp(X.projCash), `${X.onP.length} Projects${X.projLoan ? ' · ' + gbp(X.projLoan) + ' On A Loan' : ''}`],
+    ['Spare After Everything', gbp(X.spare), `Not Counting ${gbp(X.cashback)} Cashback After Completion`, X.spare < 0 ? 'bad' : 'hero'],
+    ['Spent So Far', money(sum(X.spentPaid.filter(o => !o.other).map(o => o.a)) + X.costPaid), `House Items + ${gbp(X.costPaid)} Buying Costs`]];
   $('kpis').innerHTML = k.map(([l,v,n,c]) => `<div class="kpi ${c||''}"><div class="l">${l}</div><div class="v">${v}</div><div class="n">${n}</div></div>`).join('');
 
-  drawWaterfall(X); drawPlans(X); drawCosts(X); drawTimeline(X); drawSpent(X); drawIn(X); drawMonthly(); drawMort();
+  drawWaterfall(X); drawShop(X); drawProj(X); drawLoan(X); drawBal(X); drawCosts(X); drawTimeline(X); drawSpent(X); drawIn(X); drawMonthly(); drawMort();
+  drawSavebar();
 
-  /* status */
   const fm = FILE_META;
   const when = fm ? `${fm.modified.toLocaleDateString('en-GB',{day:'numeric',month:'short'})} ${fm.modified.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}` : '';
   $('status').innerHTML = `<span>${esc(fm ? fm.name : '')} · Saved ${when}${fm && fm.source==='device' ? ' · Opened From This Device' : ''}${fm && fm.source==='preview' ? ' · Preview' : ''}</span>`
@@ -635,23 +809,38 @@ function render(){
     + (M.warn.length ? `<div class="note">${M.warn.map(esc).join('<br>')}</div>` : '');
 }
 
+/* ---------- save bar ---------- */
+function drawSavebar(){
+  const n = editCount(), bar = $('savebar');
+  if (SAVE_STATE && SAVE_STATE.busy){ bar.innerHTML = `<span class="msg">Saving To FH Finances…</span>`; bar.classList.remove('hide'); return; }
+  if (SAVE_STATE && SAVE_STATE.ok && !n){ bar.innerHTML = `<span class="okmsg">✓ ${esc(SAVE_STATE.ok)}</span>`; bar.classList.remove('hide'); setTimeout(() => { if (!editCount()){ SAVE_STATE = null; bar.classList.add('hide'); } }, 4000); return; }
+  if (!n){ bar.classList.add('hide'); return; }
+  const canSave = FILE_META && FILE_META.source === 'onedrive';
+  bar.innerHTML = `<span><b>${n} Change${n>1?'s':''} Not Saved</b> <span class="msg">· Already Counted On This Page</span></span>`
+    + (SAVE_STATE && SAVE_STATE.err ? `<span class="neg" style="flex-basis:100%;font-size:11.5px">${esc(SAVE_STATE.err)}</span>` : '')
+    + `<button class="btn" data-act="undo">Undo All</button>`
+    + (canSave ? `<button class="btn pri2" data-act="save">Save To Workbook</button>` : `<span class="msg">Load From OneDrive To Save</span>`);
+  bar.classList.remove('hide');
+}
+
 /* ---------- waterfall ---------- */
 const TYPE_NAME = {deposit:'Deposit', solicitor:'Solicitor', survey:'Survey', broker:'Broker', lender:'Lender Fees', moving:'Moving', tax:'Stamp Duty', other:'Other Costs'};
 function drawWaterfall(X){
   const M = MODEL, byType = new Map();
   for (const c of M.costs) if (c.left > 0) byType.set(c.t, (byType.get(c.t)||0) + c.left);
-  const steps = [{l:'By Completion', v:X.have, kind:'total', dad:X.dad, tip:[['Savings Now', M.startBal], ['Paydays', sum(X.pays.map(p=>p.a))], ['Family & Other', sum(X.famIn.map(m=>m.a))], ['Spending Before Then', -sum(X.outBy.map(o=>o.a))]]}];
+  const steps = [{l:'By Completion', v:X.have, kind:'total', dad:X.dad, tip:[['Savings At The Start', M.startBal], ['Paydays', sum(X.pays.map(p=>p.a))], ['Family & Other', sum(X.famIn.map(m=>m.a))], ['Spent Since', -sum(X.outBy.map(o=>o.a))], ['Buying Costs Paid', -X.costPaid]]}];
   [...byType.entries()].sort((a,b) => b[1]-a[1]).forEach(([t,v]) => steps.push({l:TYPE_NAME[norm(t)] || tc(t), v:-v, kind:'cost',
       tip:M.costs.filter(c => c.t === t && c.left > 0).map(c => [c.i, -c.left])}));
   steps.push({l:'Left After Buying', v:X.left, kind:'total', dad:X.dad});
-  if (X.cashback) steps.push({l:'Cashback', v:X.cashback, kind:'in'});
-  const li = sum(X.laterIn.map(m=>m.a)); if (li) steps.push({l:'Money In Later', v:li, kind:'in', tip:X.laterIn.map(m => [m.f, m.a])});
-  const lo = sum(X.laterOut.map(o=>o.a)); if (lo) steps.push({l:'Spent After Keys', v:-lo, kind:'cost', tip:X.laterOut.map(o => [o.w, -o.a])});
-  const ps = X.onP.filter(p => p.a).sort((a,b) => b.a - a.a);
-  const shown = ps.length > 7 ? ps.slice(0,6) : ps, rest = ps.slice(shown.length);
-  for (const p of shown) steps.push({l:p.p, v:-p.a, kind:'plan', dad:/dad/i.test(p.from)});
-  if (rest.length) steps.push({l:`${rest.length} Other Plans`, v:-sum(rest.map(p=>p.a)), kind:'plan', tip:rest.map(p => [p.p, -p.a])});
-  steps.push({l:'Spare', v:X.spare, kind:'total', final:true, dad:Math.max(0, X.dad - X.dadPlans)});
+  if (X.shop){
+    const byRoom = new Map(); for (const v of X.shopItems) byRoom.set(v.room, (byRoom.get(v.room)||0) + v.left);
+    steps.push({l:'Shopping', v:-X.shop, kind:'plan', tip:[...byRoom.entries()].sort((a,b) => b[1]-a[1]).map(([r,a]) => [r, -a])});
+  }
+  const ps = X.onP.filter(p => p.a && !/loan/i.test(p.by)).sort((a,b) => b.a - a.a);
+  const shown = ps.length > 5 ? ps.slice(0,4) : ps, rest = ps.slice(shown.length);
+  for (const p of shown) steps.push({l:p.p, v:-p.a, kind:'plan', dad:/dad/i.test(p.by)});
+  if (rest.length) steps.push({l:`${rest.length} Other Projects`, v:-sum(rest.map(p=>p.a)), kind:'plan', tip:rest.map(p => [p.p, -p.a])});
+  steps.push({l:'Spare', v:X.spare, kind:'total', final:true, dad:Math.max(0, X.dad - X.projDad)});
 
   const el = $('wf'), W = el.clientWidth, H = el.clientHeight, padL = 52, padB = 40, padT = 18, ph = H - padB - padT;
   let lo2 = 0, hi = 0, run = 0;
@@ -678,24 +867,115 @@ function drawWaterfall(X){
   el._steps = steps;
 }
 
-/* ---------- plans ---------- */
-function drawPlans(X){
-  const live = X.plans.filter(p => !/^done$/i.test(p.inc)), done = X.plans.filter(p => /^done$/i.test(p.inc));
-  $('planTot').textContent = `${gbp(X.planT)} Switched On`;
-  $('planReset').classList.toggle('hide', !Object.keys(PLAN_OVERRIDE).length);
-  if (!MODEL.plans.length){ $('plans').innerHTML = `<div class="empty">No Plans Yet. Add Them On The Plans Sheet In FH Finances.</div>`; return; }
-  let run = X.afterBuy;
-  const ordered = [...live].sort((a,b) => (a.d ? a.d : 9e15) - (b.d ? b.d : 9e15));
-  $('plans').innerHTML = ordered.map(p => {
-    if (p.on) run -= (p.a || 0);
-    const changed = p.id in PLAN_OVERRIDE;
-    const meta = [p.area, p.d ? `${MON[p.d.getMonth()]} ${p.d.getFullYear()}` : 'No Month Yet', p.n].filter(Boolean).join(' · ');
-    return `<div class="plan${p.on?'':' off'}"><button class="sw${p.on?' on':''}" data-plan="${p.id}" aria-label="Count ${esc(p.p)}"></button>
-      <div class="nm"><div>${esc(p.p)}${/dad/i.test(p.from)?'<span class="tag dad">Dad\'s Money</span>':''}${changed?'<span class="tag amb">Trying ' + (p.on?'On':'Off') + '</span>':''}</div><small>${esc(meta)}</small></div>
-      <div class="amt r"><div class="${p.a?'':'amb'}">${p.a ? gbp(p.a) : 'No Estimate'}</div><small>${p.on ? 'Then ' + gbp(run) + ' Left' : 'Not Counted'}</small></div></div>`;
-  }).join('')
-  + (done.length ? `<div class="li"><div class="nm"><div class="mut">Done: ${done.map(p => esc(p.p)).join(', ')}</div><small>Paid, So Counted In Spent On The House</small></div><div class="mut">${gbp(sum(done.map(p=>p.a||0)))}</div></div>` : '')
-  + `<div class="sumline"><span>Left After Buying + Cashback${X.laterIn.length||X.laterOut.length?' ± Later Money':''}</span><b>${gbp(X.afterBuy)}</b></div><div class="sumline tight"><span>Spare After Plans</span><b style="color:${X.spare<0?'var(--up)':'var(--blue)'}">${gbp(X.spare)}</b></div>`;
+/* ---------- moving-in shopping ---------- */
+function itemRow(v){
+  const o = pickedOption(v);
+  const optLab = p => { const val = p === 'Custom' ? null : planPrice({...v, custom:null, plan:p}, 'plan'); return p + (p === 'Custom' ? '' : ' · ' + (val ? gbp(val) : '–')); };
+  const sel = UI.mode === 'plan';
+  const what = v.custom != null ? 'Custom Budget' : v.plan === 'Custom' && sel ? 'Needs A Budget' : o ? o.model : 'No Options Listed';
+  const meta = [what, v.spent ? `Spent ${money(v.spent)} So Far` : '', v.notes].filter(Boolean).join(' · ');
+  return `<div class="it${v.changed?' ch':''}" data-id="${esc(v.id)}">
+    <div class="nm"><div>${esc(v.name)}<span class="pri ${esc(v.prio)}">${esc(v.prio)}</span></div><small title="${esc(meta)}">${esc(meta)}</small></div>
+    <select class="in whn" data-f="when" aria-label="When">${WHEN.map(x => `<option${x===v.when?' selected':''}>${x}</option>`).join('')}</select>
+    <span class="pl" style="display:flex;gap:6px">${sel ? `<select class="in" data-f="plan" aria-label="Plan to buy" style="flex:1">${PLANS.map(p => `<option value="${p}"${p===v.plan?' selected':''}>${esc(optLab(p))}</option>`).join('')}</select>` : `<span class="mut" style="font-size:11px;padding-top:4px">${esc(MODES.find(m => m[0] === UI.mode)[1])}</span>`}</span>
+    <div class="amt"><input class="in money" data-f="custom" type="number" min="0" step="10" inputmode="decimal" placeholder="${v.planned ? Math.round(v.planned) : 'Budget'}" value="${v.custom ?? ''}" aria-label="Custom budget for ${esc(v.name)}"><small>${v.done ? 'Done' : v.counts ? 'Left ' + gbp(v.left) : 'Not Counted'}</small></div>
+  </div>`;
+}
+function drawShop(X){
+  const M = MODEL;
+  $('shopTot').textContent = `${gbp(X.shop)} Still To Buy`;
+  const segs = `<div class="seg"><span>Price Everything At</span>${MODES.map(([k,l]) => `<button class="${UI.mode===k?'on':''}" data-mode="${k}">${l} · ${kgbp(X.modeTot[k])}</button>`).join('')}</div>`;
+  const left = X.items.filter(v => !v.done);
+  const cnt = (w, p) => left.filter(v => v.when === w && v.prio === p).length;
+  const chips = `<div class="chips">${PRI.map(p => `<span class="chip">${p} <b>${cnt('Moving In', p)}</b></span>`).join('')}<span class="chip">First Year <b>${left.filter(v => v.when === 'First Year').length}</b></span><span class="chip">Later <b>${left.filter(v => v.when === 'Later').length}</b></span></div>`;
+  const big = X.shopItems.filter(v => v.planned >= 250 || v.plan === 'Custom' || v.custom != null || v.noPrice).sort((a,b) => (b.noPrice - a.noPrice) || (b.left - a.left));
+  const bigIds = new Set(big.map(v => v.id));
+  const rooms = [...new Set(X.shopItems.filter(v => !bigIds.has(v.id)).map(v => v.room))];
+  let h = segs + chips;
+  h += `<div class="sub2"><span>Big Items & Budgets · Type A Budget To Play With The Numbers</span><span>${gbp(sum(big.map(v=>v.left)))}</span></div>` + (big.length ? big.map(itemRow).join('') : `<div class="empty">None.</div>`);
+  h += `<div class="sub2"><span>Everything Else Moving In · By Room</span><span>${gbp(sum(X.shopItems.filter(v => !bigIds.has(v.id)).map(v=>v.left)))}</span></div>`;
+  for (const r of rooms){
+    const its = X.shopItems.filter(v => v.room === r && !bigIds.has(v.id));
+    const open = its.some(v => v.changed) || (UI.open||[]).includes(r);
+    h += `<details class="room" data-room="${esc(r)}"${open?' open':''}><summary><span>${esc(r)} · ${its.length} Item${its.length>1?'s':''}</span><b>${gbp(sum(its.map(v=>v.left)))}</b></summary>${its.map(itemRow).join('')}</details>`;
+  }
+  const later = X.items.filter(v => !v.done && v.when !== 'Moving In');
+  h += `<details class="room" data-room="__later"${(UI.open||[]).includes('__later') || later.some(v => v.changed) ? ' open' : ''}><summary><span>First Year & Later · ${later.length} Items (Not Counted)</span><b class="mut">${gbp(sum(later.map(v => Math.max(0, v.planned - v.spent))))}</b></summary>${later.map(itemRow).join('')}</details>`;
+  $('shop').innerHTML = h;
+}
+
+/* ---------- projects ---------- */
+function drawProj(X){
+  const ch = !!EDIT.proj;
+  $('projTot').textContent = `${gbp(X.projCash)} From Savings${X.projLoan ? ' · ' + gbp(X.projLoan) + ' Loan' : ''}`;
+  const base = new Map(MODEL.projects.map(p => [p.key, JSON.stringify(projSig([p]))]));
+  let run = X.left - X.shop;
+  const rows = X.projs.map((p,i) => {
+    if (p.on && !/loan/i.test(p.by)) run -= (p.a || 0);
+    const changed = ch && base.get(p.key) !== JSON.stringify(projSig([p]));
+    const meta = [p.area, p.who, p.d ? `${MON[p.d.getMonth()]} ${p.d.getFullYear()}` : '', p.n].filter(Boolean).join(' · ');
+    const done = /^done$/i.test(p.inc);
+    return `<div class="pj${p.on?'':' off'}${changed?' ch':''}" data-pi="${i}">
+      <button class="sw${p.on?' on':''}${done?' done':''}" data-f="inc" aria-label="Count ${esc(p.p)}" ${p.locked||done?'title="' + (p.locked ? "Can't Be Switched Off" : 'Done') + '"':''}></button>
+      <div class="nm"><div>${esc(p.p)}${p.locked?'<span class="tag">Fixed</span>':''}${done?'<span class="tag paid">Done</span>':''}${/dad/i.test(p.by)?'<span class="tag dad">Dad\'s Money</span>':''}</div><small title="${esc(meta)}">${esc(meta) || '&nbsp;'}</small></div>
+      <input class="in money" data-f="a" type="number" min="0" step="50" inputmode="decimal" placeholder="Estimate" value="${p.a ?? ''}" aria-label="Estimate for ${esc(p.p)}" style="width:100%">
+      <select class="in by" data-f="by" aria-label="Paid by">${PAID_BY.map(b => `<option${b===p.by?' selected':''}>${b}</option>`).join('')}</select>
+      ${p.locked ? '<span></span>' : `<button class="x" data-f="del" aria-label="Remove ${esc(p.p)}" title="Remove">✕</button>`}
+    </div>`;
+  }).join('');
+  $('proj').innerHTML = rows
+    + `<div class="addp"><input class="in" id="npName" placeholder="New Project" aria-label="New project name"><input class="in" id="npArea" placeholder="Area" aria-label="Area"><input class="in money" id="npEst" type="number" min="0" step="50" placeholder="£" aria-label="Estimate" style="width:100%"><select class="in" id="npBy" aria-label="Paid by">${PAID_BY.map(b => `<option>${b}</option>`).join('')}</select><button class="btn" id="npAdd">Add</button></div>`
+    + `<div class="sumline"><span>Left After Buying − Shopping</span><b>${gbp(X.left - X.shop)}</b></div><div class="sumline tight"><span>Spare After Projects</span><b style="color:${X.spare<0?'var(--up)':'var(--blue)'}">${gbp(X.spare)}</b></div>`;
+}
+function setProjects(fn){
+  const ps = (EDIT.proj || MODEL.projects).map(p => ({...p}));
+  fn(ps);
+  EDIT.proj = ps.map(p => ({...p, d:p.d ? new Date(p.d) : null}));
+  if (JSON.stringify(projSig(EDIT.proj)) === JSON.stringify(projSig(MODEL.projects))) EDIT.proj = null;
+  saveEdits(); SAVE_STATE = null; render();
+}
+
+/* ---------- loan planner ---------- */
+function drawLoan(X){
+  const L = X.loan, B = MODEL.mb, jl = jointLeft();
+  $('loanNote').textContent = X.projLoan ? `${gbp(X.projLoan)} Of Projects On A Loan` : 'Set A Project To Paid By Loan';
+  $('loan').innerHTML = `<div class="grid2">
+      <div class="fld"><div class="l">Loan Amount</div><input class="in" data-loan="amt" type="number" min="0" step="250" value="${Math.round(L.amt)}"><div class="n">${EDIT.loan.amt != null ? '<a href="#" data-loan-reset="amt" style="color:var(--blue)">Back To The Loan Projects (' + gbp(X.projLoan) + ')</a>' : 'From The Loan-Funded Projects'}</div></div>
+      <div class="fld"><div class="l">APR %</div><input class="in" data-loan="apr" type="number" min="0" max="40" step="0.1" value="${+(L.apr*100).toFixed(2)}"><div class="n">Put The Real Quote In</div></div>
+      <div class="fld"><div class="l">Term (Months)</div><input class="in" data-loan="term" type="number" min="6" max="120" step="6" value="${L.term}"><div class="n">${(L.term/12).toFixed(1).replace('.0','')} Years</div></div>
+      <div class="fld"><div class="l">Monthly Payment</div><div class="v" style="color:var(--plan)">${money(L.pay)}</div><div class="n">Interest ${gbp(L.interest)} In Total</div></div>
+    </div>
+    <div class="li" style="margin-top:6px"><div class="nm"><div>Joint Money Left Each Month</div><small>From FH Monthly Bills, After Bills, Savings And Pots${jl == null ? ' · Not Worked Out Yet' : ''}</small></div><div>${jl == null ? '–' : money(jl)}</div></div>
+    <div class="li"><div class="nm"><div>Left After The Loan Payment</div><small>Split Between ATO And ALH Spends</small></div><div class="${jl != null && jl - L.pay < 0 ? 'neg' : 'pos'}">${jl == null ? '–' : money(jl - L.pay)}</div></div>`;
+}
+function jointLeft(){
+  const B = MODEL.mb; if (!B || !B.take.length) return null;
+  const rises = B.take.map(x => x.rise), near = v => rises.reduce((a,b) => Math.abs(b-v) < Math.abs(a-v) ? b : a, rises[0]);
+  const ra = UI.riseA != null && rises.includes(UI.riseA) ? UI.riseA : near(B.pickA), rl = UI.riseL != null && rises.includes(UI.riseL) ? UI.riseL : near(B.pickL);
+  const tA = B.take.find(x => x.rise === ra).ATO, tL = B.take.find(x => x.rise === rl).ALH;
+  const ato = sum(B.bills.ATO.map(b=>b.a)) + B.office, alh = sum(B.bills.ALH.map(b=>b.a)), jnt = sum(B.bills.JNT.map(b=>b.a));
+  return tA + tL - (ato + alh + jnt + B.savings + sum(B.pots.map(p=>p.a)));
+}
+
+/* ---------- live balances ---------- */
+function drawBal(X){
+  const M = MODEL, b = M.bals; if (!b.nat){ $('bal').innerHTML = `<div class="empty">Couldn't Find Live Balances On The Overview Sheet.</div>`; return; }
+  const E = EDIT.bal, nat = E.nat ?? b.nat.bank, sta = E.sta ?? (b.sta ? b.sta.bank : 0), lisa = E.lisa ?? (b.lisa ? b.lisa.bank : null);
+  const asOf = E.d ? new Date(E.d) : b.nat.d || today(), lisaD = E.lisaD ? new Date(E.lisaD) : (b.lisa && b.lisa.d);
+  const inWin = d => d && d > M.startDate && d <= asOf, ns = a => /^(nat|sta)$/i.test(a);
+  const exp = M.startNat + sum(M.moneyIn.concat(M.paydays.map(p => ({...p, acct:'NAT'}))).filter(m => /received/i.test(m.s) && ns(m.acct || 'NAT') && inWin(m.d)).map(m => m.a))
+            - sum(M.out.filter(o => isPaid(o.s) && ns(o.from) && inWin(o.d)).map(o => o.a))
+            - sum(M.costs.filter(c => ns(c.from) && inWin(c.dp)).map(c => c.paid));
+  const diff = nat + sta - exp;
+  $('balNote').textContent = `As Of ${dky(asOf)}`;
+  const inp = (k, v, step='0.01') => `<input class="in money" data-bal="${k}" type="number" step="${step}" value="${v ?? ''}" style="width:100%">`;
+  $('bal').innerHTML = `
+    <div class="bal"><div>Nationwide Joint Savings (NAT)<small>Bank Says</small></div>${inp('nat', nat)}<span></span></div>
+    <div class="bal"><div>Starling Joint (STA)<small>Bank Says</small></div>${inp('sta', sta)}<span></span></div>
+    <div class="bal"><div>As Of<small>The Date You Checked</small></div><input class="in" data-bal="d" type="date" value="${asOf.toISOString().slice(0,10)}" style="width:100%"><span></span></div>
+    <div class="bal"><div><b style="font-weight:500">Together</b><small>Sheet Expects ${money(exp)}</small></div><div class="r">${money(nat + sta)}</div><div class="r ${Math.abs(diff) < .005 ? 'pos' : 'amb'}">${Math.abs(diff) < .005 ? '✓ Matches' : (diff > 0 ? '+' : '−') + money(Math.abs(diff))}</div></div>
+    <div class="bal"><div>Moneybox LISA<small>Start ${money(M.lisa)}${lisaD ? ' · Checked ' + dk(lisaD) : ''}</small></div>${inp('lisa', lisa)}<div class="r ${lisa != null && Math.abs(lisa - M.lisa) < .005 ? 'pos' : 'amb'}">${lisa == null ? '' : Math.abs(lisa - M.lisa) < .005 ? '✓ Matches' : (lisa > M.lisa ? '+' : '−') + money(Math.abs(lisa - M.lisa))}</div></div>
+    <div class="empty" style="font-size:11.5px">${Math.abs(diff) < .005 ? 'Nothing missing.' : diff > 0 ? 'The bank has more than the sheet: something paid in that isn\'t on Money In, or something logged too high.' : 'The bank has less than the sheet: something paid that isn\'t on Spending or Buying Costs.'} Moving money between Nationwide and Starling doesn't need logging.</div>`;
 }
 
 /* ---------- costs ---------- */
@@ -716,28 +996,27 @@ function drawCosts(X){
 
 /* ---------- timeline ---------- */
 function events(X){
-  const M = MODEL, ev = [], comp = X.comp, start = M.startDate, t = today();
-  for (const p of M.paydays) if (p.d > start && p.d <= comp) ev.push({d:p.d, l:p.n || (MON[p.d.getMonth()]+' Payday'), a:p.a, k:'in', c:COL.in, sub:'Saved From Wages'});
-  const sav = M.mb ? M.mb.savings : 0;
-  const lastMonth = mk(comp) + 8;
-  if (sav) for (let m = mk(comp); m <= Math.max(lastMonth, ...X.onP.filter(p=>p.d).map(p => mk(p.d))); m++){
-    const d = paydayIn(Math.floor(m/12), m%12); if (d > comp) ev.push({d, l:MON[d.getMonth()]+' Payday', a:sav, k:'in', c:COL.in, sub:'Savings Pot Once Moved In'});
-  }
+  const M = MODEL, ev = [], comp = X.comp, start = M.startDate;
+  for (const p of M.paydays) if (p.d > start) ev.push({d:p.d, l:p.n || (MON[p.d.getMonth()]+' Payday'), a:p.a, k:'in', c:COL.in, sub:p.d > comp ? 'After Completion · Not Counted' : 'Saved From Wages'});
   for (const x of M.moneyIn){
     if (x.d && x.d <= start) continue;
     const nod = !x.d, d = x.d || (isAfter(x.s) ? addDays(comp, 14) : comp);
-    ev.push({d, l:x.f, a:x.a, k:'in', c:isDad(x.u) ? COL.dad : COL.in, nodate:nod, sub:[nod ? 'No Date Yet' : '', /received/i.test(x.s) ? 'Received' : tc(x.s), isDad(x.u) ? 'House Things Only' : ''].filter(Boolean).join(' · ')});
+    ev.push({d, l:x.f, a:x.a, k:'in', c:isDad(x.u) ? COL.dad : COL.in, nodate:nod, sub:[nod ? 'No Date Yet' : '', tc(x.s), isDad(x.u) ? 'House Things Only' : ''].filter(Boolean).join(' · ')});
   }
-  for (const c of M.costs) if (c.left > 0){ const cd = costDate(c, X); ev.push({d:cd.d, l:c.i, a:-c.left, k:'out', c:COL.out, sub:tc(c.t) + (c.w ? ' · ' + c.w : ''), est:cd.est, grp:tc(c.t)}); }
-  for (const o of M.out) if (!o.hist){ const nod = !o.d; ev.push({d:o.d || comp, l:o.w, a:-o.a, k:'out', c:COL.out, nodate:nod, sub:[tc(o.t), nod ? 'No Date Yet' : '', o.s].filter(Boolean).join(' · ')}); }
-  for (const p of X.onP) if (p.a){ const d = p.d || addDays(comp, 30); ev.push({d, l:p.p, a:-p.a, k:'plan', c:/dad/i.test(p.from) ? COL.dad : COL.plan, nodate:!p.d, sub:'Plan · ' + p.from + (p.d ? '' : ' · No Month Yet')}); }
+  for (const c of M.costs){
+    if (c.paid > 0 && c.dp && c.dp > start) ev.push({d:c.dp, l:c.i, a:-c.paid, k:'out', c:COL.out, sub:'Buying Cost · Paid'});
+    if (c.left > 0){ const cd = costDate(c, X); ev.push({d:cd.d, l:c.i, a:-c.left, k:'out', c:COL.out, sub:tc(c.t) + (c.w ? ' · ' + c.w : ''), est:cd.est, grp:tc(c.t)}); }
+  }
+  for (const o of M.out) if (!o.hist){ const nod = !o.d; ev.push({d:o.d || comp, l:o.w, a:-o.a, k:'out', c:COL.out, nodate:nod, sub:[o.other ? 'Other Money Out' : o.room, nod ? 'No Date Yet' : '', o.s].filter(Boolean).join(' · ')}); }
+  if (X.shop) ev.push({d:comp, l:'Moving-In Shopping', a:-X.shop, k:'plan', c:COL.plan, sub:`${X.shopItems.length} Items Still To Buy · Shown At Completion`});
+  for (const p of X.onP) if (p.a && !/loan/i.test(p.by)){ const d = p.d || addDays(comp, 30); ev.push({d, l:p.p, a:-p.a, k:'plan', c:/dad/i.test(p.by) ? COL.dad : COL.plan, nodate:!p.d, sub:'Project' + (p.d ? '' : ' · No Month Yet')}); }
   if (M.completion) ev.push({d:M.completion, l:'Completion', a:0, k:'info', info:'Keys', c:COL.blue, sub:'LISA Paid To The Solicitor For The Deposit'});
   if (M.firstPayD) ev.push({d:M.firstPayD, l:'First Mortgage Payment', a:0, k:'info', info:gbp(M.firstPayA), c:COL.blue, sub:'From Wages, Not Savings'});
   return ev.sort((a,b) => a.d - b.d);
 }
 function drawTimeline(X){
   const M = MODEL, ev = events(X), t = today();
-  const first = mk(M.startDate), last = Math.max(mk(X.comp) + 8, ...ev.map(e => mk(e.d)));
+  const first = mk(M.startDate), last = Math.max(mk(X.comp) + 3, ...ev.map(e => mk(e.d)));
   const months = [];
   for (let m = first; m <= last; m++){ const d = day(Math.floor(m/12), m%12, 1); months.push({id:mid(d), d, ev:ev.filter(e => mk(e.d) === m)}); }
   let bal = M.startBal;
@@ -766,9 +1045,8 @@ function drawTimeline(X){
   s += `<path d="${path}" fill="none" stroke="${COL.blue}" stroke-width="2.2" pointer-events="none"/>`;
   months.forEach((m,i) => { const cx = padL + cw*i + cw/2; s += `<circle cx="${cx}" cy="${yb(m.bal)}" r="3" fill="${m.bal<0?COL.out:COL.blue}" pointer-events="none"/>`; if (cw > 46) s += `<text x="${cx}" y="${yb(m.bal)-8}" fill="#9ec8ff" font-size="10" text-anchor="middle" pointer-events="none">${kgbp(m.bal)}</text>`; });
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;
-  $('tlNote').textContent = MODEL.costs.some(c => c.left > 0 && !c.due) ? 'Buying-Cost Dates Are Estimates Until The Due Column Is Filled In' : '';
+  $('tlNote').textContent = MODEL.costs.some(c => c.left > 0 && !c.due) ? 'Buying-Cost Dates Are Estimates' : '';
 
-  /* month detail */
   const m = months.find(x => x.id === UI.month);
   const ins = m.ev.filter(e => e.a > 0);
   const outs = [];
@@ -782,7 +1060,7 @@ function drawTimeline(X){
   let h = '';
   if (ins.length) h += `<div class="wk"><h3><span>${label} · Money In</span><b class="pos">+${money(m.in)}</b></h3>${ins.map(rowH).join('')}</div>`;
   if (outs.length) h += `<div class="wk"><h3><span>${label} · Money Out</span><b>${m.out+m.plan ? '−' + money(m.out+m.plan) : ''}</b></h3>${outs.map(rowH).join('')}</div>`;
-  h += `<div class="wk"><h3><span>Savings At End Of ${MON[m.d.getMonth()]}</span><b style="color:${m.bal<0?'var(--up)':'var(--text)'}">${gbp(m.bal)}</b></h3><div class="empty" style="font-size:12px">${M.completion && m.d > M.completion ? 'Nationwide (the LISA has gone on the deposit).' : 'Nationwide + LISA together.'}${!ins.length && !outs.length ? ' Nothing in or out this month.' : ''}</div></div>`;
+  h += `<div class="wk"><h3><span>Savings At End Of ${MON[m.d.getMonth()]}</span><b style="color:${m.bal<0?'var(--up)':'var(--text)'}">${gbp(m.bal)}</b></h3><div class="empty" style="font-size:12px">${M.completion && m.d > M.completion ? 'Nationwide + Starling (the LISA has gone on the deposit).' : 'Nationwide + Starling + LISA together.'}${!ins.length && !outs.length ? ' Nothing in or out this month.' : ''}</div></div>`;
   $('month').innerHTML = h;
   el._months = months;
 }
@@ -790,35 +1068,37 @@ function drawTimeline(X){
 /* ---------- spent + coming in ---------- */
 function drawSpent(X){
   const M = MODEL, paid = M.out.filter(o => isPaid(o.s)), pl = M.out.filter(o => !isPaid(o.s));
-  $('spentTot').textContent = `${money(sum(paid.map(o=>o.a)))} Paid${pl.length ? ' · ' + money(sum(pl.map(o=>o.a))) + ' Planned' : ''}`;
-  const by = re => sum(paid.filter(o => re.test(o.t)).map(o => o.a));
-  const buy = by(/buying/i), mov = by(/moving/i), oth = sum(paid.map(o=>o.a)) - buy - mov;
-  const list = [...M.out].sort((a,b) => (b.d ? b.d : 9e15) - (a.d ? a.d : 9e15));
+  const house = sum(paid.filter(o => !o.other && !o.before).map(o => o.a)), before = sum(paid.filter(o => o.before).map(o => o.a)), oth = sum(paid.filter(o => o.other).map(o => o.a));
+  $('spentTot').textContent = `${money(house + X.costPaid + oth)} Paid${pl.length ? ' · ' + money(sum(pl.map(o=>o.a))) + ' Planned' : ''}`;
+  const list = [...M.out.map(o => ({...o, kind:'s'})), ...M.costs.filter(c => c.paid > 0).map(c => ({w:c.i, d:c.dp, s:'Paid', a:c.paid, from:c.from, kind:'c'}))]
+    .sort((a,b) => (b.d ? b.d : (b.before ? -1 : 9e15)) - (a.d ? a.d : (a.before ? -1 : 9e15)));
   $('spent').innerHTML = `<div class="mbox" style="grid-template-columns:repeat(3,1fr)">
-      <div class="mb" style="--oc:${COL.out}"><div class="l">Buying</div><div class="v">${money(buy)}</div><div class="n">Fees & Deposit Paid</div></div>
-      <div class="mb" style="--oc:${COL.dad}"><div class="l">Moving In</div><div class="v">${money(mov)}</div><div class="n">Furniture & Kit</div></div>
-      <div class="mb" style="--oc:#7d887f"><div class="l">Other</div><div class="v">${money(oth)}</div><div class="n">Anything Else</div></div></div>`
-    + (list.length ? list.map(o => `<div class="li"><div class="nm"><div>${esc(o.w)}<span class="tag ${isPaid(o.s)?'paid':'pl'}">${esc(tc(o.s))}</span></div><small>${[o.d ? dky(o.d) : 'No Date Yet', tc(o.t), o.cost ? 'Buying Cost: ' + o.cost : '', o.from ? 'From ' + o.from : ''].filter(Boolean).map(esc).join(' · ')}</small></div><div>${money(o.a)}</div></div>`).join('')
-                   : `<div class="empty">Nothing Logged Yet. Add Payments Under MONEY GOING OUT.</div>`);
+      <div class="mb" style="--oc:${COL.out}"><div class="l">Buying Costs</div><div class="v">${money(X.costPaid)}</div><div class="n">Fees & Deposit Paid</div></div>
+      <div class="mb" style="--oc:${COL.plan}"><div class="l">House Items</div><div class="v">${money(house)}</div><div class="n">${before ? '+ ' + money(before) + ' Before Tracking' : 'Since 26 Nov'}</div></div>
+      <div class="mb" style="--oc:#7d887f"><div class="l">Other Money Out</div><div class="v">${money(oth)}</div><div class="n">Not For The House</div></div></div>`
+    + list.slice(0, 40).map(o => `<div class="li"><div class="nm"><div>${esc(o.w)}<span class="tag ${isPaid(o.s)?'paid':'pl'}">${esc(tc(o.s))}</span>${o.kind==='c'?'<span class="tag">Buying Cost</span>':''}${o.kind==='s' && o.id && !o.done ? '<span class="tag amb">Part</span>' : ''}</div><small>${[o.d ? dky(o.d) : o.before ? 'Before Tracking' : 'No Date Yet', o.kind==='s' ? (o.other ? 'Other Money Out' : o.room) : '', o.shop, o.from && !o.before ? 'From ' + o.from : ''].filter(Boolean).map(esc).join(' · ')}</small></div><div>${money(o.a)}</div></div>`).join('')
+    + (list.length > 40 ? `<div class="empty">+ ${list.length - 40} More On The Spending Page.</div>` : '');
 }
 function drawIn(X){
-  const M = MODEL, exp = M.moneyIn.filter(m => !/received/i.test(m.s)), rec = M.moneyIn.filter(m => /received/i.test(m.s));
-  $('inTot').textContent = `${gbp(sum(exp.map(m=>m.a)))} Still Expected${rec.length ? ' · ' + gbp(sum(rec.map(m=>m.a))) + ' Received' : ''}`;
-  $('moneyIn').innerHTML = M.moneyIn.length ? M.moneyIn.map(m => `<div class="li"><div class="nm"><div>${esc(m.f)}${isDad(m.u)?'<span class="tag dad">House Things Only</span>':''}${/received/i.test(m.s)?'<span class="tag rec">Received</span>':''}</div><small>${[m.d ? dky(m.d) : 'No Date Yet', tc(m.s), m.n].filter(Boolean).map(esc).join(' · ')}</small></div><div class="pos">+${money(m.a)}</div></div>`).join('')
+  const M = MODEL, all = [...M.moneyIn, ...M.paydays.map(p => ({f:p.n, d:p.d, a:p.a, s:p.s, u:'Anything', n:''}))].sort((a,b) => (a.d ? a.d : 9e15) - (b.d ? b.d : 9e15));
+  const exp = all.filter(m => !/received/i.test(m.s)), rec = all.filter(m => /received/i.test(m.s));
+  $('inTot').textContent = `${gbp(sum(exp.filter(m => !isAfter(m.s) && (!m.d || m.d <= X.comp)).map(m=>m.a)))} Still To Come By Completion`;
+  $('moneyIn').innerHTML = all.length ? all.map(m => { const after = isAfter(m.s) || (m.d && m.d > X.comp);
+    return `<div class="li"><div class="nm"><div>${esc(m.f)}${isDad(m.u)?'<span class="tag dad">House Things Only</span>':''}${/received/i.test(m.s)?'<span class="tag rec">Received</span>':''}${after?'<span class="tag">Not Counted</span>':''}</div><small>${[m.d ? dky(m.d) : 'No Date Yet', after ? 'After Completion' : tc(m.s), m.n].filter(Boolean).map(esc).join(' · ')}</small></div><div class="${after?'mut':'pos'}">+${money(m.a)}</div></div>`; }).join('')
     : `<div class="empty">Nothing Listed Yet.</div>`;
 }
 
 /* ---------- once moved in ---------- */
 function drawMonthly(){
   const B = MODEL.mb;
-  if (!B || !B.take.length){ $('rise').innerHTML = ''; $('monthly').innerHTML = `<div class="empty">FH Monthly Bills Couldn't Be Read.</div>`; return; }
+  if (!B || !B.take.length){ $('rise').innerHTML = ''; $('monthly').innerHTML = `<div class="empty">FH Monthly Bills Couldn't Be Read. Open FH Finances In Excel And Save It Once.</div>`; return; }
   const rises = B.take.map(x => x.rise);
   const near = v => rises.reduce((a,b) => Math.abs(b-v) < Math.abs(a-v) ? b : a, rises[0]);
   if (UI.riseA == null || !rises.includes(UI.riseA)) UI.riseA = near(B.pickA);
   if (UI.riseL == null || !rises.includes(UI.riseL)) UI.riseL = near(B.pickL);
   const opts = pick => [...new Set([0,.01,.02,.03,.04,.05,.06,.08,near(pick)].filter(v => rises.includes(v)))].sort((a,b)=>a-b);
   const pctS = v => (Math.round(v*1000)/10) + '%';
-  $('rise').innerHTML = `<div class="seg"><span>ATO Pay Rise</span>${opts(B.pickA).map(v => `<button class="${v===UI.riseA?'on':''}" data-ra="${v}" title="${v===near(B.pickA)?'Picked In The Sheet':''}">${pctS(v)}</button>`).join('')}</div>`
+  $('rise').innerHTML = `<div class="seg"><span>ATO Pay Rise</span>${opts(B.pickA).map(v => `<button class="${v===UI.riseA?'on':''}" data-ra="${v}">${pctS(v)}</button>`).join('')}</div>`
     + `<div class="seg"><span>ALH</span>${opts(B.pickL).map(v => `<button class="${v===UI.riseL?'on':''}" data-rl="${v}">${pctS(v)}</button>`).join('')}</div>`;
   const tA = B.take.find(x => x.rise === UI.riseA).ATO, tL = B.take.find(x => x.rise === UI.riseL).ALH;
   const ato = sum(B.bills.ATO.map(b=>b.a)) + B.office, alh = sum(B.bills.ALH.map(b=>b.a)), jnt = sum(B.bills.JNT.map(b=>b.a));
@@ -856,21 +1136,142 @@ function drawMort(){
 /* =========================================================================
    INTERACTION
    ========================================================================= */
+function setItem(id, f, val){
+  const it = MODEL.items.find(x => x.id === id); if (!it) return;
+  const e = EDIT.items[id] || {};
+  if (f === 'custom') val = val === '' || val == null ? null : Math.max(0, +val);
+  if (f === 'plan' && val !== 'Custom' && ('custom' in e ? e.custom : it.custom) != null) e.custom = null;   /* picking a rank drops a typed budget */
+  e[f] = val;
+  for (const k of Object.keys(e)) if ((e[k] ?? null) === (it[k] ?? null)) delete e[k];
+  if (Object.keys(e).length) EDIT.items[id] = e; else delete EDIT.items[id];
+  saveEdits(); SAVE_STATE = null; render();
+}
 document.addEventListener('click', e => {
   if (!MODEL || e.target.closest('[data-act]')) return;
-  const p = e.target.closest('[data-plan]');
-  if (p){ const id = +p.dataset.plan, pl = MODEL.plans.find(x => x.id === id), sheetOn = /^yes$/i.test(pl.inc);
-          const now = planOn(pl); if (!now === sheetOn) delete PLAN_OVERRIDE[id]; else PLAN_OVERRIDE[id] = !now; render(); return; }
-  if (e.target.closest('#planReset')){ PLAN_OVERRIDE = {}; render(); return; }
+  const md = e.target.closest('[data-mode]'); if (md){ UI.mode = md.dataset.mode; saveUI(); render(); return; }
+  const sw = e.target.closest('.pj [data-f="inc"]');
+  if (sw){ const i = +sw.closest('.pj').dataset.pi; setProjects(ps => { const p = ps[i]; if (p.locked || /^done$/i.test(p.inc)) return; p.inc = /^yes$/i.test(p.inc) ? 'No' : 'Yes'; }); return; }
+  const del = e.target.closest('.pj [data-f="del"]');
+  if (del){ const i = +del.closest('.pj').dataset.pi; const p = projectsNow()[i]; if (p && !p.locked && confirm(`Remove "${p.p}" From The Projects?\n\nIt Comes Off The Sheet When You Press Save To Workbook.`)) setProjects(ps => ps.splice(i, 1)); return; }
+  if (e.target.id === 'npAdd'){
+    const n = $('npName').value.trim(); if (!n){ $('npName').focus(); $('npName').placeholder = 'Name The Project First'; return; }
+    const a = $('npEst').value === '' ? null : +$('npEst').value;
+    setProjects(ps => ps.push({key:'n'+Date.now(), p:tc(n), area:tc($('npArea').value.trim()), d:null, a, inc:'Yes', by:$('npBy').value, who:'', locked:false, n:''}));
+    return;
+  }
+  const lr = e.target.closest('[data-loan-reset]'); if (lr){ e.preventDefault(); delete EDIT.loan[lr.dataset.loanReset]; saveEdits(); render(); return; }
   const m = e.target.closest('.tm'); if (m){ UI.month = m.dataset.m; render(); return; }
-  const ra = e.target.closest('[data-ra]'); if (ra){ UI.riseA = +ra.dataset.ra; saveUI(); drawMonthly(); return; }
-  const rl = e.target.closest('[data-rl]'); if (rl){ UI.riseL = +rl.dataset.rl; saveUI(); drawMonthly(); return; }
+  const ra = e.target.closest('[data-ra]'); if (ra){ UI.riseA = +ra.dataset.ra; saveUI(); drawMonthly(); drawLoan(calc()); return; }
+  const rl = e.target.closest('[data-rl]'); if (rl){ UI.riseL = +rl.dataset.rl; saveUI(); drawMonthly(); drawLoan(calc()); return; }
+});
+document.addEventListener('toggle', e => {
+  const d = e.target; if (!d.matches || !d.matches('details.room')) return;
+  const r = d.dataset.room; UI.open = (UI.open || []).filter(x => x !== r); if (d.open) UI.open.push(r);
+}, true);
+document.addEventListener('change', e => {
+  if (!MODEL) return;
+  const t = e.target;
+  const row = t.closest('.it');
+  if (row && t.dataset.f){ setItem(row.dataset.id, t.dataset.f, t.value); return; }
+  const pr = t.closest('.pj');
+  if (pr && t.dataset.f){ const i = +pr.dataset.pi, f = t.dataset.f; setProjects(ps => { ps[i][f] = f === 'a' ? (t.value === '' ? null : Math.max(0, +t.value)) : t.value; }); return; }
+  if (t.dataset.loan){ const k = t.dataset.loan, v = +t.value; if (!isFinite(v)) return;
+    EDIT.loan[k] = k === 'apr' ? v/100 : v;
+    if (k !== 'amt' && EDIT.loan[k] === MODEL.loanIn[k]) delete EDIT.loan[k];
+    saveEdits(); SAVE_STATE = null; render(); return; }
+  if (t.dataset.bal){ const k = t.dataset.bal;
+    if (k === 'd') EDIT.bal.d = t.value ? new Date(t.value + 'T12:00:00').toISOString() : undefined;
+    else EDIT.bal[k] = t.value === '' ? null : +t.value;
+    if (k === 'lisa') EDIT.bal.lisaD = today().toISOString();
+    saveEdits(); SAVE_STATE = null; render(); return; }
 });
 document.addEventListener('input', e => {
   const k = e.target.dataset && e.target.dataset.k; if (!k) return;
   UI[k] = +e.target.value; saveUI(); drawMort();
   const el = document.querySelector(`[data-k="${k}"]`); if (el) el.focus();
 });
+
+/* =========================================================================
+   SAVE TO WORKBOOK  (Excel Online via Microsoft Graph)
+   ========================================================================= */
+async function saveToWorkbook(){
+  if (!FILE_META || FILE_META.source !== 'onedrive') return;
+  SAVE_STATE = {busy:true}; drawSavebar();
+  const id = encodeURIComponent(FILE_META.id), W = `/me/drive/items/${id}/workbook`;
+  let tk, sid = null;
+  const H = () => sid ? {'workbook-session-id':sid} : {};
+  const range = (sheet, addr, body) => graph(`${W}/worksheets('${encodeURIComponent(sheet)}')/range(address='${addr}')`, tk, {method:'PATCH', headers:H(), body});
+  try {
+    tk = await token();
+    const s = await graph(`${W}/createSession`, tk, {method:'POST', body:{persistChanges:true}});
+    sid = s && s.id;
+    const done = [];
+
+    /* items: When / Plan To Buy / Custom Budget in Item Planner Q:S */
+    for (const [iid, e] of Object.entries(EDIT.items)){
+      const it = MODEL.items.find(x => x.id === iid); if (!it) continue;
+      const v = itemView(it);
+      await range('Item Planner', `Q${it.row}:S${it.row}`, {values:[[v.when, v.plan, v.custom ?? '']]});
+    }
+    if (Object.keys(EDIT.items).length) done.push(`${Object.keys(EDIT.items).length} Item${Object.keys(EDIT.items).length>1?'s':''}`);
+
+    /* projects: rewrite the table body */
+    if (EDIT.proj){
+      const tr = await graph(`${W}/tables('Projects')/range?$select=address`, tk, {headers:H()});
+      const m = String(tr.address).match(/!([A-Z]+)(\d+):([A-Z]+)(\d+)/);
+      const top = +m[2], bottom = +m[4];
+      let bodyRows = bottom - top;
+      const ps = EDIT.proj;
+      if (ps.length > bodyRows){
+        const extra = Array.from({length:ps.length - bodyRows}, () => Array(9).fill(''));
+        await graph(`${W}/tables('Projects')/rows/add`, tk, {method:'POST', headers:H(), body:{values:extra}});
+        bodyRows = ps.length;
+      }
+      const vals = ps.map(p => [p.p, p.area || '', p.d ? toSerial(new Date(p.d)) : '', p.a ?? '', p.inc, p.by, p.who || '', p.locked ? 'Yes' : '', p.n || '']);
+      while (vals.length < bodyRows) vals.push(Array(9).fill(''));
+      await range('Projects', `A${top+1}:I${top+bodyRows}`, {values:vals});
+      done.push('Projects');
+    }
+
+    /* loan planner */
+    if (Object.keys(EDIT.loan).length){
+      const r0 = PJ_AMT_ROW;
+      if ('amt' in EDIT.loan) await range('Projects', `L${r0}`, {values:[[EDIT.loan.amt]]});
+      if ('apr' in EDIT.loan) await range('Projects', `L${r0+1}`, {values:[[EDIT.loan.apr]]});
+      if ('term' in EDIT.loan) await range('Projects', `L${r0+2}`, {values:[[EDIT.loan.term]]});
+      done.push('Loan Planner');
+    }
+
+    /* live balances on the Overview */
+    if (Object.keys(EDIT.bal).length){
+      const b = MODEL.bals, E = EDIT.bal;
+      if (b.nat && ('nat' in E || 'd' in E)) await range('Overview', `B${b.nat.row}:C${b.nat.row}`, {values:[[E.nat ?? b.nat.bank, toSerial(E.d ? new Date(E.d) : b.nat.d)]]});
+      if (b.sta && 'sta' in E) await range('Overview', `B${b.sta.row}`, {values:[[E.sta]]});
+      if (b.lisa && 'lisa' in E) await range('Overview', `B${b.lisa.row}:C${b.lisa.row}`, {values:[[E.lisa, toSerial(today())]]});
+      done.push('Balances');
+    }
+
+    await graph(`${W}/closeSession`, tk, {method:'POST', headers:H()}).catch(() => {});
+    applyEditsToModel();
+    EDIT = blankEdit(); saveEdits();
+    SAVE_STATE = {ok:`Saved To FH Finances: ${done.join(', ')}`};
+    render();
+    setTimeout(() => loadFromOneDrive(true), 5000);   /* pick up Excel's own recalculated copy */
+  } catch (err) {
+    console.error(err);
+    if (sid) graph(`${W}/closeSession`, tk, {method:'POST', headers:{'workbook-session-id':sid}}).catch(() => {});
+    SAVE_STATE = {err:`Couldn't Save: ${err.message}. Nothing Is Lost - The Changes Are Still Here. If It Keeps Failing, Close The File In Excel And Try Again.`};
+    drawSavebar();
+  }
+}
+function applyEditsToModel(){
+  for (const it of MODEL.items){ const v = itemView(it); it.when = v.when; it.plan = v.plan; it.custom = v.custom; }
+  if (EDIT.proj) MODEL.projects = EDIT.proj.map((p,i) => ({...p, key:'p'+i, d:p.d ? new Date(p.d) : null}));
+  for (const k of ['apr','term']) if (k in EDIT.loan) MODEL.loanIn[k] = EDIT.loan[k];
+  const b = MODEL.bals, E = EDIT.bal;
+  if (b.nat && 'nat' in E) b.nat.bank = E.nat; if (b.nat && E.d) b.nat.d = new Date(E.d);
+  if (b.sta && 'sta' in E) b.sta.bank = E.sta; if (b.lisa && 'lisa' in E){ b.lisa.bank = E.lisa; b.lisa.d = today(); }
+}
 
 /* tooltips */
 const tip = $('tip');
@@ -889,17 +1290,17 @@ document.addEventListener('pointermove', e => {
   if (ct){
     const cs = MODEL.costs.filter(c => c.t === ct.dataset.ct && c.inc), X = calc();
     tip.innerHTML = `<div class="h">${esc(TYPE_NAME[norm(ct.dataset.ct)] || ct.dataset.ct)}</div>` + cs.map(c => { const cd = costDate(c, X);
-      return `<div class="r">${esc(c.i)}<b>${money(c.a)}${c.paid ? ' · Paid' : c.left === 0 ? ' · Logged' : ' · ' + (cd.est ? '~' : '') + dk(cd.d)}</b></div>`; }).join('');
+      return `<div class="r">${esc(c.i)}<b>${money(c.a)}${c.left === 0 ? ' · Paid' : c.paid ? ' · ' + money(c.paid) + ' Paid' : ' · ' + (cd.est ? '~' : '') + dk(cd.d)}</b></div>`; }).join('');
     return place(e.clientX, e.clientY);
   }
   if (tm){
     const m = $('tl')._months.find(x => x.id === tm.dataset.m); if (!m) return hideTip();
-    tip.innerHTML = `<div class="h">${MON[m.d.getMonth()]} ${m.d.getFullYear()}</div><div class="r">Money In<b class="pos">+${money(m.in)}</b></div><div class="r">Money Out<b>−${money(m.out)}</b></div>${m.plan ? `<div class="r">Plans<b>−${money(m.plan)}</b></div>` : ''}<div class="r">Savings At Month End<b>${money(m.bal)}</b></div>`;
+    tip.innerHTML = `<div class="h">${MON[m.d.getMonth()]} ${m.d.getFullYear()}</div><div class="r">Money In<b class="pos">+${money(m.in)}</b></div><div class="r">Money Out<b>−${money(m.out)}</b></div>${m.plan ? `<div class="r">Shopping & Projects<b>−${money(m.plan)}</b></div>` : ''}<div class="r">Savings At Month End<b>${money(m.bal)}</b></div>`;
     return place(e.clientX, e.clientY);
   }
   hideTip();
 });
-let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => MODEL && !$('dash').classList.contains('hide') && render(), 120); });
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => MODEL && !$('dash').classList.contains('hide') && !document.activeElement.matches('input,select') && render(), 120); });
 
 /* =========================================================================
    START
