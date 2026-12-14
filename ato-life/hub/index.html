@@ -128,6 +128,7 @@ a{color:var(--gold);text-decoration:none}
 .cal-d.first{border-top:0;padding-top:0}
 .rem-h{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;border-top:1px solid var(--border);padding:10px 0 6px;margin-top:8px;font-size:13px;color:var(--text);text-align:left;cursor:pointer}
 .rem-h:first-of-type{border-top:0;margin-top:4px}
+.rem-h .ldot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
 .rem{display:flex;gap:10px;align-items:baseline;margin-top:7px;font-size:13px}
 .rem .dot{width:7px;height:7px;border-radius:50%;border:1px solid var(--border2);flex-shrink:0;transform:translateY(-1px)}
 .rem .nm{flex:1;min-width:0}
@@ -762,6 +763,14 @@ function runWindowBlock(ds, s){
 var REM_LS = 'atoHub_rem';
 var REM = readJSON(REM_LS), REM_UI = {err:false, open:{}};
 var REM_OPEN_RE = /^(t\s*&\s*t|today\s*(&|and)\s*tomorrow)$|\blife\b/i;   // these lists start open, the rest fold away
+// fixed order and colours: t&t (ato gold), life (joint colour), future, someday, then any other list
+var REM_ORDER = [
+  {re:/^(t\s*&\s*t|today\s*(&|and)\s*tomorrow)$/i, col:'#A48300'},   // andrew's colour on the family page
+  {re:/\blife\b/i, col:'#A79B8E'},                                    // joint colour on the family page
+  {re:/^future$/i}, {re:/^someday$/i}
+];
+function remRank(name){ var n = String(name).trim(); for(var i = 0; i < REM_ORDER.length; i++){ if(REM_ORDER[i].re.test(n)) return i; } return REM_ORDER.length; }
+function remCol(name){ var r = REM_ORDER[remRank(name)]; return r && r.col || null; }
 function remOpen(name){ return REM_UI.open[name] != null ? REM_UI.open[name] : REM_OPEN_RE.test(String(name).trim()); }
 var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 var REM_SHORTCUT = 'shortcuts://run-shortcut?name=' + encodeURIComponent('hub reminders');
@@ -791,13 +800,14 @@ function remDueText(w, s){
 }
 function remLists(){
   var all = (REM && REM.lists) || [], want = D.settings.remindersLists || [];
-  if(!want.length) return all;
   var out = [];
+  function ordered(a){ return a.map(function(l, k){ return {l:l, k:k}; }).sort(function(a, b){ return remRank(a.l.name) - remRank(b.l.name) || a.k - b.k; }).map(function(x){ return x.l; }); }
+  if(!want.length) return ordered(all);
   want.forEach(function(n){
     var m = all.filter(function(l){ return l.name.toLowerCase() === String(n).trim().toLowerCase(); })[0];
     out.push(m || {name:n, items:[], missing:true});
   });
-  return out;
+  return ordered(out);
 }
 function remindersCard(s){
   if(!sync.cfg) return '';    // reminders come through the sync worker
@@ -809,16 +819,16 @@ function remindersCard(s){
   remLists().forEach(function(l, i){
     var items = l.items.map(function(it, k){ return {it:it, w:remWhen(it.due), k:k}; });
     items.sort(function(a, b){ return a.w && b.w ? a.w.t - b.w.t : a.w ? -1 : b.w ? 1 : a.k - b.k; });
-    var open = remOpen(l.name);
+    var open = remOpen(l.name), col = remCol(l.name);
     var over = items.filter(function(x){ var d = remDueText(x.w, s); return d && d.col === 'var(--red)'; }).length;
     h += '<button class="rem-h" data-act="remlist" data-v="' + attr(l.name) + '">'
-      + '<span>' + esc(l.name.toLowerCase()) + '</span><span class="small">' + (over ? '<span style="color:var(--red)">' + over + ' overdue</span> · ' : '') + l.items.length + ' ' + (open ? '▾' : '▸') + '</span></button>';
+      + '<span' + (col ? ' style="color:' + col + '"' : '') + '>' + (col ? '<span class="ldot" style="background:' + col + '"></span>' : '') + esc(l.name.toLowerCase()) + '</span><span class="small">' + (over ? '<span style="color:var(--red)">' + over + ' overdue</span> · ' : '') + l.items.length + ' ' + (open ? '▾' : '▸') + '</span></button>';
     if(!open) return;
     if(l.missing){ h += '<div class="small" style="margin:4px 0 2px">the shortcut didn\'t send this list · check the name in settings</div>'; return; }
     if(!items.length){ h += '<div class="small" style="color:var(--green);margin:4px 0 2px">✓ all done</div>'; return; }
     items.forEach(function(x){
       var d = remDueText(x.w, s);
-      h += '<div class="rem"><span class="dot"></span><span class="nm">' + esc(x.it.title) + '</span>' + (d ? '<span class="due" style="color:' + d.col + '">' + esc(d.text) + '</span>' : '') + '</div>';
+      h += '<div class="rem"><span class="dot"' + (col ? ' style="border-color:' + col + '"' : '') + '></span><span class="nm">' + esc(x.it.title) + '</span>' + (d ? '<span class="due" style="color:' + d.col + '">' + esc(d.text) + '</span>' : '') + '</div>';
     });
   });
   var age = Date.now() - (garminTime(REM.updatedAt) || 0), stale = age > 12 * 3600000;
@@ -1285,7 +1295,7 @@ function sheetRemindersSection(){
   if(!sync.cfg) return '';
   var sent = ((REM && REM.lists) || []).map(function(l){ return l.name; });
   return '<div class="lbl" style="margin:8px 0 0">reminders</div>'
-    + '<div class="small">lists to show on today, in order, separated by commas. t&t (today & tomorrow) and life lists are open, the rest fold away. leave blank to show every list the shortcut sends.</div>'
+    + '<div class="small">lists to show on today, separated by commas. they always sort t&t, life, future, someday, then anything else. t&t and life are open, the rest fold away. leave blank to show every list the shortcut sends.</div>'
     + '<label class="field">lists<input id="st-rem" type="text" value="' + attr((D.settings.remindersLists || []).join(', ')) + '" placeholder="e.g. today & tomorrow, joint" autocomplete="off"></label>'
     + '<div class="small">' + (sent.length ? 'the shortcut sends: ' + esc(sent.join(', ')) : 'nothing sent yet · run the hub reminders shortcut') + '</div>'
     + '<button class="btn" data-act="saveremlists">save lists</button>';
