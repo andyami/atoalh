@@ -125,8 +125,8 @@ Andy keeps Apple Reminders (lists: today & tomorrow, future, eventually, plus jo
 
 - The Shortcut finds every open reminder and posts one line per reminder, `list || title || due` (due is ISO 8601 or empty), as JSON `{"text": …}` to `POST /reminders` on the sync Worker with the same sync key. It runs from personal automations (when Reminders is closed, plus a few times a day for Ami's changes to joint lists) and from the card's refresh button (`shortcuts://run-shortcut?name=hub%20reminders`, iPhone only).
 - The Worker parses the lines and keeps `{lists: [{name, items: [{title, due}]}], count, updatedAt}` under its own KV key `reminders`, apart from the hub data, so it never clashes with the phone or the mini PC. `GET /reminders` returns it. Nothing lands in the public repo.
-- The today screen shows a read-only **reminders** card under the session card (only on devices connected to sync). The t&t (today & tomorrow) and life lists start open and the rest fold away (tap to toggle); items sort by due date, then undated. Due text: `overdue · …` red, today amber, later muted. The footer says when the Shortcut last ran and turns amber after 12 h. Ticking off happens in Reminders.
-- Which lists show, and their order, is `settings.remindersLists` (array of names, case-insensitive; missing = every list sent). The hub caches the last copy in `atoHub_rem` and refetches on open, on return to the app and every 5 min.
+- The today screen shows a read-only **reminders** card under the session card (only on devices connected to sync). Lists always sort t&t (today & tomorrow, ATO gold `#A48300`), life (joint colour `#A79B8E`), future, someday, then any others. The t&t and life lists start open and the rest fold away (tap to toggle); items sort by due date, then undated. Due text: `overdue · …` red, today amber, later muted. The footer says when the Shortcut last ran and turns amber after 12 h. Ticking off happens in Reminders.
+- Which lists show is `settings.remindersLists` (array of names, case-insensitive; missing = every list sent). The hub caches the last copy in `atoHub_rem` and refetches on open, on return to the app and every 5 min.
 
 ## Phases
 
