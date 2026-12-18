@@ -1,847 +1,811 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="robots" content="noindex">
-<title>ATOALH — Bills</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATOALH — Finances</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="../../vendor/msal-browser-4.30.0.min.js"></script>
 <script src="../../vendor/xlsx-0.18.5.core.min.js"></script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#0c0e0d;--panel:#131614;--panel2:#181c19;--line:#1f2520;--text:#dde6df;--muted:#7d887f;--dim:#4c564f;--gold:#c8a97a;--blue:#4a9eff;--up:#f18a59;--down:#5fbf7f;
-  --ato:#C99B14;--alh:#2F9E57;--jnt:#8C6A4A;--bobby:#E2702C}
-body{font-family:'Instrument Sans',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);padding:max(22px,env(safe-area-inset-top)) 26px 48px;min-height:100vh;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
-.wrap{max-width:1240px;margin:0 auto}
-button{font:inherit;cursor:pointer}
-.top{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
-.top h1{font-size:22px;font-weight:500;letter-spacing:-.01em}
-.top .sub{color:var(--muted);font-size:13px}
-.spacer{flex:1}
-.back{border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:7px 14px;font-size:13px;text-decoration:none}
-.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
-.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px;max-width:100%;overflow-x:auto;scrollbar-width:none}
-.seg::-webkit-scrollbar{display:none}
-.seg button{font-size:13px;color:var(--muted);background:none;border:0;border-radius:9px;padding:6px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;white-space:nowrap;flex-shrink:0}
-.seg button small{font-size:10px;color:var(--dim)}
-.seg button.on{background:#232a24;color:var(--text)}
-.seg button.on small{color:var(--muted)}
-
-/* compact KPI strip */
-.kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:12px}
-.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-width:0}
-.kpi .l{font-size:11px;color:var(--muted)}
-.kpi .v{font-size:19px;font-weight:500;letter-spacing:-.01em;margin-top:2px}
-.kpi .n{font-size:11px;color:var(--muted);margin-top:1px;line-height:1.3}
-.chg-up{color:var(--up)}.chg-down{color:var(--down)}
-
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-width:0;margin-bottom:12px}
-.card h2{font-size:13px;font-weight:500;color:var(--muted);margin-bottom:10px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.card h2 b{color:var(--text);font-weight:500}
-
-/* owner boxes + bill tiles */
-.boxes{display:flex;flex-wrap:wrap;gap:10px}
-.box{border-radius:12px;padding:8px;background:color-mix(in srgb,var(--oc) 9%,#111412);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--oc) 45%,transparent);min-width:0}
-.bh{display:flex;align-items:baseline;gap:8px;padding:2px 4px 8px;font-size:12.5px;white-space:nowrap;overflow:hidden}
-.bh .nm{font-weight:600;color:var(--text);display:flex;align-items:center;gap:6px}
-.bh .nm i{width:9px;height:9px;border-radius:3px;background:var(--oc);display:inline-block}
-.bh .meta{color:var(--muted);overflow:hidden;text-overflow:ellipsis}
-.tiles{position:relative}
-.tile{position:absolute;border-radius:7px;padding:6px 8px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;cursor:default;transition:filter .12s;-webkit-tap-highlight-color:transparent;min-width:0}
-
-.tile:hover,.tile.sel{filter:brightness(1.12)}
-.tile.up{background:color-mix(in srgb,var(--c) 16%,#121513)!important;box-shadow:inset 0 0 0 1.5px var(--c);background-image:repeating-linear-gradient(45deg,color-mix(in srgb,var(--c) 13%,transparent) 0 2px,transparent 2px 9px)!important;color:var(--text)!important}
-.tile .t{font-size:12.5px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile .a{font-size:12.5px;white-space:nowrap;overflow:hidden}.tile .a b{font-weight:500}.tile .a span{opacity:.75}
-.tile .s{flex-shrink:0;opacity:.9}
-.tile .m{font-size:10.5px;opacity:.85;white-space:nowrap;display:flex;justify-content:space-between;gap:6px;min-width:0}.tile .mc{overflow:hidden;text-overflow:ellipsis;min-width:0}
-.tile.tall .t{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.tile.big{padding:9px 11px}.tile.big .t{font-size:15px}.tile.big .a{font-size:16px}.tile.big .m{font-size:11.5px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:11.5px;color:var(--muted)}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.legend .hatch{background:#262b27;box-shadow:inset 0 0 0 1.5px #7d887f}
-
-/* two-up row */
-.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
-.two .card{margin-bottom:12px}
-
-/* category summary */
-.cat{display:grid;grid-template-columns:minmax(150px,1.3fr) minmax(50px,1.4fr) 70px 40px 76px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:12.5px}
-.cat:first-of-type{border-top:0}
-.cat .cn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cat .bar{display:flex;height:10px;border-radius:3px;overflow:hidden;gap:2px;background:#1c211d}
-.cat .bar i{display:block;height:100%}
-.cat .num{text-align:right}
-.cat .pc{text-align:right;color:var(--muted)}
-.cat .mom{text-align:right;font-size:12px;white-space:nowrap}
-.cat.head{color:var(--dim);font-size:11px;border-top:0;padding-top:0}
-.flat{color:var(--dim)}
-
-/* what's changed */
-.chg{display:grid;grid-template-columns:60px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:12.5px}
+:root{color-scheme:dark;
+  --bg:#000;--card:#0e0f10;--card2:#151618;--line:#222428;--ink:#f2f3f5;--muted:#9a9fa8;--dim:#6b7079;
+  --ato:#C99B14;--alh:#2F9E57;--jnt:#A0805F;--bobby:#E2702C;
+  --save:#4A9EFF;--pots:#6582FC;--spend:#A36BF9;--loan:#8E95A3;--bill:#C9CED6;--warn:#F5A524;--ok:#3FB97A}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.wrap{max-width:2400px;margin:0 auto;padding:22px clamp(16px,1.6vw,32px) 40px}
+header{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:6px}
+h1{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.cyc{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px}
+.cyc button{background:none;border:0;color:var(--muted);font:inherit;font-size:18px;width:36px;height:36px;border-radius:50%;cursor:pointer}
+.cyc button:hover{background:var(--card2);color:var(--ink)}
+.cyc button:focus-visible,.seg button:focus-visible{outline:2px solid var(--save);outline-offset:2px}
+.cyc b{font-size:15px;font-weight:700;padding:0 6px}.cyc span{color:var(--muted);font-size:13px;padding-right:10px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;font-weight:600;padding:8px 14px;border-radius:9px;cursor:pointer;min-height:36px}
+.seg button.on{background:var(--card2);color:var(--ink)}
+.seg button[aria-disabled=true]{cursor:not-allowed;opacity:.6}
+.sp{flex:1}
+.day{color:var(--muted);font-size:13px;text-align:right}
+.day .bar{width:220px;height:6px;background:var(--card2);border-radius:3px;margin-top:6px;overflow:hidden}
+.day .bar i{display:block;height:100%;background:var(--ink);border-radius:3px}
+.note{color:var(--dim);font-size:13px;margin:4px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.card h2{font-size:15px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:14px}
+.card h2 small{font-size:13px;font-weight:500;color:var(--muted)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;position:relative;overflow:hidden}
+.kpi .l{font-size:13px;color:var(--muted);font-weight:600}
+.kpi .v{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-top:4px}
+.kpi .s{font-size:13px;color:var(--muted);margin-top:4px}
+.kpi .m{height:6px;border-radius:3px;background:var(--card2);margin-top:10px;display:flex;overflow:hidden;gap:2px}
+.kpi .m i{display:block;height:100%}
+.kpi.hero{background:linear-gradient(160deg,#10233d 0%,#0e0f10 70%);border-color:#1c3556}
+/* sankey */
+#flow{width:100%;height:520px;display:block}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-top:10px}
+.lgd i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* health */
+.big{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.ok{color:var(--ok)}.warn{color:var(--warn)}
+.hl{display:grid;gap:10px;margin-top:14px}
+.hl div{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;background:var(--card2);border-radius:12px;padding:10px 12px;font-size:14px}
+.hl svg{width:20px;height:20px}
+.hl b{font-weight:700}
+.ring{display:flex;align-items:center;gap:16px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.ring svg{flex:none}
+.ring p{font-size:13px;color:var(--muted)}
+/* calendar */
+#cal{width:100%;height:230px;display:block}
+.cl{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:8px}
+.cl i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+/* people */
+.who h2 span{display:flex;align-items:center;gap:8px}
+.who h2 span i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.who .tot{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.who .pb{height:8px;border-radius:4px;background:var(--card2);margin:10px 0 4px;overflow:hidden;display:flex}
+.who .pb i{background:var(--c)}
+.who .pl{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:10px}
+.li{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.li .d{font-size:12px;color:var(--muted)}
+.li.paid .n,.li.paid .a{color:var(--dim);text-decoration:line-through;text-decoration-color:#3a3d43}
+.li .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .x{font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;margin-left:6px;vertical-align:1px}
+.x.nt{background:#3a2a0a;color:var(--warn)}.x.ps{background:#202226;color:var(--muted)}
+/* category */
+.cat{display:grid;grid-template-columns:150px 1fr 90px 48px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.cat:first-child{border-top:0}
+.cat .b{height:14px;border-radius:4px;display:flex;gap:2px;overflow:hidden}
+.cat .b i{display:block;height:100%}
+.cat .r{text-align:right;font-weight:700}.cat .p{text-align:right;color:var(--muted);font-size:13px}
+.cat.home{background:linear-gradient(90deg,rgba(74,158,255,.10),transparent);border-radius:10px;padding-inline:10px;margin-inline:-10px;border-top-color:transparent}
+.cat.home .nm b{color:var(--save)}
+/* weeks */
+.weeks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wk{background:var(--card2);border-radius:14px;padding:12px 14px}
+.wk h3{font-size:13px;font-weight:600;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:4px}
+.wk h3 b{color:var(--ink)}
+/* savings */
+.pots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pot{background:var(--card2);border-radius:14px;padding:14px;display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center}
+.pot h3{font-size:14px;font-weight:700}
+.pot .bal{font-size:18px;font-weight:800}
+.pot p{font-size:12.5px;color:var(--muted);line-height:1.4}
+.stot{display:flex;align-items:baseline;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.stot .big{font-size:36px}
+/* loans */
+.lr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.lr .pb{grid-column:1/-1;height:6px;background:var(--card2);border-radius:3px;overflow:hidden}
+.lr .pb i{display:block;height:100%;background:var(--loan)}
+.lr small{color:var(--muted);font-size:12.5px}
+/* trend + changes */
+#trend{width:100%;height:260px;display:block}
+.chg{display:grid;grid-template-columns:72px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
 .chg:first-of-type{border-top:0}
-.tag{font-size:10.5px;border-radius:5px;padding:1px 6px;text-align:center;border:1px solid var(--dim);color:var(--muted)}
-.tag.new{border-color:var(--blue);color:var(--blue)}
-.tag.end{border-color:var(--dim);color:var(--muted)}
-.tag.upt{border-color:var(--up);color:var(--up)}
-.tag.dnt{border-color:var(--down);color:var(--down)}
-.chg .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chg .nm small{color:var(--muted);margin-left:4px}
+.chg .t{font-size:12px;font-weight:700;text-align:center;border-radius:999px;padding:2px 0}
+.t.new{background:#0f2440;color:var(--save)}.t.up{background:#3a2010;color:#F18A59}.t.dn{background:#0f2a1b;color:var(--ok)}.t.end{background:#202226;color:var(--muted)}
+.chg small{color:var(--muted)}
+#tip{position:fixed;pointer-events:none;background:#17181b;border:1px solid #2c2f35;border-radius:12px;padding:10px 12px;font-size:13px;min-width:180px;box-shadow:0 10px 30px rgba(0,0,0,.6);display:none;z-index:9}
+#tip b{display:block;font-size:14px;margin-bottom:4px}
+#tip div{display:flex;justify-content:space-between;gap:16px;color:var(--muted)}
+#tip div span:last-child{color:var(--ink);font-weight:600}
+svg text{font-family:Manrope,system-ui,sans-serif}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.c3{grid-column:span 6}.c4,.c5,.c6,.c7,.c8{grid-column:span 12}.pots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-/* still to come */
-.weeks{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
-.wk{background:var(--panel2);border-radius:12px;padding:10px 12px}
-.wk h3{font-size:12px;font-weight:500;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:4px}
-.wk h3 b{color:var(--text);font-weight:500}
-.row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:12.5px}
-.row:first-of-type{border-top:0}
-.row .dt{color:var(--muted);font-size:11px;line-height:1.1;text-align:center}
-.row .dt b{display:block;color:var(--text);font-size:14px;font-weight:500}
-.row .nm{min-width:0}
-.row .nm div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .nm small{display:block;color:var(--muted);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0}
-.empty{color:var(--muted);font-size:13px;padding:6px 0}
-
-/* bills over time */
-#trend{position:relative;height:170px}
-#trend svg{width:100%;height:100%;display:block;overflow:visible}
-
-#tip{position:fixed;pointer-events:none;background:#1b201c;border:1px solid #2c342d;border-radius:10px;padding:10px 12px;font-size:12.5px;min-width:210px;box-shadow:0 8px 24px rgba(0,0,0,.45);display:none;z-index:9}
-#tip .h{font-weight:500;font-size:14px;margin-bottom:6px}
-#tip .r{display:flex;justify-content:space-between;gap:16px;color:var(--muted);line-height:1.6}
-#tip .r b{color:var(--text);font-weight:500}
-.status{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px;justify-content:center}
-.status button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:5px 12px;font-size:12px}
-.status button:hover{color:var(--text)}
-.note{font-size:11.5px;color:var(--up);margin-top:6px;width:100%;text-align:center}
-.gate{max-width:440px;margin:12vh auto 0;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px;text-align:center}
-.gate h2{font-size:20px;font-weight:500;margin-bottom:8px}
-.gate p{color:var(--muted);font-size:14px;line-height:1.5;margin-bottom:20px}
-.gate .primary{background:var(--blue);color:#06121f;border:0;border-radius:12px;padding:12px 20px;font-size:15px;font-weight:500;width:100%}
-.gate .secondary{margin-top:12px;background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline}
-.gate .err{color:var(--up);font-size:13px;margin-bottom:16px;line-height:1.5;text-align:left;white-space:pre-wrap}
-.gate input[type=text]{width:100%;background:#0f1210;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;margin-bottom:10px}
-.spin{width:28px;height:28px;border:3px solid #232a24;border-top-color:var(--blue);border-radius:50%;margin:0 auto 14px;animation:s 0.9s linear infinite}
+.gate{max-width:460px;margin:12vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:30px;text-align:center}
+.gate h2{font-size:22px;font-weight:800;margin-bottom:8px}
+.gate p{color:var(--muted);font-size:15px;line-height:1.5;margin-bottom:20px}
+.gate .primary{background:var(--save);color:#06121f;border:0;border-radius:12px;padding:13px 20px;font:inherit;font-size:15px;font-weight:700;width:100%;cursor:pointer}
+.gate .secondary{margin-top:12px;background:none;border:0;color:var(--muted);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
+.gate .err{color:var(--warn);font-size:14px;margin-bottom:16px;line-height:1.5;text-align:left;white-space:pre-wrap}
+.gate input[type=text]{width:100%;background:#0a0a0b;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px 12px;font:inherit;font-size:16px;margin-bottom:10px}
+.spin{width:30px;height:30px;border:3px solid #222;border-top-color:var(--save);border-radius:50%;margin:0 auto 14px;animation:s .9s linear infinite}
 @keyframes s{to{transform:rotate(360deg)}}
 .hide{display:none!important}
-@media(max-width:1000px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.two{grid-template-columns:1fr}}
-@media(max-width:560px){body{padding:max(16px,env(safe-area-inset-top)) 12px 40px}.kpis{grid-template-columns:1fr 1fr}.cat{grid-template-columns:minmax(90px,1fr) minmax(40px,1fr) 64px 36px 64px;gap:6px}}
+.foot{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;color:var(--dim);font-size:13px;margin-top:18px}
+.foot button,.foot a{background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none}
+.foot button:hover,.foot a:hover{color:var(--ink)}
+.cyc button:disabled{opacity:.3;cursor:default}
+.empty{color:var(--muted);font-size:14px;padding:6px 0}
+.bad{color:#FF6B6B}
+
+.jp{margin-bottom:14px}
+.jpw{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:14px}
+.jpots{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.jpot{background:var(--card2);border-radius:14px;padding:14px 16px;border-top:3px solid var(--c)}
+.jpot h3{font-size:14px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.jpot h3 small{color:var(--muted);font-weight:600;font-size:12.5px}
+.jpot .left{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-top:6px}
+.jpot .left.low{color:var(--warn)}.jpot .left.over{color:#FF6B6B}
+.jpot .tr{position:relative;height:10px;border-radius:5px;background:#202226;margin:10px 0 6px;overflow:visible}
+.jpot .tr i{display:block;height:100%;border-radius:5px;background:var(--c);max-width:100%}
+.jpot .tr b{position:absolute;top:-4px;width:2px;height:18px;background:#f2f3f5;border-radius:1px}
+.jpot p{font-size:13px;color:var(--muted);line-height:1.45}
+.jlog{background:var(--card2);border-radius:14px;padding:12px 14px}
+.jlog h3{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
+@media(max-width:1100px){.jpw{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><h1>Bills</h1><span class="sub" id="range"></span><span class="spacer"></span><a class="back" href="../../menu/index.html">← Menu</a></div>
+  <header>
+    <h1>Finances</h1>
+    <div class="cyc hide" id="cycBox" aria-label="Pay cycle">
+      <button id="prev" aria-label="Previous month" title="Previous month">‹</button>
+      <b id="cycName"></b><span id="cycDates"></span>
+      <button id="next" aria-label="Next month" title="Next month">›</button>
+    </div>
+    <div class="seg hide" id="viewSeg" role="tablist" aria-label="View">
+      <button class="on" role="tab" id="vMonth" aria-selected="true">This Month</button>
+      <button role="tab" id="vHouse" aria-selected="false">House Example</button>
+    </div>
+    <div class="sp"></div>
+    <div class="day hide" id="dayBox"><span id="dayTxt"></span><div class="bar"><i id="dayBar"></i></div></div>
+    <a class="back" href="../../menu/index.html" style="border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:8px 16px;font-size:13px;text-decoration:none">Menu</a>
+  </header>
 
-  <div class="gate" id="gate">
-    <div id="gateBody"></div>
-    <input type="file" id="fileIn" accept=".xlsx" class="hide">
-  </div>
+  <div class="gate" id="gate"><div id="gateBody"></div><input type="file" id="fileIn" accept=".xlsx" class="hide"></div>
 
   <div id="dash" class="hide">
-    <div class="filters"><div class="seg" id="owners"></div><div class="seg" id="periods"></div></div>
-    <div class="kpis" id="kpis"></div>
+  <p class="note" id="note"></p>
+  <section class="kpis" id="kpis"></section>
 
-    <div class="card"><div class="boxes" id="boxes"></div></div>
+  <section class="card jp" id="jpCard">
+    <h2>Joint Pots Today <small><span id="jpSync">Connecting…</span> · <a href="../finance-jnt/index.html" style="color:var(--muted)">Open Joint Tracker</a></small></h2>
+    <div class="jpw"><div class="jpots" id="jpots"></div><div class="jlog"><h3>Latest Spends</h3><div id="jlog"></div></div></div>
+  </section>
 
-    <div class="two">
-      <div class="card"><h2><span>By Category</span><span id="catNote"></span></h2><div id="cats"></div></div>
-      <div class="card"><h2><span>What's Changed</span><span id="chgNote"></span></h2><div id="changes"></div></div>
+  <section class="grid">
+    <div class="card c8">
+      <h2>Where the Money Goes <small>Planned for this pay cycle</small></h2>
+      <svg id="flow" role="img" aria-label="Flow of money in to bills, savings loans, pots, savings, overflow and spends"></svg>
+    </div>
+    <div class="card c4">
+      <h2>How We're Looking</h2>
+      <div class="big" id="hTitle"></div>
+      <p id="hText" style="color:var(--muted);font-size:14px;margin-top:4px"></p>
+      <div class="hl" id="health"></div>
+      <div class="ring" id="house"></div>
     </div>
 
-    <div class="card"><h2><span id="upTitle">Still To Come</span><b id="upTot"></b></h2><div class="weeks" id="weeks"></div></div>
+    <div class="card c12">
+      <h2>Bill Calendar <small id="calNote"></small></h2>
+      <svg id="cal" role="img" aria-label="Bills by day across the pay cycle, showing taken and still to come"></svg>
+      <div class="cl">
+        <span><i style="background:var(--bill)"></i>Taken (Due Date Passed)</span>
+        <span><i style="background:transparent;box-shadow:inset 0 0 0 2px var(--bill)"></i>Still to Come</span>
+        <span>Bar colour shows whose bill it is: <b style="color:var(--jnt)">Joint</b>, <b style="color:var(--bobby)">Bobby</b>, <b style="color:var(--ato)">ATO</b>, <b style="color:var(--alh)">ALH</b>, <b style="color:var(--loan)">Savings Loans</b></span>
+      </div>
+    </div>
 
-    <div class="card"><h2><span>Bills Over Time</span><span>Tap A Month To Open It</span></h2><div id="trend"></div><div class="legend" id="trendLegend"></div></div>
+    <div id="people" style="display:contents"></div>
 
-    <div class="status" id="status"></div>
+    <div class="card c6">
+      <h2>Bills by Group <small>Home Costs highlighted</small></h2>
+      <div id="cats"></div>
+      <div class="lgd"><span><i style="background:var(--jnt)"></i>Joint</span><span><i style="background:var(--bobby)"></i>Bobby</span><span><i style="background:var(--ato)"></i>ATO</span><span><i style="background:var(--alh)"></i>ALH</span><span><i style="background:var(--loan)"></i>Savings Loans</span></div>
+    </div>
+    <div class="card c6">
+      <h2>Still to Come <small id="stcTot"></small></h2>
+      <div class="weeks" id="weeks"></div>
+    </div>
+
+    <div class="card c8">
+      <h2>Savings Pots <small>Right Now · not tied to the month shown</small></h2>
+      <div class="stot"><span class="big" id="saveTot"></span><span style="color:var(--muted)" id="saveNote"></span></div>
+      <div class="pots" id="pots"></div>
+    </div>
+    <div class="card c4">
+      <h2>Savings Loans <small id="loanTot"></small></h2>
+      <div id="loans"></div>
+    </div>
+
+    <div class="card c8">
+      <h2>Bills Over Time <small>Hover a bar for the split</small></h2>
+      <svg id="trend" role="img" aria-label="Monthly bills by owner over time"></svg>
+      <div class="lgd"><span><i style="background:var(--jnt)"></i>Joint</span><span><i style="background:var(--bobby)"></i>Bobby</span><span><i style="background:var(--ato)"></i>ATO</span><span><i style="background:var(--alh)"></i>ALH</span><span><i style="background:transparent;box-shadow:inset 0 0 0 1.5px var(--muted)"></i>Planned (Not Yet Taken)</span></div>
+    </div>
+    <div class="card c4">
+      <h2>What's Changed <small id="chgNote"></small></h2>
+      <div id="chg"></div>
+    </div>
+  </section>
+  <div class="foot" id="foot"></div>
   </div>
 </div>
 <div id="tip"></div>
-
 <script>
+{
 /* =========================================================================
    CONFIG
    ========================================================================= */
-const CLIENT_ID   = '4224ec7d-8604-4ecb-99d0-f8c88e7723d6';
-const AUTHORITY   = 'https://login.microsoftonline.com/consumers';
-const SCOPES      = ['Files.Read'];
-const FILE_NAME   = 'Finances.xlsx';
-const GRAPH       = 'https://graph.microsoft.com/v1.0';
-const LS_FILE_ID  = 'atoalh.bills.fileId';
-const LS_PATH     = 'atoalh.bills.filePath';
+const CLIENT_ID  = '4224ec7d-8604-4ecb-99d0-f8c88e7723d6';
+const AUTHORITY  = 'https://login.microsoftonline.com/consumers';
+const SCOPES     = ['Files.Read'];
+const FILE_NAMES = ['Finances (Revamp).xlsx', 'Finances.xlsx'];  // first one found that has a "Savings Pots" tab wins
+const GRAPH      = 'https://graph.microsoft.com/v1.0';
+const LS_FILE_ID = 'atoalh.finances.fileId';
+const LS_PATH    = 'atoalh.finances.filePath';
+/* House move progress: change these two dates when they firm up */
+const HOUSE_FROM = new Date(2026, 10, 26, 12);   // 26 Nov 2026
+const HOUSE_TO   = new Date(2027, 3, 30, 12);    // 30 Apr 2027 (expected completion)
 
-/* Owner groups. Bobby collects every pet-care bill, whoever pays it. */
-const GROUPS = [
-  {k:'ATO',   label:'ATO',   col:'#C99B14', shades:['#E3B739','#C99B14','#A87F0B','#D8C06A','#8A6706','#BE9A3E','#6E5205']},
-  {k:'ALH',   label:'ALH',   col:'#2F9E57', shades:['#5DBE7E','#2F9E57','#237A43','#8ED2A5','#195C32','#4AA86F','#134726']},
-  {k:'JNT',   label:'Joint', col:'#8C6A4A', shades:['#D9C4A3','#BFA27C','#A3825D','#8C6A4A','#C9B596','#715239','#5A4130']},
-  {k:'BOBBY', label:'Bobby', col:'#E2702C', shades:['#F29455','#E2702C','#C25A1D','#F5B381','#9E4815','#D9823F']},
-];
-/* Fixed category order -> shade slot (a category keeps its shade every month) */
-const CATS = ['Housing','Transport','Debt','Utilities','Health & Personal Care','Entertainment & Leisure',
-              'Subscriptions & Software','Office','Savings Loan Repayments','Banking & Fees','Other'];
-const OWN  = {ALL:'Everyone',ATO:'ATO',ALH:'ALH',JNT:'Joint'};
+const HEX  = {JNT:'#A0805F', BOBBY:'#E2702C', ATO:'#C99B14', ALH:'#2F9E57', LOAN:'#8E95A3'};
+const NAME = {JNT:'Joint', BOBBY:'Bobby', ATO:'ATO', ALH:'ALH', LOAN:'Savings Loans'};
 const MON  = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const DOW  = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const NS   = 'http://www.w3.org/2000/svg';
+const BILL_TYPES = ['Bill','Pot Bill','Savings Loan','One-Off Bill'];
+const POT_COL = {Shopping:'#6582FC', Petrol:'#A36BF9', Office:'#3F9A5F', Bobby:'#E2702C', 'Joint Purchases':'#8FA0FF', 'Home Maintenance':'#7C8CF0', Beauty:'#C79BFF'};
 
 /* =========================================================================
    HELPERS
    ========================================================================= */
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const tc = s => String(s ?? '').replace(/(^|[\s(\-–·/"])([a-z])/g, (m,a,b) => a + b.toUpperCase());
-const catName = c => { const s = tc(c || 'Other'); return /^pet care$/i.test(s) ? 'Bobby' : s; };
-const gbp = (v,dp=0) => (v<0?'−':'')+'£'+Math.abs(v).toLocaleString('en-GB',{minimumFractionDigits:dp,maximumFractionDigits:dp});
-const money = v => Math.abs(Math.round(v*100) - Math.round(v)*100) < 1 ? gbp(Math.round(v)) : gbp(v,2);
-const pct = v => !isFinite(v) ? '–' : (v*100).toFixed(Math.abs(v)<0.1?1:0)+'%';
-const norm = s => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g,'');
-const dkey = d => `${d.getDate()} ${MON[d.getMonth()]}`;
+const gbp = (v, dp) => { v = Math.round((+v || 0) * 100) / 100; const d = dp ?? (v % 1 ? 2 : 0); return (v < 0 ? '−' : '') + '£' + Math.abs(v).toLocaleString('en-GB', {minimumFractionDigits:d, maximumFractionDigits:d}); };
+const sum = (a, f = x => x.a) => a.reduce((s, x) => s + (+f(x) || 0), 0);
+const dstr = d => d.getDate() + ' ' + MON[d.getMonth()];
+const norm = s => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const today = () => { const n = window.PREVIEW_TODAY ? new Date(window.PREVIEW_TODAY) : new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate(), 12); };
 function xlDate(v){
   if (v == null || v === '') return null;
   if (v instanceof Date) return new Date(v.getFullYear(), v.getMonth(), v.getDate(), 12);
   if (typeof v !== 'number') return null;
-  const u = new Date(Date.UTC(1899,11,30) + Math.round(v)*864e5);
+  const u = new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 864e5);
   return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate(), 12);
 }
-const today = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate(), 12); };
-function inkFor(hex){ // dark text on light fills, white on dark
-  const n = parseInt(hex.slice(1),16), r=(n>>16)&255, g=(n>>8)&255, b=n&255;
-  const L = c => { c/=255; return c<=.03928? c/12.92 : Math.pow((c+.055)/1.055,2.4); };
-  return (0.2126*L(r)+0.7152*L(g)+0.0722*L(b)) > 0.28 ? '#15120d' : '#ffffff';
-}
-const groupOf = b => b.c === 'Bobby' ? 'BOBBY' : (b.o === 'ATO' || b.o === 'ALH' ? b.o : 'JNT');
-const G = k => GROUPS.find(g => g.k === k);
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12);
+const tr = (l, v) => `<div><span>${esc(l)}</span><span>${esc(v)}</span></div>`;
+const tip = $('tip');
+function showTip(e, h){ tip.innerHTML = h; tip.style.display = 'block';
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 10) + 'px';
+  tip.style.top  = Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 10) + 'px'; }
+const hideTip = () => tip.style.display = 'none';
+function svgEl(svg){ return (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; }; }
+
 /* =========================================================================
    WORKBOOK -> MODEL
    ========================================================================= */
-function cell(ws, r, c){ const x = ws[XLSX.utils.encode_cell({r,c})]; return x ? x.v : null; }
-function sheetRows(wb, name){
-  const ws = wb.Sheets[name]; if (!ws) return [];
-  return XLSX.utils.sheet_to_json(ws, {defval:null, raw:true});
-}
-function periodStart(id){ // "26 Nov" -> 25 Nov 2026
-  const m = /^(\d\d) ([A-Z][a-z]{2})$/.exec(id); if (!m) return null;
-  return new Date(2000 + +m[1], MON.indexOf(m[2]), 25, 12);
+const cellV = (ws, r, c) => { const x = ws[XLSX.utils.encode_cell({r, c})]; return x ? x.v : null; };
+const str = v => v == null ? '' : String(v).trim();
+function grid(ws){ return XLSX.utils.sheet_to_json(ws, {header:1, raw:true, defval:null}); }
+function tabStart(name){ const m = /^(\d\d) ([A-Z][a-z]{2})$/.exec(name); return m ? new Date(2000 + +m[1], MON.indexOf(m[2]), 25, 12) : null; }
+
+function readRegister(wb){
+  const ws = wb.Sheets['Bills'] || wb.Sheets['Bills Register']; const reg = new Map();
+  if (!ws) return reg;
+  for (const r of XLSX.utils.sheet_to_json(ws, {defval:null, raw:true})){
+    const p = str(r['Payee/SP']); if (!p) continue;
+    if (!reg.has(norm(p))) reg.set(norm(p), {group:str(r['Group']) || 'Other', cat:str(r['Category']), owner:str(r['Owner'])});
+  }
+  return reg;
 }
 
-function parseMonthTab(ws, id, reg, warn){
-  const range = XLSX.utils.decode_range(ws['!ref'] || 'A1:A1');
-  const maxR = Math.min(range.e.r, 200), maxC = Math.min(range.e.c, 40);
-  // header row = first row containing "Payee / SP"
-  let hr = -1, cols = [];
-  for (let r = 0; r <= maxR && hr < 0; r++){
-    const hits = [];
-    for (let c = 0; c <= maxC; c++) if (String(cell(ws,r,c)??'').trim() === 'Payee / SP') hits.push(c);
-    if (hits.length){ hr = r; cols = hits; }
+/* For bills not in the Bills tab yet (e.g. the House Example), guess the group from the name */
+function guessGroup(n){
+  const s = n.toLowerCase();
+  if (/mortgage|council|energy|gas|electric|water|broadband|internet|home insurance|boiler|rent|tv licen|life|protection/.test(s)) return 'Home';
+  if (/car|dvla|tax|petrol|vw|volkswagen|aviva/.test(s)) return 'Car';
+  if (/phone|mobile|ee\b|spusu|sim/.test(s)) return 'Phones';
+  if (/loan|zopa|credit/.test(s)) return 'Debt';
+  if (/pet|vet|dog|bobby|butternut|lv\b/.test(s)) return 'Bobby';
+  return 'Other';
+}
+function parseMonth(ws, id, reg){
+  const g = grid(ws);
+  const start = xlDate(g[1]?.[1]) || tabStart(id);
+  if (!start) return null;
+  const end = xlDate(g[1]?.[3]) || addDays(new Date(start.getFullYear(), start.getMonth() + 1, start.getDate(), 12), -1);
+  const pay = {ATO: +g[2]?.[3] || 0, ALH: +g[2]?.[4] || 0};
+  const hr = g.findIndex(r => r && str(r[0]) === 'Type' && str(r[1]) === 'Name');
+  if (hr < 0) return null;
+  const H = g[hr].map(str), ci = n => H.indexOf(n);
+  const cTo = ci('To'), cOv = H.indexOf('Override £') >= 0 ? H.indexOf('Override £') : cTo + 2;
+  const cPaid = ci('Paid'), cNotes = ci('Notes'), cAmt = cOv + 1, cPlan = cTo + 1;
+  const items = [];
+  for (const r of g.slice(hr + 1)){
+    if (!r) continue;
+    const type = str(r[0]), name = str(r[1]), amt = r[cAmt];
+    if (!type || !name || typeof amt !== 'number') continue;
+    const dayN = parseInt(str(r[3]), 10);
+    let due = start;
+    if (dayN){ due = new Date(start.getFullYear(), start.getMonth() + (dayN >= start.getDate() ? 0 : 1), dayN, 12); if (due > end) due = end; }
+    const owner = str(r[2]) || 'JNT', rg = reg.get(norm(name));
+    let group = rg ? rg.group : guessGroup(name);
+    if (type === 'Savings Loan') group = 'Savings Loans';
+    if (type === 'One-Off Bill') group = rg ? rg.group : 'One-Off';
+    const w = type === 'Savings Loan' ? 'LOAN' : (group === 'Bobby' || /bobby/i.test(str(r[4])) ? 'BOBBY' : (owner === 'ATO' || owner === 'ALH' ? owner : 'JNT'));
+    const plan = typeof r[cPlan] === 'number' ? r[cPlan] : amt;
+    items.push({type, n:name, o:owner, w, g:group, d:dayN || null, due, a:amt, plan, over:r[cOv] !== null && r[cOv] !== '' && r[cOv] !== undefined,
+                from:str(r[4]), to:str(r[cTo]), paid:str(r[cPaid]) === '✓', note:cNotes >= 0 ? str(r[cNotes]) : ''});
   }
-  if (hr < 0){ warn.push(`${id}: couldn't find the "Payee / SP" header — tab skipped`); return null; }
-  const owners = ['ATO','JNT','ALH'];
-  const start = xlDate(cell(ws,0,cols[1]+1)) || periodStart(id);
-  const endV  = xlDate(cell(ws,0,cols[1]+4));
-  const end   = endV || new Date(start.getFullYear(), start.getMonth()+1, start.getDate()-1, 12);
-  // income row = row whose first column says "Salary"
-  const inc = {ATO:0, ALH:0, JNT:0};
-  for (let r = 0; r < hr; r++){
-    if (String(cell(ws,r,cols[0])??'').trim() === 'Salary'){
-      inc.ATO = +cell(ws,r,cols[0]+1) || 0;
-      inc.JNT = +cell(ws,r,cols[1]+1) || 0;
-      inc.ALH = +cell(ws,r,(cols[2]??cols[1])+1) || 0;
-      break;
-    }
+  return {id, start, end, pay, items};
+}
+
+function readSavingsPots(wb){
+  const ws = wb.Sheets['Savings Pots']; if (!ws) return [];
+  const g = grid(ws), hr = g.findIndex(r => r && str(r[0]) === 'Pot');
+  if (hr < 0) return [];
+  const H = g[hr].map(str), cT = H.findIndex(h => /^Target/.test(h)), cB = H.findIndex(h => /^Balance/.test(h)), cN = H.indexOf('Notes'), cG = H.indexOf('Gets Overflow');
+  const out = [];
+  for (const r of g.slice(hr + 1)){
+    if (!r || !str(r[0])) break;
+    out.push({n:str(r[0]), tgt:typeof r[cT] === 'number' && r[cT] > 0 ? r[cT] : null, bal:+r[cB] || 0, note:cN >= 0 ? str(r[cN]) : '', gets:cG >= 0 ? str(r[cG]) === '✓' : true});
   }
-  // planned savings = "Savings" pot in the joint block (above the bill list)
-  let tabSaved = null;
-  for (let r = 0; r < hr; r++) if (String(cell(ws,r,cols[1])??'').trim() === 'Savings'){ const v = cell(ws,r,cols[1]+5); if (typeof v === 'number') tabSaved = v; break; }
-  const bills = [];
-  // Office pot (ATO payday move to "Office") counts as an ATO bill
-  for (let r = 0; r < hr; r++){
-    if (String(cell(ws,r,cols[0]+2)??'').trim() === 'Office'){
-      const a = cell(ws,r,cols[0]+4);
-      if (typeof a === 'number' && a !== 0)
-        bills.push({o:'ATO', p:'Office Pot', raw:'Office pot', d:'25th', a, paid: cell(ws,r,cols[0]+5) === '✓',
-                    c:'Office', s:'Office pot (paid in on payday)', src:'plan'});
+  return out;
+}
+
+function readLoans(wb){
+  const ws = wb.Sheets['Savings Loans']; if (!ws) return [];
+  const g = grid(ws), hr = g.findIndex(r => r && str(r[0]) === 'Reason / Item');
+  if (hr < 0) return [];
+  const H = g[hr].map(str), cAmt = H.indexOf('£'), cDate = H.indexOf('Date'), cJan = H.indexOf('Jan'), cOut = H.indexOf('Outstanding');
+  const out = [];
+  for (let i = hr + 1; i < g.length; i++){
+    const r = g[i]; if (!r || !str(r[0]) || typeof r[cAmt] !== 'number') continue;
+    const left = +r[cOut] || 0; if (left <= 0.005) continue;
+    const d = xlDate(r[cDate]) || today(), nx = g[i + 1] || [], plan = [];
+    for (let m = 0; m < 12; m++){
+      const v = nx[cJan + m]; if (typeof v !== 'number' || !v) continue;
+      const y = d.getFullYear() + (m < d.getMonth() ? 1 : 0);
+      plan.push({when:new Date(y, m, 25, 12), v});
     }
+    plan.sort((a, b) => a.when - b.when);
+    out.push({n:str(r[0]), amt:r[cAmt], left, plan});
   }
-  cols.forEach((c0, i) => {
-    const o = owners[i] || 'JNT';
-    for (let r = hr+1; r <= maxR; r++){
-      const n = cell(ws,r,c0), a = cell(ws,r,c0+3);
-      if (!n || typeof a !== 'number' || a === 0) continue;
-      const raw = String(n).trim();
-      let cat, sub, name = raw;
-      const rg = reg.get(norm(raw));
-      if (rg){ cat = rg.cat; sub = rg.sub; }
-      else if (/^NAT-JS\b/i.test(raw)){ cat = 'Savings loan repayments'; sub = 'Paid back to joint savings'; name = raw.replace(/^NAT-JS\s*/i,''); }
-      else { cat = 'Other'; sub = 'Not in Bills Register'; }
-      bills.push({o, p:name, raw, d:String(cell(ws,r,c0+1) ?? ''), a, paid: cell(ws,r,c0+5) === '✓', c:cat, s:sub, src:'plan'});
-    }
-  });
-  return {id, start, end, inc, bills, tab:true, tabSaved};
+  return out;
+}
+
+function readHistory(wb){
+  const ws = wb.Sheets['Bills and Spending']; const per = {};
+  if (!ws) return per;
+  for (const r of XLSX.utils.sheet_to_json(ws, {defval:null, raw:true})){
+    if (str(r['Transaction Type']) !== 'Bills' || typeof r['Amount'] !== 'number') continue;
+    const p = str(r['Period']); if (!tabStart(p)) continue;
+    const k = /pet care/i.test(str(r['Category'])) ? 'BOBBY' : (['ATO','ALH'].includes(str(r['Owner'])) ? str(r['Owner']) : 'JNT');
+    (per[p] ??= {ATO:0, ALH:0, JNT:0, BOBBY:0})[k] += r['Amount'];
+  }
+  return per;
 }
 
 function buildModel(wb){
-  const warn = [];
-  // Bills Register: payee -> category
-  const reg = new Map();
-  for (const r of sheetRows(wb,'Bills Register')){
-    const p = r['Payee/SP']; if (!p) continue;
-    if (!reg.has(norm(p))) reg.set(norm(p), {cat:r['Category'], sub:r['Sub Category'], owner:r['Owner']});
-  }
-  if (!reg.size) warn.push('Bills Register tab not found or empty — categories may show as "Other"');
-
-  // Month tabs: names like "26 Nov"
-  const months = new Map();
+  const reg = readRegister(wb), months = [];
   for (const name of wb.SheetNames){
     if (!/^\d\d [A-Z][a-z]{2}$/.test(name)) continue;
-    const m = parseMonthTab(wb.Sheets[name], name, reg, warn);
-    if (m) months.set(name, m);
+    const m = parseMonth(wb.Sheets[name], name, reg); if (m) months.push(m);
   }
-
-  // Actual bill transactions from Bills and Spending
-  const tx = sheetRows(wb,'Bills and Spending')
-    .filter(r => r['Transaction Type'] === 'Bills' && r['Period'] && typeof r['Amount'] === 'number')
-    .map(r => ({period:String(r['Period']).trim(), date:xlDate(r['Date']), o:r['Owner']||'JNT', p:String(r['Payee']||'').trim(),
-                a:r['Amount'], c:r['Category']||'Other', s:r['Sub Category']||''}));
-
-  // Salaries from Period Summary (used for months without a month tab)
-  const sal = {};
-  for (const r of sheetRows(wb,'Period Summary')){
-    if (r['Metric'] !== 'Salary' || !r['Period']) continue;
-    (sal[r['Period']] ??= {ATO:0,ALH:0,JNT:0})[r['Owner']] = +r['Amount'] || 0;
-  }
-
-  // Savings: ledger Contribution rows (Savings tab), else month tab plan, else Period Summary
-  const ledger = {};
-  (function(){
-    const ws = wb.Sheets['Savings']; if (!ws) return;
-    const rows = XLSX.utils.sheet_to_json(ws, {header:1, raw:true, defval:null});
-    const hi = rows.findIndex(r => r && r[0] === 'Date' && r[1] === 'Period' && r[2] === 'Type');
-    if (hi < 0) return;
-    const H = rows[hi], ix = n => H.indexOf(n);
-    for (const r of rows.slice(hi+1)){
-      const per = r[ix('Period')], type = r[ix('Type')], amt = r[ix('Amount')];
-      if (!per || type !== 'Contribution' || typeof amt !== 'number') continue;
-      const o = ['ATO','ALH'].includes(r[ix('Owner')]) ? r[ix('Owner')] : 'JNT';
-      (ledger[per] ??= {ATO:0,ALH:0,JNT:0})[o] += amt;
-    }
-  })();
-  const psSaved = {};
-  for (const r of sheetRows(wb,'Period Summary')){
-    if (r['Metric'] !== 'Savings' || !r['Period']) continue;
-    (psSaved[r['Period']] ??= {ATO:0,ALH:0,JNT:0})[r['Owner']] = +r['Amount'] || 0;
-  }
-
-  // Periods that only exist as transactions (history before month tabs)
-  for (const t of tx){
-    if (months.has(t.period)) continue;
-    const start = periodStart(t.period); if (!start) continue;
-    months.set(t.period, {id:t.period, start, end:new Date(start.getFullYear(), start.getMonth()+1, 24, 12),
-                          inc: sal[t.period] || {ATO:0,ALH:0,JNT:0}, bills:[], tab:false});
-  }
-
-  // Merge actuals into each period: matching payee => taken at the actual amount
-  for (const m of months.values()){
-    const mine = tx.filter(t => t.period === m.id);
-    const used = new Set();
-    for (const b of m.bills){
-      const i = mine.findIndex((t,k) => !used.has(k) && norm(t.p) === norm(b.raw) && (t.o === b.o || !t.o));
-      const j = i >= 0 ? i : mine.findIndex((t,k) => !used.has(k) && norm(t.p) === norm(b.raw));
-      if (j >= 0){ used.add(j); const t = mine[j]; b.plan = b.a; b.a = t.a; b.paid = true; b.src = 'actual'; b.date = t.date; }
-    }
-    mine.forEach((t,k) => {
-      if (used.has(k)) return;
-      m.bills.push({o:t.o, p:t.p, raw:t.p, d:t.date ? String(t.date.getDate()) : '', a:t.a, paid:true,
-                    c:t.c, s:t.s, src:'actual', date:t.date});
-    });
-    for (const b of m.bills){ b.due = b.date || dueDate(m, b.d); b.c = catName(b.c); b.s = tc(b.s); }
-  }
-
-  for (const m of months.values()){
-    if (ledger[m.id]) m.saved = {...ledger[m.id], src:'ledger'};
-    else if (m.tabSaved != null) m.saved = {ATO:0, ALH:0, JNT:m.tabSaved, src:'plan'};
-    else if (psSaved[m.id]) m.saved = {...psSaved[m.id], src:'summary'};
-    else m.saved = null;
-  }
-  const list = [...months.values()].sort((a,b) => a.start - b.start);
-  return {months:list, warn};
-}
-
-function dueDate(m, dayStr){
-  const d = parseInt(dayStr, 10);
-  if (!d) return m.start;
-  const s = m.start;
-  return new Date(s.getFullYear(), s.getMonth() + (d >= s.getDate() ? 0 : 1), d, 12);
+  months.sort((a, b) => a.start - b.start);
+  const house = wb.Sheets['House Example'] ? parseMonth(wb.Sheets['House Example'], 'House Example', reg) : null;
+  return {months, house, pots:readSavingsPots(wb), loans:readLoans(wb), hist:readHistory(wb), reg};
 }
 
 /* =========================================================================
-   MICROSOFT SIGN-IN + ONEDRIVE
+   MONTH SUMMARY
    ========================================================================= */
-let pca = null, account = null, MODEL = null, FILE_META = null;
+function summarise(m, isHouse){
+  const T = t => m.items.filter(i => i.type === t);
+  const bills = m.items.filter(i => BILL_TYPES.includes(i.type));
+  const now = isHouse ? null : today();
+  bills.forEach(b => { b.paid = !isHouse && b.a > 0 && b.due <= now; b.late = false; });
+  const pots = T('Pot'), sav = T('Savings'), ovf = T('Overflow'), spends = T('Spends');
+  const office = pots.filter(p => p.n === 'Office' && p.a > 0);
+  const totBill = sum(bills), taken = sum(bills.filter(b => b.paid)), late = sum(bills.filter(b => b.late));
+  const moneyIn = m.pay.ATO + m.pay.ALH, overflow = sum(ovf), saving = sum(sav) + Math.max(overflow, 0);
+  return {m, isHouse, now, bills, pots, sav, ovf, spends, office, totBill, taken, late, toCome:totBill - taken - late, moneyIn, overflow, saving,
+          loansThis:sum(T('Savings Loan')), potBills:sum(T('Pot Bill'))};
+}
 
+/* =========================================================================
+   RENDER
+   ========================================================================= */
+let MODEL = null, FILE_META = null, S = null;
+const state = {idx:0, house:false};
+
+function pickMonth(){
+  const t = today(), ms = MODEL.months;
+  let i = ms.findIndex(m => m.start <= t && t <= m.end);
+  if (i < 0) i = t < ms[0].start ? 0 : ms.length - 1;
+  return i;
+}
+
+function render(){
+  const m = state.house ? MODEL.house : MODEL.months[state.idx];
+  S = summarise(m, state.house);
+  // header
+  $('cycBox').classList.remove('hide'); $('viewSeg').classList.toggle('hide', !MODEL.house);
+  $('cycName').textContent = state.house ? 'House Example' : m.id;
+  $('cycDates').textContent = state.house ? 'What If: once we own the house' : `${dstr(m.start)} – ${dstr(m.end)} ${m.end.getFullYear()}`;
+  $('prev').disabled = state.house || state.idx === 0; $('next').disabled = state.house || state.idx === MODEL.months.length - 1;
+  $('vMonth').classList.toggle('on', !state.house); $('vHouse').classList.toggle('on', state.house);
+  $('vMonth').setAttribute('aria-selected', !state.house); $('vHouse').setAttribute('aria-selected', state.house);
+  const days = Math.round((m.end - m.start) / 864e5) + 1, t = today(), inCycle = !state.house && t >= m.start && t <= m.end;
+  $('dayBox').classList.toggle('hide', !inCycle);
+  if (inCycle){ const n = Math.round((t - m.start) / 864e5) + 1; $('dayTxt').textContent = `Day ${n} of ${days} · Today ${dstr(t)}`; $('dayBar').style.width = (n / days * 100) + '%'; }
+  $('note').textContent = state.house ? 'House Example: the static what-if tab with the house bills and proposed pots. Nothing is ticked, so everything shows as still to come.'
+    : (t < m.start ? `This cycle hasn't started yet. It begins on ${dstr(m.start)}.` : t > m.end ? 'This cycle has finished.' : '');
+  renderKpis(); renderHealth(); renderPeople(); renderCats(); renderWeeks(); renderPots(); renderLoans(); renderChanges();
+  drawAll();
+}
+
+function renderKpis(){
+  const {m, totBill, taken, late, toCome, moneyIn, saving, overflow, loansThis} = S;
+  const k = [
+    {l:'Money In', v:gbp(moneyIn), s:`ATO ${gbp(m.pay.ATO)} · ALH ${gbp(m.pay.ALH)}`, bar:[[m.pay.ATO,HEX.ATO],[m.pay.ALH,HEX.ALH]]},
+    {l:'Bills This Month', v:gbp(totBill), s:loansThis ? `Including ${gbp(loansThis)} of savings loans` : 'No savings loans this month'},
+    {l:'Already Taken', v:gbp(taken), s:`${pct(taken, totBill)}% of this month's bills, by due date`, bar:[[taken,'#C9CED6'],[toCome,'#26282d']]},
+    {l:'Still to Come', v:gbp(toCome), s:`${S.bills.filter(b => !b.paid && b.a > 0).length} bills left this cycle`},
+    {l:'Saving This Month', v:gbp(saving), s:`${pct(saving, moneyIn)}% of money in, including Overflow`, hero:1},
+    {l:'Overflow', v:gbp(overflow), s:overflow < 0 ? '<span class="bad">Short: more is going out than coming in</span>' : (sh => sh.pots.length ? `Split equally: ${gbp(sh.each)} each to ${sh.pots.length} pots` : 'No pots ticked to get it')(overflowShare())},
+  ];
+  $('kpis').innerHTML = k.map(x => { const tot = x.bar ? sum(x.bar, y => y[0]) : 0;
+    return `<div class="kpi${x.hero ? ' hero' : ''}"><div class="l">${x.l}</div><div class="v">${x.v}</div><div class="s">${x.s}</div>${x.bar && tot ? `<div class="m">${x.bar.filter(y => y[0] > 0).map(([v, c]) => `<i style="width:${v / tot * 100}%;background:${c}"></i>`).join('')}</div>` : ''}</div>`; }).join('');
+}
+
+const ICON = {ok:'<svg viewBox="0 0 20 20" fill="none" stroke="#3FB97A" stroke-width="2.2" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>',
+              warn:'<svg viewBox="0 0 20 20" fill="none" stroke="#F5A524" stroke-width="2.2" aria-hidden="true"><path d="M10 4v7M10 15v.5"/></svg>',
+              bad:'<svg viewBox="0 0 20 20" fill="none" stroke="#FF6B6B" stroke-width="2.2" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>',
+              info:'<svg viewBox="0 0 20 20" fill="none" stroke="#4A9EFF" stroke-width="2.2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 9v5M10 6v.5"/></svg>'};
+function renderHealth(){
+  const {overflow, saving, moneyIn, totBill, bills, isHouse} = S;
+  const ok = overflow >= 0, sh = overflowShare();
+  $('hTitle').textContent = !ok ? 'Over Budget This Month' : 'On Track This Month';
+  $('hTitle').className = 'big ' + (!ok ? 'bad' : 'ok');
+  $('hText').textContent = ok ? `Everything is covered, and ${gbp(overflow)} is spare. ${sh.pots.length ? `It splits equally across ${sh.pots.length} savings pots, ${gbp(sh.each)} each.` : 'No savings pots are ticked to get it.'}`
+                              : `The plan is ${gbp(-overflow)} short. Trim a pot or the savings for this month in the sheet.`;
+  const loansLeft = sum(MODEL.loans, l => l.left), last = MODEL.loans.flatMap(l => l.plan).sort((a, b) => b.when - a.when)[0];
+  const rows = [
+    [pct(saving, moneyIn) >= 20 ? 'ok' : 'warn', `Saving <b>${pct(saving, moneyIn)}%</b> of money in`, gbp(Math.round(saving))],
+    [pct(totBill, moneyIn) <= 50 ? 'ok' : 'warn', `Bills are <b>${pct(totBill, moneyIn)}%</b> of money in`, gbp(Math.round(totBill))],
+  ];
+  const nx = bills.filter(b => !b.paid && b.a > 0).sort((a, b) => a.due - b.due)[0];
+  if (!isHouse) rows.push(nx ? ['info', `Next bill: <b>${esc(nx.n)}</b>`, `${gbp(nx.a)} on ${dstr(nx.due)}`] : ['ok', 'Every bill this cycle has gone out', '']);
+  if (loansLeft > 0) rows.push(['info', last ? `Savings loans clear by <b>${MON[last.when.getMonth()]} ${last.when.getFullYear()}</b>` : 'Savings loans outstanding', gbp(loansLeft) + ' left']);
+  $('health').innerHTML = rows.map(([i, t, r]) => `<div>${ICON[i]}<span>${t}</span><span style="color:var(--muted);font-size:13px">${r}</span></div>`).join('');
+  const p = Math.max(0, Math.min(100, Math.round((today() - HOUSE_FROM) / (HOUSE_TO - HOUSE_FROM) * 100))), r = 30, cc = 2 * Math.PI * r;
+  $('house').innerHTML = `<svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="${r}" fill="none" stroke="#202226" stroke-width="8"/>${p ? `<circle cx="38" cy="38" r="${r}" fill="none" stroke="#4A9EFF" stroke-width="8" stroke-linecap="round" stroke-dasharray="${cc * p / 100} ${cc}" transform="rotate(-90 38 38)"/>` : ''}<text x="38" y="43" text-anchor="middle" fill="#f2f3f5" font-size="16" font-weight="800">${p}%</text></svg>
+    <div><div style="font-weight:700">House Move ${p}% Complete</div><p>${100 - p}% to go, counted from ${dstr(HOUSE_FROM)} ${HOUSE_FROM.getFullYear()} to an expected completion of ${dstr(HOUSE_TO)} ${HOUSE_TO.getFullYear()}.</p></div>`;
+}
+
+/* Overflow is split equally between the pots ticked "Gets Overflow" that haven't reached their target */
+function overflowShare(){
+  const pots = MODEL.pots.filter(p => p.gets && (!p.tgt || p.bal < p.tgt)), ov = Math.max(S ? S.overflow : 0, 0);
+  return {pots, each:pots.length ? ov / pots.length : 0};
+}
+function flowData(){
+  const {bills, pots, sav, ovf, spends} = S, b = bills.filter(x => x.type !== 'Pot Bill' && x.type !== 'Savings Loan');
+  const by = w => sum(b.filter(x => x.w === w));
+  const F = [
+    {k:'Bills', col:'#C9CED6', kids:[['Joint', by('JNT'), HEX.JNT], ['Bobby', by('BOBBY'), HEX.BOBBY], ['ATO', by('ATO'), HEX.ATO], ['ALH', by('ALH'), HEX.ALH]]},
+    {k:'Savings Loans', col:'#8E95A3', kids:bills.filter(x => x.type === 'Savings Loan').map(x => [x.n, x.a])},
+    {k:'Pots', col:'#6582FC', kids:pots.map(p => [p.n, p.a, POT_COL[p.n]])},
+    {k:'Savings', col:'#4A9EFF', kids:sav.map(p => [p.n, p.a, null, 'S:' + p.n])},
+    {k:'Overflow', col:'#7CC4FF', kids:(sh => sh.pots.length ? sh.pots.map(p => [p.n, sh.each, null, 'S:' + p.n]) : [['Unallocated', Math.max(S.overflow, 0)]])(overflowShare())},
+    {k:'Spends', col:'#A36BF9', kids:spends.map(p => [p.n, p.a, /^ATO/.test(p.n) ? HEX.ATO : /^ALH/.test(p.n) ? HEX.ALH : POT_COL[p.n]])},
+  ];
+  F.forEach((f, i) => { if (i !== 3) f.kids = f.kids.filter(k => k[1] > 0); });
+  // Savings pots that also get the Overflow sit last in the Savings group, so the two streams meet
+  const sv = F[3], ov = F[4].kids.map(k => k[3]);
+  ov.forEach(id => { if (!sv.kids.some(k => k[3] === id)) sv.kids.push([id.slice(2), 0, null, id]); });
+  sv.kids.sort((a, b) => ov.includes(a[3]) - ov.includes(b[3]));
+  sv.kids = sv.kids.filter(k => k[1] > 0 || ov.includes(k[3]));
+  return F.filter(f => sum(f.kids, k => k[1]) > 0);
+}
+
+function drawFlow(){
+  const svg = $('flow'), W = svg.clientWidth, H = svg.clientHeight; svg.innerHTML = ''; if (!W) return;
+  const el = svgEl(svg), FLOW = flowData(), pay = S.m.pay, total = sum(FLOW, f => sum(f.kids, k => k[1]));
+  if (!total) return;
+  const right = [];
+  FLOW.forEach(f => f.kids.forEach(k => { const id = k[3] || f.k + '|' + k[0]; let n = right.find(r => r.id === id);
+    if (!n){ n = {id, name:k[0], v:0, col:k[2] || f.col, ins:[]}; right.push(n); } n.v += k[1]; n.ins.push({f, v:k[1]}); }));
+  const minSlot = 21, gapR = 4, gap1 = 14;
+  let sc = Math.min((H - gap1 * (FLOW.length - 1)) / total, (H - gapR * (right.length - 1)) / total);
+  for (let i = 0; i < 40; i++){ const used = right.reduce((a, r) => a + Math.max(r.v * sc, minSlot), 0) + gapR * (right.length - 1);
+    const usedM = FLOW.reduce((a, f) => a + Math.max(sum(f.kids, k => k[1]) * sc, 36), 0) + gap1 * (FLOW.length - 1);
+    if (used <= H && usedM <= H) break; sc *= 0.96; }
+  const w = 14, x0 = 0, x1 = W * 0.30, x2 = W * 0.66;
+  const band = (xa, ya, ha, xb, yb, hb, col, op, h) => { const m = (xa + xb) / 2;
+    const p = el('path', {d:`M${xa},${ya}C${m},${ya} ${m},${yb} ${xb},${yb}L${xb},${yb + hb}C${m},${yb + hb} ${m},${ya + ha} ${xa},${ya + ha}Z`, fill:col, 'fill-opacity':op});
+    p.addEventListener('mousemove', e => { p.setAttribute('fill-opacity', op + .25); showTip(e, h); });
+    p.addEventListener('mouseleave', () => { p.setAttribute('fill-opacity', op); hideTip(); }); };
+  const lt = (x, y, t, o = {}) => el('text', {x, y, fill:o.fill || '#f2f3f5', 'font-size':o.fs || 13, 'font-weight':o.fw || 600, 'text-anchor':o.anchor || 'start', 'dominant-baseline':'middle'}, t);
+  const pin = pay.ATO + pay.ALH || total, k0 = total / pin, hA = pay.ATO * k0 * sc, hL = pay.ALH * k0 * sc, yIn = (H - hA - hL) / 2;
+  el('rect', {x:x0, y:yIn, width:w, height:hA, fill:HEX.ATO, rx:3}); el('rect', {x:x0, y:yIn + hA, width:w, height:hL, fill:HEX.ALH, rx:3});
+  lt(x0 + w + 10, yIn + hA / 2 - 9, 'ATO Pay', {fill:'#9a9fa8'}); lt(x0 + w + 10, yIn + hA / 2 + 9, gbp(pay.ATO), {fw:700});
+  lt(x0 + w + 10, yIn + hA + hL / 2 - 9, 'ALH Pay', {fill:'#9a9fa8'}); lt(x0 + w + 10, yIn + hA + hL / 2 + 9, gbp(pay.ALH), {fw:700});
+  const midMin = 36, slotM = f => Math.max(sum(f.kids, k => k[1]) * sc, midMin);
+  const hMid = sum(FLOW, slotM) + gap1 * (FLOW.length - 1); let y = (H - hMid) / 2, yo = yIn;
+  FLOW.forEach(f => { const v = sum(f.kids, k => k[1]), h = v * sc, sl = slotM(f); y += (sl - h) / 2; f.y = y; f.o = 0;
+    band(x0 + w, yo, h, x1, y, h, f.col, .22, `<b>${f.k}</b>${tr('Amount', gbp(v))}${tr('Share of money in', pct(v, S.moneyIn) + '%')}`); yo += h;
+    el('rect', {x:x1, y, width:w, height:Math.max(h, 2), fill:f.col, rx:3});
+    lt(x1 - 10, y + h / 2 - 8, f.k, {anchor:'end', fs:13.5, fw:700}); lt(x1 - 10, y + h / 2 + 9, gbp(v), {anchor:'end', fill:'#9a9fa8'});
+    y += h + (sl - h) / 2 + gap1; });
+  const usedR = right.reduce((a, r) => a + Math.max(r.v * sc, minSlot), 0) + gapR * (right.length - 1); let yr = (H - usedR) / 2;
+  right.forEach(r => { const slot = Math.max(r.v * sc, minSlot), h = r.v * sc, yy = yr + (slot - h) / 2; let oy = yy;
+    r.ins.forEach(({f, v}) => { const hh = v * sc; band(x1 + w, f.y + f.o, hh, x2, oy, hh, f.col, .30, `<b>${esc(r.name)}</b>${tr('From ' + f.k, gbp(v))}`); f.o += hh; oy += hh; });
+    el('rect', {x:x2, y:yy, width:w, height:Math.max(h, 2), fill:r.col, rx:2});
+    lt(x2 + w + 10, yr + slot / 2, r.name, {fs:13}); lt(W - 4, yr + slot / 2, gbp(r.v), {anchor:'end', fw:700, fs:13});
+    yr += slot + gapR; });
+}
+
+function drawCal(){
+  const svg = $('cal'), W = svg.clientWidth, H = svg.clientHeight; svg.innerHTML = ''; if (!W) return;
+  const el = svgEl(svg), {m, bills, now} = S, days = Math.round((m.end - m.start) / 864e5) + 1;
+  const L = 8, R = 8, T = 26, B = 34, cw = (W - L - R) / days, byDay = [...Array(days)].map(() => []);
+  bills.filter(b => b.a > 0).forEach(b => byDay[Math.max(0, Math.min(days - 1, Math.round((b.due - m.start) / 864e5)))].push(b));
+  const max = Math.max(1, ...byDay.map(d => sum(d))), sy = (H - T - B) / max;
+  const tday = now ? Math.round((now - m.start) / 864e5) : -1, showToday = tday >= 0 && tday < days;
+  if (showToday) el('rect', {x:L, y:T - 8, width:cw * (tday + 1), height:H - T - B + 8, fill:'#ffffff', opacity:.025, rx:6});
+  byDay.forEach((list, i) => { const d = addDays(m.start, i), x = L + i * cw;
+    el('text', {x:x + cw / 2, y:H - B + 18, 'text-anchor':'middle', fill:i === tday ? '#f2f3f5' : (d.getDay() % 6 === 0 ? '#4b4f57' : '#7d828b'), 'font-size':12, 'font-weight':i === tday ? 800 : 500}, d.getDate());
+    if (d.getDate() === 1 || i === 0) el('text', {x:x + 2, y:H - 4, fill:'#6b7079', 'font-size':11, 'font-weight':600}, MON[d.getMonth()]);
+    let y = H - B;
+    list.sort((a, b) => b.a - a.a).forEach(b => { const h = Math.max(b.a * sy, 3), c = HEX[b.w]; y -= h;
+      const r = el('rect', {x:x + cw * .16, y:y + 1, width:cw * .68, height:Math.max(h - 2, 1), rx:3, fill:b.paid ? c : 'transparent', 'fill-opacity':b.paid ? .9 : 0, stroke:b.late ? '#F5A524' : c, 'stroke-width':b.paid ? 0 : 2});
+      r.addEventListener('mousemove', e => showTip(e, `<b>${esc(b.n)}</b>${tr('Due', dstr(b.due))}${tr('Amount', gbp(b.a))}${tr('Whose', NAME[b.w])}${tr('Status', b.paid ? 'Taken' : 'Still to come')}`));
+      r.addEventListener('mouseleave', hideTip); });
+    const t = sum(list); if (t >= 40) el('text', {x:x + cw / 2, y:y - 6, 'text-anchor':'middle', fill:'#9a9fa8', 'font-size':11, 'font-weight':700}, gbp(Math.round(t)));
+  });
+  if (showToday){ const tx = L + (tday + .5) * cw;
+    el('line', {x1:tx, x2:tx, y1:T - 12, y2:H - B, stroke:'#f2f3f5', 'stroke-width':1.5, 'stroke-dasharray':'3 3'});
+    el('text', {x:tx + 6, y:T - 2, fill:'#f2f3f5', 'font-size':12, 'font-weight':700}, 'Today'); }
+  $('calNote').textContent = `${gbp(S.taken)} taken · ${gbp(S.toCome)} still to come`;
+}
+
+function renderPeople(){
+  const P = [['JNT','Joint Bills','var(--jnt)'],['BOBBY','Bobby','var(--bobby)'],['ATO','ATO Personal Bills','var(--ato)'],['ALH','ALH Personal Bills','var(--alh)']];
+  $('people').innerHTML = P.map(([w, t, c]) => {
+    const L = S.bills.filter(b => b.w === w).sort((a, b) => a.due - b.due), tot = sum(L), pd = sum(L.filter(b => b.paid));
+    const off = w === 'ATO' ? S.office : [];
+    return `<div class="card c3 who" style="--c:${c}"><h2><span><i></i>${t}</span><small>${L.filter(b => b.a > 0).length} bills</small></h2>
+      <div class="tot">${gbp(tot)}</div><div class="pb"><i style="width:${tot ? pd / tot * 100 : 0}%"></i></div>
+      <div class="pl"><span>${gbp(pd)} taken</span><span>${gbp(tot - pd)} to come</span></div>
+      ${L.length ? L.map(b => `<div class="li${b.paid ? ' paid' : ''}"><span class="d">${dstr(b.due)}</span><span class="n" title="${esc(b.n)}">${esc(b.n)}${b.late ? '<span class="x nt">Not Ticked</span>' : ''}${b.over && b.a === 0 ? '<span class="x ps">Off This Month</span>' : ''}${b.type === 'One-Off Bill' ? '<span class="x ps">One-Off</span>' : ''}</span><span class="a">${gbp(b.a)}</span></div>`).join('') : '<p class="empty">No bills this month.</p>'}
+      ${off.map(o => `<div class="li"><span class="d">${dstr(o.due)}</span><span class="n" style="color:var(--muted)">Office Pot (train and work)</span><span class="a" style="color:var(--muted)">${gbp(o.a)}</span></div>`).join('')}</div>`; }).join('');
+}
+
+function renderCats(){
+  const groups = {};
+  S.bills.forEach(b => { const g = (groups[b.g] ??= {}); g[b.w] = (g[b.w] || 0) + b.a; });
+  const rows = Object.entries(groups).map(([g, o]) => [g, o, sum(Object.values(o), x => x)]).filter(r => r[2] > 0)
+    .sort((a, b) => (b[0] === 'Home') - (a[0] === 'Home') || b[2] - a[2]);
+  if (!rows.some(r => r[0] === 'Home')) rows.unshift(['Home', {}, 0]);
+  const mx = Math.max(1, ...rows.map(r => r[2]));
+  $('cats').innerHTML = rows.map(([g, o, t]) => `<div class="cat${g === 'Home' ? ' home' : ''}"><span class="nm"><b>${g === 'Home' ? 'Home Costs' : esc(g)}</b></span><span class="b" style="width:${t / mx * 100}%">${Object.entries(o).filter(x => x[1] > 0).map(([w, v]) => `<i style="width:${v / t * 100}%;background:${HEX[w]}" title="${NAME[w]} ${gbp(v)}"></i>`).join('')}</span><span class="r">${gbp(t)}</span><span class="p">${pct(t, S.totBill)}%</span></div>`).join('');
+}
+
+function renderWeeks(){
+  const up = S.bills.filter(b => !b.paid && b.a > 0).sort((a, b) => a.due - b.due), wk = new Map();
+  up.forEach(b => { const s = addDays(b.due, -((b.due.getDay() + 6) % 7)); const k = +s; if (!wk.has(k)) wk.set(k, []); wk.get(k).push(b); });
+  $('stcTot').textContent = `${gbp(S.toCome)} to come` + (S.late ? ` · ${gbp(S.late)} not ticked` : '');
+  const now = today();
+  $('weeks').innerHTML = up.length ? [...wk].map(([s, L]) => { const a = new Date(s), e = addDays(a, 6);
+    return `<div class="wk"><h3><span>${!S.isHouse && a <= now && now <= e ? 'This Week · ' : ''}${dstr(a)} – ${dstr(e)}</span><b>${gbp(sum(L))}</b></h3>${L.map(b => `<div class="li"><span class="d">${dstr(b.due)}</span><span class="n"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${HEX[b.w]};margin-right:8px"></span>${esc(b.n)}${b.late ? '<span class="x nt">Not Ticked</span>' : ''}</span><span class="a">${gbp(b.a)}</span></div>`).join('')}</div>`; }).join('')
+    : '<p class="empty">Everything for this month has been taken.</p>';
+}
+
+function renderPots(){
+  // "Right Now": balances from the Savings Pots tab; monthly figure from the month that covers today
+  const cur = MODEL.months[pickMonth()], items = cur ? cur.items : [];
+  const ovAmt = Math.max(sum(items.filter(i => i.type === 'Overflow')), 0), elig = MODEL.pots.filter(p => p.gets && (!p.tgt || p.bal < p.tgt));
+  const monthly = n => sum(items.filter(i => i.type === 'Savings' && i.n === n)) + (elig.some(p => p.n === n) ? ovAmt / elig.length : 0);
+  const pots = MODEL.pots.filter(p => p.bal || p.tgt || monthly(p.n));
+  $('saveTot').textContent = gbp(sum(MODEL.pots, p => p.bal));
+  $('saveNote').textContent = 'Total Savings, as last updated in the sheet' + (FILE_META?.modified ? ` (file saved ${dstr(FILE_META.modified)})` : '');
+  $('pots').innerHTML = pots.length ? pots.map(p => { const pc = p.tgt ? Math.min(p.bal / p.tgt, 1) : null, r = 26, cc = 2 * Math.PI * r, mo = monthly(p.n);
+    let by = ''; if (p.tgt && p.bal >= p.tgt) by = 'Target reached'; else if (p.tgt && mo > 0){ const n = Math.ceil((p.tgt - p.bal) / mo), d = new Date(cur.start.getFullYear(), cur.start.getMonth() + n - 1, 1); by = `Full by ${MON[d.getMonth()]} ${d.getFullYear()}`; }
+    return `<div class="pot"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" fill="none" stroke="#202226" stroke-width="7"/>${pc ? `<circle cx="32" cy="32" r="${r}" fill="none" stroke="#4A9EFF" stroke-width="7" stroke-linecap="round" stroke-dasharray="${cc * pc} ${cc}" transform="rotate(-90 32 32)"/>` : ''}<text x="32" y="37" text-anchor="middle" fill="#f2f3f5" font-size="13" font-weight="800">${pc != null ? Math.round(pc * 100) + '%' : '—'}</text></svg>
+      <div><h3>${esc(p.n)}</h3><div class="bal">${gbp(p.bal)}${p.tgt ? `<span style="color:var(--muted);font-weight:600;font-size:13px"> of ${gbp(p.tgt)}</span>` : ''}</div><p>${mo ? gbp(mo) + ' going in this month' : 'Nothing going in this month'}${by ? ' · ' + by : ''}${p.note ? '<br>' + esc(p.note) : ''}</p></div></div>`; }).join('')
+    : '<p class="empty">No pots found on the Savings Pots tab.</p>';
+}
+
+function renderLoans(){
+  const L = MODEL.loans;
+  $('loanTot').textContent = gbp(sum(L, l => l.left)) + ' still owed';
+  $('loans').innerHTML = L.length ? L.map(l => `<div class="lr"><span>${esc(l.n)}</span><b>${gbp(l.left)}</b><small style="grid-column:1/-1">${l.plan.length ? l.plan.map(p => `${MON[p.when.getMonth()]} ${String(p.when.getFullYear()).slice(2)} ${gbp(p.v)}`).join(' · ') : 'No repayments planned yet'}</small><div class="pb"><i style="width:${Math.max(0, (1 - l.left / l.amt) * 100)}%"></i></div></div>`).join('')
+    + '<p style="color:var(--muted);font-size:13px;margin-top:10px">Paid back to joint savings on payday. Each bar fills as the loan is repaid.</p>'
+    : '<p class="empty">Nothing owed to savings. Nice.</p>';
+}
+
+function renderChanges(){
+  if (S.isHouse){ $('chgNote').textContent = ''; $('chg').innerHTML = '<p class="empty">Not used for the House Example.</p>'; return; }
+  const i = state.idx, prev = MODEL.months[i - 1];
+  if (!prev){ $('chgNote').textContent = ''; $('chg').innerHTML = '<p class="empty">Nothing to compare yet. This starts once there is a month before this one.</p>'; return; }
+  $('chgNote').textContent = `${S.m.id} vs ${prev.id}`;
+  const keyed = items => { const c = {}, out = new Map(); items.filter(x => BILL_TYPES.includes(x.type)).forEach(x => { const k = norm(x.n) + '|' + x.o; c[k] = (c[k] || 0) + 1; out.set(k + '|' + c[k], x); }); return out; };
+  const A = keyed(prev.items), B = keyed(S.m.items), rows = [];
+  for (const [k, b] of B){ const a = A.get(k);
+    if (!a || (a.a === 0 && b.a > 0)) rows.push(['new' + (a ? 'b' : ''), b.n, a ? `Back on: ${gbp(0)} → ${gbp(b.a)}` : (b.type === 'Savings Loan' ? 'Savings loan repayment' : b.type === 'One-Off Bill' ? 'One-off bill' : 'New this month'), b.a]);
+    else if (b.a === 0 && a.a > 0) rows.push(['end', b.n, `Off this month: ${gbp(a.a)} → ${gbp(0)}`, -a.a]);
+    else if (Math.abs(b.a - a.a) >= 0.5) rows.push([b.a > a.a ? 'up' : 'dn', b.n, `${gbp(a.a)} → ${gbp(b.a)}`, b.a - a.a]); }
+  for (const [k, a] of A) if (!B.has(k) && a.a > 0) rows.push(['end', a.n, `Was ${gbp(a.a)} last month`, -a.a]);
+  const tag = {new:['new','New'], newb:['up','Back On'], up:['up','Up'], dn:['dn','Down'], end:['end','Ended']};
+  const net = sum(rows, r => r[3]);
+  $('chg').innerHTML = rows.length ? rows.sort((a, b) => Math.abs(b[3]) - Math.abs(a[3])).map(([t, n, s, v]) => `<div class="chg"><span class="t ${tag[t][0]}">${tag[t][1]}</span><span>${esc(n)}<br><small>${esc(s)}</small></span><b>${v < 0 ? '−' : '+'}${gbp(Math.abs(v))}</b></div>`).join('')
+    + `<p style="color:var(--muted);font-size:13px;margin-top:10px">Bills are ${net >= 0 ? 'up' : 'down'} ${gbp(Math.abs(net))} on last month.</p>`
+    : '<p class="empty">No changes to bills since last month.</p>';
+}
+
+function drawTrend(){
+  const svg = $('trend'), W = svg.clientWidth, H = svg.clientHeight; svg.innerHTML = ''; if (!W) return;
+  const el = svgEl(svg), ord = ['JNT','BOBBY','ATO','ALH'];
+  // history periods, then every month tab (tabs win over history for the same period)
+  const per = new Map();
+  for (const [p, o] of Object.entries(MODEL.hist)) per.set(p, {start:tabStart(p), act:o, plan:null});
+  for (const m of MODEL.months){
+    const act = {JNT:0, BOBBY:0, ATO:0, ALH:0}, plan = {JNT:0, BOBBY:0, ATO:0, ALH:0};
+    m.items.filter(x => ['Bill','Pot Bill','One-Off Bill'].includes(x.type) || (x.type === 'Pot' && x.n === 'Office'))
+      .forEach(x => { const w = x.type === 'Pot' ? 'ATO' : x.w; (x.paid ? act : plan)[w] += x.a; });
+    per.set(m.id, {start:m.start, act, plan});
+  }
+  if (!per.size) return;
+  const starts = [...per.values()].map(v => v.start).sort((a, b) => a - b), cols = [];
+  for (let d = new Date(starts[0]); d <= starts[starts.length - 1]; d = new Date(d.getFullYear(), d.getMonth() + 1, 25, 12)){
+    const id = String(d.getFullYear()).slice(2) + ' ' + MON[d.getMonth()]; cols.push({id, lab:MON[d.getMonth()] + ' ' + String(d.getFullYear()).slice(2), v:per.get(id)});
+  }
+  const show = cols.slice(-18), tot = c => c.v ? sum(ord, k => (c.v.act[k] || 0) + (c.v.plan?.[k] || 0)) : 0;
+  const L = 48, R = 6, T = 16, B = 26, n = show.length, cw = (W - L - R) / n, mx = Math.max(250, Math.ceil(Math.max(...show.map(tot)) / 250) * 250), sy = (H - T - B) / mx;
+  for (let v = 0; v <= mx; v += mx > 1500 ? 500 : 250){ const y = H - B - v * sy; el('line', {x1:L, x2:W - R, y1:y, y2:y, stroke:'#1d1f23'}); el('text', {x:L - 8, y:y + 4, 'text-anchor':'end', fill:'#6b7079', 'font-size':11}, gbp(v)); }
+  show.forEach((c, i) => { const x = L + i * cw + cw * .2, w = cw * .6, cur = !S.isHouse && c.id === S.m.id;
+    el('text', {x:x + w / 2, y:H - 8, 'text-anchor':'middle', fill:cur ? '#f2f3f5' : '#7d828b', 'font-size':11, 'font-weight':cur ? 800 : 600}, c.lab);
+    if (!c.v){ el('rect', {x, y:H - B - 6, width:w, height:4, rx:2, fill:'#1d1f23'}); return; }
+    let y = H - B; const tipH = `<b>${c.lab}</b>${ord.map(q => tr(NAME[q], gbp((c.v.act[q] || 0) + (c.v.plan?.[q] || 0), 0))).join('')}${tr('Total', gbp(tot(c), 0))}${c.v.plan && sum(ord, q => c.v.plan[q]) ? tr('Not yet taken', gbp(sum(ord, q => c.v.plan[q]), 0)) : ''}`;
+    for (const part of ['act','plan']) ord.forEach(k => { const v = c.v[part]?.[k] || 0, h = v * sy; if (h < .5) return; y -= h;
+      const r = el('rect', {x, y:y + .5, width:w, height:Math.max(h - 1, .5), rx:2, fill:part === 'plan' ? 'transparent' : HEX[k], stroke:part === 'plan' ? HEX[k] : 'none', 'stroke-width':1.5});
+      r.addEventListener('mousemove', e => showTip(e, tipH)); r.addEventListener('mouseleave', hideTip); });
+    el('text', {x:x + w / 2, y:y - 5, 'text-anchor':'middle', fill:'#9a9fa8', 'font-size':11, 'font-weight':700}, gbp(tot(c), 0));
+  });
+}
+
+function drawAll(){ if (S){ drawFlow(); drawCal(); drawTrend(); } }
+const ro = new ResizeObserver(() => { clearTimeout(ro.t); ro.t = setTimeout(drawAll, 60); });
+['flow','cal','trend'].forEach(id => ro.observe($(id)));
+
+function renderFoot(){
+  const f = FILE_META;
+  $('foot').innerHTML = `<span>${f ? `${esc(f.name)} · ${f.source === 'onedrive' ? 'OneDrive' : f.source === 'device' ? 'This device' : 'Preview'} · saved ${dstr(f.modified)} ${String(f.modified.getHours()).padStart(2,'0')}:${String(f.modified.getMinutes()).padStart(2,'0')}` : ''}</span>
+    <button data-act="refresh">Refresh</button><button data-act="file">Open a File</button>${account ? '<button data-act="signout">Sign Out</button>' : ''}`;
+}
+
+$('prev').addEventListener('click', () => { if (state.idx > 0){ state.idx--; render(); } });
+$('next').addEventListener('click', () => { if (state.idx < MODEL.months.length - 1){ state.idx++; render(); } });
+$('vMonth').addEventListener('click', () => { state.house = false; render(); });
+$('vHouse').addEventListener('click', () => { if (MODEL.house){ state.house = true; render(); } });
+addEventListener('keydown', e => { if (!MODEL || e.target.closest('input')) return;
+  if (e.key === 'ArrowLeft') $('prev').click(); if (e.key === 'ArrowRight') $('next').click(); });
+
+/* =========================================================================
+   MICROSOFT SIGN-IN + ONEDRIVE (same app registration as the old Bills page)
+   ========================================================================= */
+let pca = null, account = null;
 async function initAuth(){
   pca = new msal.PublicClientApplication({
-    auth: { clientId: CLIENT_ID, authority: AUTHORITY,
-            redirectUri: location.origin + location.pathname, navigateToLoginRequestUrl: false },
-    cache: { cacheLocation: 'localStorage' }
-  });
+    auth:{clientId:CLIENT_ID, authority:AUTHORITY, redirectUri:location.origin + location.pathname, navigateToLoginRequestUrl:false},
+    cache:{cacheLocation:'localStorage'}});
   await pca.initialize();
   const res = await pca.handleRedirectPromise();
   if (res && res.account) pca.setActiveAccount(res.account);
   account = pca.getActiveAccount() || pca.getAllAccounts()[0] || null;
   if (account) pca.setActiveAccount(account);
 }
-
 async function token(){
-  try {
-    const r = await pca.acquireTokenSilent({scopes:SCOPES, account});
-    return r.accessToken;
-  } catch (e) {
-    if (e instanceof msal.InteractionRequiredAuthError || /interaction|login_required|consent/i.test(e.errorCode||'')){
-      await pca.acquireTokenRedirect({scopes:SCOPES, account});
-      return new Promise(()=>{}); // page navigates away
-    }
-    throw e;
-  }
+  try { return (await pca.acquireTokenSilent({scopes:SCOPES, account})).accessToken; }
+  catch (e){
+    if (e instanceof msal.InteractionRequiredAuthError || /interaction|login_required|consent/i.test(e.errorCode || '')){
+      await pca.acquireTokenRedirect({scopes:SCOPES, account}); return new Promise(() => {}); }
+    throw e; }
 }
-
 async function graph(path, tk){
-  const r = await fetch(GRAPH + path, {headers:{Authorization:'Bearer '+tk}});
+  const r = await fetch(GRAPH + path, {headers:{Authorization:'Bearer ' + tk}});
   if (!r.ok){ const err = new Error(`Microsoft Graph ${r.status}`); err.status = r.status; throw err; }
   return r.json();
 }
-
-const SEL = ''; // no $select: personal OneDrive omits @microsoft.graph.downloadUrl when $select is used
-/* Accepts "/Documents/x.xlsx" or a pasted PC path like C:\Users\me\OneDrive\Documents\x.xlsx */
 function cleanPath(p){
   if (!p) return null;
-  let s = String(p).trim().replace(/^["']|["']$/g,'').replace(/\\/g,'/');
-  const i = s.toLowerCase().lastIndexOf('/onedrive');
-  if (i >= 0) s = s.slice(s.indexOf('/', i+1));
-  if (!/\.xlsx$/i.test(s)) s = s.replace(/\/+$/,'') + '/' + FILE_NAME;
+  let s = String(p).trim().replace(/^["']|["']$/g, '').replace(/\\/g, '/');
+  const i = s.toLowerCase().lastIndexOf('/onedrive'); if (i >= 0) s = s.slice(s.indexOf('/', i + 1));
+  if (!/\.xlsx$/i.test(s)) s = s.replace(/\/+$/, '') + '/' + FILE_NAMES[FILE_NAMES.length - 1];
   return s.startsWith('/') ? s : '/' + s;
 }
-async function findFile(tk){
-  // 1. remembered file id
+async function download(meta, tk){
+  const url = meta['@microsoft.graph.downloadUrl'];
+  const r = url ? await fetch(url) : await fetch(`${GRAPH}/me/drive/items/${encodeURIComponent(meta.id)}/content`, {headers:{Authorization:'Bearer ' + tk}});
+  if (!r.ok) throw new Error('Download failed (' + r.status + ')');
+  return r.arrayBuffer();
+}
+const isNewFormat = wb => !!wb.Sheets['Savings Pots'];
+async function candidates(tk){
+  const out = [], seen = new Set(), add = m => { if (m && !seen.has(m.id)){ seen.add(m.id); out.push(m); } };
   const id = localStorage.getItem(LS_FILE_ID);
-  if (id){ try { return await graph(`/me/drive/items/${encodeURIComponent(id)}${SEL}`, tk); } catch(e){ if (e.status !== 404) throw e; localStorage.removeItem(LS_FILE_ID); } }
-  // 2. a path the user typed in previously
-  const saved = localStorage.getItem(LS_PATH);
-  const paths = [cleanPath(saved), `/${FILE_NAME}`, `/Documents/${FILE_NAME}`].filter(Boolean);
-  for (const p of paths){
-    try { return await graph(`/me/drive/root:${encodeURI(p.startsWith('/')?p:'/'+p)}${SEL}`, tk); }
-    catch(e){ if (e.status !== 404) throw e; }
-  }
-  // 3. search the whole drive for an exact name match (newest wins)
-  const s = await graph(`/me/drive/root/search(q='${encodeURIComponent(FILE_NAME.replace(/\.xlsx$/,''))}')?$select=id,name,lastModifiedDateTime&$top=50`, tk);
-  const hits = (s.value||[]).filter(f => (f.name||'').toLowerCase() === FILE_NAME.toLowerCase())
-                            .sort((a,b) => new Date(b.lastModifiedDateTime) - new Date(a.lastModifiedDateTime));
-  if (!hits.length){ const e = new Error('notfound'); e.notFound = true; throw e; }
-  return graph(`/me/drive/items/${encodeURIComponent(hits[0].id)}${SEL}`, tk);
-}
-
-async function loadFromOneDrive(){
-  showGate('loading', 'Fetching Finances.xlsx From OneDrive…');
-  try {
-    const tk = await token();
-    const meta = await findFile(tk);
-    localStorage.setItem(LS_FILE_ID, meta.id);
-    let buf;
-    const url = meta['@microsoft.graph.downloadUrl'];
-    if (url) {
-      const r = await fetch(url);
-      if (!r.ok) throw new Error('Download Failed (' + r.status + ')');
-      buf = await r.arrayBuffer();
-    } else {
-      const r = await fetch(`${GRAPH}/me/drive/items/${encodeURIComponent(meta.id)}/content`, {headers:{Authorization:'Bearer '+tk}});
-      if (!r.ok) throw new Error('Download Failed (' + r.status + ')');
-      buf = await r.arrayBuffer();
-    }
-    FILE_META = {name:meta.name, modified:new Date(meta.lastModifiedDateTime), source:'onedrive',
-                 folder:(meta.parentReference && meta.parentReference.path || '').replace(/^\/drive\/root:?/,'') || '/'};
-    useWorkbook(buf);
-  } catch (e) {
-    console.error(e);
-    if (e.notFound) return showGate('notfound');
-    if (e.status === 401 || e.status === 403) return showGate('signin', null, 'Microsoft Said No Access (' + e.status + '). Try Signing In Again.');
-    showGate('error', null, 'Couldn\'t Load The Workbook: ' + tc(e.message || String(e)));
-  }
-}
-
-function useWorkbook(buf){
-  const wb = XLSX.read(buf, {type:'array', cellDates:false});
-  MODEL = buildModel(wb);
-  if (!MODEL.months.length) return showGate('error', null, 'No Month Tabs (Like "26 Nov") Or Bill Transactions Were Found In The Workbook.');
-  if (!state.period || !MODEL.months.find(m => m.id === state.period)) state.period = currentPeriod();
-  $('gate').classList.add('hide'); $('dash').classList.remove('hide');
-  render();
-}
-
-/* =========================================================================
-   GATE (sign-in / loading / errors)
-   ========================================================================= */
-function showGate(kind, msg, err){
-  $('dash').classList.add('hide'); $('gate').classList.remove('hide');
-  const e = err ? `<div class="err">${esc(err)}</div>` : '';
-  const fileBtn = `<button class="secondary" data-act="file">Or Open The File From This Device</button>`;
-  let h = '';
-  if (kind === 'loading') h = `<div class="spin"></div><p>${esc(msg)}</p>`;
-  else if (kind === 'signin') h = `<h2>Connect To OneDrive</h2><p>Sign In With The Microsoft Account That Holds <b>${FILE_NAME}</b>. You'll Only Need To Do This Once On Each Device.</p>${e}<button class="primary" data-act="signin">Sign In With Microsoft</button>${fileBtn}`;
-  else if (kind === 'notfound') h = `<h2>Can't Find ${FILE_NAME}</h2><p>Signed In As ${esc(account && account.username)}, But There's No File Called <b>${FILE_NAME}</b> In That OneDrive Yet. Enter Its Location In OneDrive (Or Paste The Path From File Explorer):</p><input type="text" id="pathIn" placeholder="/Documents/${FILE_NAME}" value="${esc(localStorage.getItem(LS_PATH)||'')}"><button class="primary" data-act="path">Look Here</button><button class="secondary" data-act="retry">Try Search Again</button><br>${fileBtn}<br><button class="secondary" data-act="signout">Use A Different Microsoft Account</button>`;
-  else h = `<h2>Something Went Wrong</h2>${e}<button class="primary" data-act="retry">Try Again</button>${fileBtn}<br><button class="secondary" data-act="signout">Sign Out</button>`;
-  $('gateBody').innerHTML = h;
-}
-
-document.addEventListener('click', async ev => {
-  const b = ev.target.closest('[data-act]'); if (!b) return;
-  const act = b.dataset.act;
-  if (act === 'signin') { try { await pca.loginRedirect({scopes:SCOPES, prompt:'select_account'}); } catch(e){ showGate('signin', null, e.message); } }
-  if (act === 'retry' || act === 'refresh') loadFromOneDrive();
-  if (act === 'file')   $('fileIn').click();
-  if (act === 'path')   { const v = $('pathIn').value.trim(); if (v) localStorage.setItem(LS_PATH, v); localStorage.removeItem(LS_FILE_ID); loadFromOneDrive(); }
-  if (act === 'signout'){ localStorage.removeItem(LS_FILE_ID); localStorage.removeItem(LS_PATH); if (account) await pca.logoutRedirect({account, postLogoutRedirectUri: location.origin + location.pathname}); else showGate('signin'); }
-});
-$('fileIn').addEventListener('change', async e => {
-  const f = e.target.files[0]; if (!f) return;
-  FILE_META = {name:f.name, modified:new Date(f.lastModified), source:'device'};
-  try { useWorkbook(await f.arrayBuffer()); } catch(err){ showGate('error', null, 'Couldn\'t Read That File: ' + err.message); }
-  e.target.value = '';
-});
-
-/* =========================================================================
-   VIEW
-   ========================================================================= */
-let state = {period:null, owner:'ALL'};
-let VIEW = null;
-
-function currentPeriod(){
-  const t = today(); const ms = MODEL.months;
-  const hit = ms.find(m => t >= m.start && t <= m.end);
-  if (hit) return hit.id;
-  const past = ms.filter(m => m.start <= t);
-  return (past[past.length-1] || ms[0]).id;
-}
-const idFor = d => `${String(d.getFullYear()).slice(2)} ${MON[d.getMonth()]}`;
-function prevMonth(m){
-  const d = new Date(m.start.getFullYear(), m.start.getMonth()-1, 25, 12);
-  return MODEL.months.find(z => z.id === idFor(d)) || null;
-}
-function rowsFor(m){
-  if (!m) return [];
-  const o = state.owner;
-  return m.bills.flatMap(b => {
-    let share = 1;
-    if (o === 'ATO' || o === 'ALH'){ if (b.o === o) share = 1; else if (b.o === 'JNT') share = .5; else return []; }
-    else if (o === 'JNT'){ if (b.o !== 'JNT') return []; }
-    return [{...b, amt:b.a*share, full:b.a, share, g:groupOf(b)}];
-  }).filter(r => r.amt > 0);
-}
-function incomeFor(m){ const o = state.owner; return o === 'ALL' ? (m.inc.ATO + m.inc.ALH) : (m.inc[o] || 0); }
-const sum = a => a.reduce((s,r) => s + r.amt, 0);
-const billKey = r => r.g + '|' + norm(r.raw || r.p);
-function delta(cur, prev, {tiny=0.5}={}){
-  if (prev == null) return '<span class="flat">–</span>';
-  if (!prev && cur) return '<span class="chg-up">New</span>';
-  if (prev && !cur) return '<span class="chg-down">Gone</span>';
-  const d = cur - prev;
-  if (Math.abs(d) < tiny) return '<span class="flat">Same</span>';
-  return d > 0 ? `<span class="chg-up">↑ ${money(d)}</span>` : `<span class="chg-down">↓ ${money(-d)}</span>`;
-}
-function shadeFor(r, idxInBox){
-  const g = G(r.g);
-  if (r.g === 'BOBBY') return g.shades[idxInBox % g.shades.length];
-  const i = CATS.indexOf(r.c);
-  return g.shades[(i < 0 ? CATS.length-1 : i) % g.shades.length];
-}
-
-
-/* ---- treemap with a readable minimum tile size ---- */
-const MINW = 112, MINH = 62;
-const SHORT = {'Pet Insurance':'Insurance','Entertainment & Leisure':'E&L','Subscriptions & Software':'S&S','Health & Personal Care':'H&PC','Savings Loan Repayments':'Savings Loan','Banking & Fees':'Fees'};
-const shortCat = c => SHORT[c] || c;
-function squarify(items, x, y, w, h){
-  const out = []; const tot = items.reduce((s,i)=>s+i.v,0); if (!tot || w <= 0 || h <= 0) return out;
-  const scale = w*h/tot; let rest = items.map(i => ({...i, area:i.v*scale}));
-  while (rest.length){
-    const short = Math.min(w,h); let row = [rest[0]], i = 1;
-    const worst = r => { const s = r.reduce((a,b)=>a+b.area,0), mx = Math.max(...r.map(z=>z.area)), mn = Math.min(...r.map(z=>z.area));
-                         return Math.max(short*short*mx/(s*s), s*s/(short*short*mn)); };
-    while (i < rest.length && worst([...row, rest[i]]) <= worst(row)){ row.push(rest[i]); i++; }
-    rest = rest.slice(i); const s = row.reduce((a,b)=>a+b.area,0);
-    if (w >= h){ const cw = s/h; let cy = y; for (const r of row){ const rh = r.area/cw; out.push({...r,x,y:cy,w:cw,h:rh}); cy += rh; } x += cw; w -= cw; }
-    else       { const rh = s/w; let cx = x; for (const r of row){ const cw = r.area/rh; out.push({...r,x:cx,y,w:cw,h:rh}); cx += cw; } y += rh; h -= rh; }
+  if (id){ try { add(await graph(`/me/drive/items/${encodeURIComponent(id)}`, tk)); } catch (e){ if (e.status !== 404) throw e; localStorage.removeItem(LS_FILE_ID); } }
+  const saved = cleanPath(localStorage.getItem(LS_PATH));
+  if (saved){ try { add(await graph(`/me/drive/root:${encodeURI(saved)}`, tk)); } catch (e){ if (e.status !== 404) throw e; } }
+  for (const name of FILE_NAMES){
+    const s = await graph(`/me/drive/root/search(q='${encodeURIComponent(name.replace(/\.xlsx$/, '').replace(/[()]/g, ' '))}')?$select=id,name,lastModifiedDateTime&$top=50`, tk);
+    const hits = (s.value || []).filter(f => (f.name || '').toLowerCase() === name.toLowerCase()).sort((a, b) => new Date(b.lastModifiedDateTime) - new Date(a.lastModifiedDateTime));
+    for (const h of hits) add(await graph(`/me/drive/items/${encodeURIComponent(h.id)}`, tk));
   }
   return out;
 }
-/* Sizes follow the amounts, except that tiny bills are topped up to a minimum share
-   (the smallest top-up that keeps every tile readable is used, so sizes stay as true as possible) */
-const RHOS = [0,.02,.04,.06,.08,.1,.12,.15,.18,.22,.26,.3,.35,.4,.5,.65,.8,1];
-function layoutBox(items, W, H){
-  const S = items.reduce((a,r) => a + r.amt, 0);
-  for (const rho of RHOS){
-    const vals = items.map(r => ({r, v:Math.max(r.amt, rho*S)})).sort((a,b) => b.v - a.v);
-    const rects = squarify(vals, 0, 0, W, H);
-    if (rects.every(q => q.w >= MINW && q.h >= MINH)) return rects;
-  }
-  return null;
-}
-function rhoAt(items, W, H){
-  const S = items.reduce((a,r) => a + r.amt, 0);
-  for (let i = 0; i < RHOS.length; i++){
-    const vals = items.map(r => ({r, v:Math.max(r.amt, RHOS[i]*S)})).sort((a,b) => b.v - a.v);
-    if (squarify(vals, 0, 0, W, H).every(q => q.w >= MINW && q.h >= MINH)) return i;
-  }
-  return 99;
-}
-function minBoxHeight(items, W){
-  for (let H = MINH; H <= 2000; H += 10) if (layoutBox(items, W, H)) return H;
-  return 2000;
-}
-/* Starting from the shortest workable height, allow up to ~50% taller if that lets sizes follow the amounts more closely */
-function bestBoxHeight(items, W, floorH){
-  const h0 = Math.max(floorH, minBoxHeight(items, W));
-  let best = h0, bestR = rhoAt(items, W, h0);
-  for (let H = h0 + 10; H <= h0 * 1.5 && bestR > 0; H += 10){ const r = rhoAt(items, W, H); if (r < bestR - 1){ best = H; bestR = r; } }
-  return best;
-}
-
-function render(){
-  const m = MODEL.months.find(z => z.id === state.period);
-  const pm = prevMonth(m);
-  const cur = currentPeriod(), t = today(), past = m.end < t, future = m.start > t;
-  $('range').textContent = `${dkey(m.start)} – ${dkey(m.end)} ${m.end.getFullYear()}`;
-  $('periods').innerHTML = MODEL.months.map(z => `<button class="${z.id===state.period?'on':''}" data-p="${esc(z.id)}">${esc(z.id)}${z.id===cur?'<small>This Month</small>':''}</button>`).join('');
-  $('owners').innerHTML  = Object.entries(OWN).map(([k,v]) => `<button class="${k===state.owner?'on':''}" data-o="${k}">${v}</button>`).join('');
-  const on = $('periods').querySelector('.on'); if (on) on.scrollIntoView({block:'nearest', inline:'center'});
-
-  const R = rowsFor(m), P = pm ? rowsFor(pm) : null;
-  const tot = sum(R), prevTot = P ? sum(P) : null;
-  const paid = R.filter(r => r.paid), up = R.filter(r => !r.paid).sort((a,b) => a.due - b.due);
-  const paidT = sum(paid), upT = tot - paidT, inc = incomeFor(m);
-  const nxt = up.find(r => r.due >= t) || up[0];
-  R.forEach((r,i) => r._i = i);
-
-  /* ---- KPI strip ---- */
-  const S = m.saved, o = state.owner;
-  const sv = !S ? null : o === 'ALL' ? S.ATO + S.ALH + S.JNT : o === 'JNT' ? S.JNT : S[o] + S.JNT/2;
-  const dTot = prevTot == null ? null : tot - prevTot;
-  const k = [
-    ['Money In', inc ? gbp(inc) : '–', state.owner==='ALL' ? `ATO ${gbp(m.inc.ATO)} · ALH ${gbp(m.inc.ALH)}` : state.owner==='JNT' ? 'Transfers Into Joint' : 'Salary'],
-    ['Bills This Month', money(tot), inc ? `${pct(tot/inc)} Of Money In` : `${R.length} Bills`],
-    ['Already Taken', money(paidT), `${paid.length} Of ${R.length} Bills`],
-    [past ? 'Not Ticked' : 'Still To Come', money(upT), up.length ? (past ? `${up.length} Without A ✓` : `Next: ${nxt.p} · ${dkey(nxt.due)}`) : 'All Taken'],
-    ['Left After Bills', inc ? gbp(inc - tot) : '–', inc ? `${pct((inc-tot)/inc)} Of Money In` : ''],
-    ['Saved This Month', sv == null ? '–' : gbp(sv), sv == null ? 'No Savings Data' : `${inc ? pct(sv/inc) + ' Of Money In' : ''}${m.saved.src==='plan' ? ' · Planned' : ''}`],
-    ['Vs Last Month', dTot == null ? '–' : `<span class="${dTot>0.5?'chg-up':dTot<-0.5?'chg-down':''}">${dTot>0.5?'↑ ':dTot<-0.5?'↓ ':''}${money(Math.abs(dTot))}</span>`,
-       dTot == null ? 'No Data For Last Month' : `${pm.id}: ${money(prevTot)}`]
-  ];
-  $('kpis').innerHTML = k.map(([l,v,n]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="n">${esc(n)}</div></div>`).join('');
-
-  /* ---- owner boxes with bill tiles ---- */
-  const prevByKey = new Map(); if (P) for (const r of P) prevByKey.set(billKey(r), (prevByKey.get(billKey(r))||0) + r.amt);
-  // pass 1: box shells (Joint full width on top, the rest share the row below)
-  const boxGroups = [];
-  let bh = '';
-  for (const g of [G('JNT'), G('ATO'), G('ALH'), G('BOBBY')]){
-    const items = R.filter(r => r.g === g.k);
-    if (!items.length) continue;
-    const gt = sum(items);
-    boxGroups.push({g, items, gt});
-    bh += `<div class="box" style="--oc:${g.col};flex:${g.k==='JNT' ? '1 1 100%' : Math.max(1,Math.round(gt)) + ' 1 300px'}">
-      <div class="bh"><span class="nm"><i></i>${g.label}</span><span class="meta">${money(gt)} · ${pct(gt/tot)} · ${items.length} Bill${items.length>1?'s':''}</span></div>
-      <div class="tiles" data-g="${g.k}"></div></div>`;
-  }
-  $('boxes').innerHTML = bh || '<div class="empty">No Bills For This Selection.</div>';
-  // pass 2: measure each box, find a height where every tile is readable, then lay tiles out as a treemap
-  const shells = boxGroups.map(b => ({...b, el:$('boxes').querySelector(`.tiles[data-g="${b.g.k}"]`)}));
-  shells.forEach(b => { b.W = b.el.clientWidth; b.top = b.el.getBoundingClientRect().top; });
-  // boxes sitting on the same row share one height so the row lines up; a box alone on its row stays compact
-  for (const b of shells){
-    const alone = shells.filter(z => Math.abs(z.top - b.top) < 4).length === 1;
-    b.minH = b.g.k === 'JNT' ? bestBoxHeight(b.items, b.W, 190) : alone ? Math.max(150, minBoxHeight(b.items, b.W)) : bestBoxHeight(b.items, b.W, 230);
-  }
-  for (const b of shells){ const row = shells.filter(z => Math.abs(z.top - b.top) < 4); b.H = Math.max(...row.map(z => z.minH)); }
-  for (const b of shells){
-    const rects = layoutBox(b.items, b.W, b.H) || layoutBox(b.items, b.W, b.H + 200) || [];
-    b.el.style.height = b.H + 'px';
-    const order = [...b.items].sort((x,y) => y.amt - x.amt);
-    b.el.innerHTML = rects.map(q => {
-      const r = q.r, i = order.indexOf(r), col = shadeFor(r, i), ink = inkFor(col), share = r.amt / tot;
-      const narrow = q.w < 150;
-      const status = r.paid ? 'Taken' : (r.due < t ? 'Not Ticked' : (narrow ? '' : 'Due ') + dkey(r.due));
-      const meta = shortCat(b.g.k === 'BOBBY' ? (r.s || 'Bobby') : r.c);
-      const big = q.w >= 140 && q.h > 110 && q.w * q.h > 30000 ? ' big' : '';
-      const tall = q.h > 96 ? ' tall' : '';
-      return `<div class="tile${r.paid ? '' : ' up'}${big}${tall}" data-i="${r._i}" style="--c:${col};background:${col};color:${ink};left:${q.x+2}px;top:${q.y+2}px;width:${q.w-4}px;height:${q.h-4}px">
-        <div class="t">${esc(r.p)}</div>
-        <div class="a"><b>${money(r.amt)}</b> <span>· ${pct(share)}</span></div>
-        <div class="m"><span class="mc">${esc(meta)}</span><span class="s">${status}</span></div></div>`;
-    }).join('');
-  }
-
-
-  /* ---- by category ---- */
-  const cats = [...new Set(R.map(r => r.c))].map(c => {
-    const rs = R.filter(r => r.c === c);
-    return {c, v:sum(rs), parts:GROUPS.map(g => ({g, v:sum(rs.filter(r => r.g === g.k))})).filter(p => p.v > 0),
-            pv: P ? sum(P.filter(r => r.c === c)) : null};
-  }).sort((a,b) => b.v - a.v);
-  if (P) for (const c of new Set(P.map(r => r.c))) if (!cats.find(z => z.c === c)) cats.push({c, v:0, parts:[], pv:sum(P.filter(r => r.c === c))});
-  const maxC = Math.max(...cats.map(c => c.v), 1);
-  $('catNote').textContent = P ? `Vs ${pm.id}` : 'No Data For Last Month';
-  $('cats').innerHTML = `<div class="cat head"><span>Category</span><span>Who Pays</span><span class="num">Amount</span><span class="pc">Share</span><span class="mom">Vs Last Month</span></div>`
-    + cats.map(c => `<div class="cat"><span class="cn">${esc(c.c)}</span>
-      <span class="bar" style="width:${Math.max(2, c.v/maxC*100)}%">${c.parts.map(p => `<i style="background:${p.g.col};flex:${p.v}" title="${p.g.label} ${money(p.v)}"></i>`).join('')}</span>
-      <span class="num">${money(c.v)}</span><span class="pc">${pct(c.v/tot)}</span><span class="mom">${delta(c.v, c.pv)}</span></div>`).join('');
-
-  /* ---- what's changed ---- */
-  if (!P){ $('chgNote').textContent = ''; $('changes').innerHTML = `<div class="empty">There's No Data For The Month Before ${esc(m.id)}, So Nothing To Compare Yet.</div>`; }
-  else {
-    const curBy = new Map(); for (const r of R){ const k2 = billKey(r); const e = curBy.get(k2) || {p:r.p, g:r.g, v:0}; e.v += r.amt; curBy.set(k2, e); }
-    const prevBy = new Map(); for (const r of P){ const k2 = billKey(r); const e = prevBy.get(k2) || {p:r.p, g:r.g, v:0}; e.v += r.amt; prevBy.set(k2, e); }
-    const list = [];
-    for (const [k2,e] of curBy){ const p = prevBy.get(k2); if (!p) list.push({type:'new', ...e, d:e.v}); else if (Math.abs(e.v - p.v) >= 0.5) list.push({type: e.v > p.v ? 'up' : 'down', ...e, was:p.v, d:e.v - p.v}); }
-    for (const [k2,e] of prevBy) if (!curBy.has(k2)) list.push({type:'end', ...e, d:-e.v});
-    list.sort((a,b) => Math.abs(b.d) - Math.abs(a.d));
-    const lbl = {new:['New','new'], end:['Ended','end'], up:['Up','upt'], down:['Down','dnt']};
-    $('chgNote').textContent = `Vs ${pm.id}`;
-    $('changes').innerHTML = list.length ? list.slice(0,9).map(x => `<div class="chg"><span class="tag ${lbl[x.type][1]}">${lbl[x.type][0]}</span>
-        <span class="nm"><span class="dot" style="background:${G(x.g).col}"></span>${esc(x.p)}<small>${G(x.g).label}</small></span>
-        <span>${x.type==='new' ? money(x.v) : x.type==='end' ? `<span class="flat">Was ${money(x.v)}</span>` : `<span class="${x.type==='up'?'chg-up':'chg-down'}">${money(x.was)} → ${money(x.v)}</span>`}</span></div>`).join('')
-        + (list.length > 9 ? `<div class="empty">And ${list.length-9} More Smaller Changes</div>` : '')
-      : `<div class="empty">Same Bills And Amounts As ${esc(pm.id)}.</div>`;
-  }
-
-  /* ---- still to come, by week of the pay period ---- */
-  $('upTitle').textContent = past ? 'Not Ticked As Taken' : 'Still To Come';
-  $('upTot').textContent = up.length ? `${up.length} Bills · ${money(upT)}` : '';
-  if (!up.length) $('weeks').innerHTML = `<div class="empty">Every Bill For This Month Has Been Taken.</div>`;
-  else {
-    const weeks = [];
-    for (let ws = new Date(m.start); ws <= m.end; ws = new Date(ws.getFullYear(), ws.getMonth(), ws.getDate()+7, 12)){
-      const we = new Date(ws.getFullYear(), ws.getMonth(), ws.getDate()+6, 12);
-      weeks.push({ws, we: we > m.end ? m.end : we, items:[]});
+async function loadFromOneDrive(){
+  showGate('loading', 'Fetching your Finances workbook from OneDrive…');
+  try {
+    const tk = await token();
+    for (const meta of await candidates(tk)){
+      const buf = await download(meta, tk), wb = XLSX.read(buf, {type:'array'});
+      if (!isNewFormat(wb)) continue;
+      localStorage.setItem(LS_FILE_ID, meta.id);
+      FILE_META = {name:meta.name, modified:new Date(meta.lastModifiedDateTime), source:'onedrive'};
+      return useWorkbook(wb);
     }
-    // fold a short final stub (e.g. 23–24 Dec) into the week before
-    if (weeks.length > 1 && (weeks[weeks.length-1].we - weeks[weeks.length-1].ws) < 3*864e5){ const last = weeks.pop(); weeks[weeks.length-1].we = last.we; }
-    for (const r of up){ const w = weeks.find(w => r.due >= w.ws && r.due <= w.we) || (r.due < m.start ? weeks[0] : weeks[weeks.length-1]); w.items.push(r); }
-    $('weeks').innerHTML = weeks.filter(w => w.items.length).map(w => {
-      const isNow = t >= w.ws && t <= w.we;
-      return `<div class="wk"><h3><span>${isNow ? 'This Week · ' : ''}${dkey(w.ws)} – ${dkey(w.we)}</span><b>${money(sum(w.items))}</b></h3>${w.items.map(r =>
-        `<div class="row"><div class="dt"><b>${r.due.getDate()}</b>${DOW[r.due.getDay()]}</div>
-          <div class="nm"><div><span class="dot" style="background:${G(r.g).col}"></span>${esc(r.p)}</div><small>${G(r.g).label} · ${esc(r.g==='BOBBY' ? (r.s||'Bobby') : shortCat(r.c))}${r.share<1?' · Your Half':''}${r.due < t ? ' · Not Ticked Yet' : ''}</small></div>
-          <div>${money(r.amt)}</div></div>`).join('')}</div>`;
-    }).join('');
+    showGate('notfound');
+  } catch (e){
+    console.error(e);
+    if (e.status === 401 || e.status === 403) return showGate('signin', null, `Microsoft said no access (${e.status}). Try signing in again.`);
+    showGate('error', null, "Couldn't load the workbook: " + (e.message || String(e)));
   }
-
-  /* ---- bills over time ---- */
-  renderTrend(cur);
-
-  /* ---- status ---- */
-  const fm = FILE_META;
-  const when = fm ? `${fm.modified.toLocaleDateString('en-GB',{day:'numeric',month:'short'})} ${fm.modified.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}` : '';
-  $('status').innerHTML = `<span>${esc(fm ? fm.name : '')} · Saved ${when}${fm && fm.source==='device' ? ' · Opened From This Device' : ''}${fm && fm.source==='preview' ? ' · Preview' : ''}</span>`
-    + (fm && fm.source==='onedrive' ? `<button data-act="refresh">↻ Refresh</button><button data-act="signout">Sign Out</button>` : fm && fm.source==='preview' ? '' : `<button data-act="retry">Load From OneDrive</button>`)
-    + (MODEL.warn.length ? `<div class="note">${MODEL.warn.map(w => esc(tc(w))).join('<br>')}</div>` : '');
-
-  VIEW = {R, tot, prevByKey, m};
 }
-
-function renderTrend(cur){
-  const el = $('trend'), W = el.clientWidth, H = el.clientHeight, t = today();
-  const ms = MODEL.months; if (!ms.length) return;
-  // continuous run of months so gaps (no data) stay visible
-  const seq = []; let d = new Date(ms[0].start);
-  while (d <= ms[ms.length-1].start){ seq.push(ms.find(m => m.id === idFor(d)) || {id:idFor(d), start:new Date(d), missing:true}); d = new Date(d.getFullYear(), d.getMonth()+1, 25, 12); }
-  const data = seq.map(m => {
-    if (m.missing) return {m, parts:[], tot:0};
-    const R = rowsFor(m);
-    return {m, parts:GROUPS.map(g => ({g, v:sum(R.filter(r => r.g === g.k))})), tot:sum(R)};
-  });
-  const max = Math.max(...data.map(x => x.tot), 1), nice = Math.ceil(max/500)*500;
-  const padL = 44, padB = 34, padT = 6, cw = (W - padL) / data.length, bw = Math.min(38, cw*0.62), ph = H - padB - padT;
-  let s = '';
-  for (let v = 0; v <= nice; v += nice/2){
-    const y = padT + ph - v/nice*ph;
-    s += `<line x1="${padL}" x2="${W}" y1="${y}" y2="${y}" stroke="#1f2520"/><text x="${padL-8}" y="${y+4}" fill="#4c564f" font-size="10.5" text-anchor="end">${gbp(v)}</text>`;
-  }
-  data.forEach((x, i) => {
-    const cx = padL + cw*i + cw/2, fut = !x.m.missing && x.m.start > t, sel = x.m.id === state.period;
-    let y = padT + ph;
-    s += `<g class="tb" data-p="${x.m.missing?'':esc(x.m.id)}" style="cursor:${x.m.missing?'default':'pointer'}">`;
-    s += `<rect x="${cx-cw/2}" y="${padT}" width="${cw}" height="${ph+padB}" fill="${sel?'#1a201b':'transparent'}" rx="6"/>`;
-    for (const p of x.parts){
-      if (!p.v) continue;
-      const h = p.v/nice*ph; y -= h;
-      s += `<rect x="${cx-bw/2}" y="${y}" width="${bw}" height="${Math.max(0,h-2)}" rx="2" fill="${p.g.col}" opacity="${fut?0.45:1}"/>`;
-    }
-    if (x.m.missing) s += `<text x="${cx}" y="${padT+ph-6}" fill="#4c564f" font-size="9.5" text-anchor="middle">No Data</text>`;
-    else if (x.tot && cw > 44) s += `<text x="${cx}" y="${y-5}" fill="${sel?'#dde6df':'#7d887f'}" font-size="10" text-anchor="middle">${gbp(x.tot)}</text>`;
-    s += `<text x="${cx}" y="${padT+ph+15}" fill="${sel?'#dde6df':'#7d887f'}" font-size="11" text-anchor="middle" font-weight="${sel?600:400}">${esc(x.m.id)}</text>`;
-    if (x.m.id === cur) s += `<text x="${cx}" y="${padT+ph+28}" fill="#4a9eff" font-size="9.5" text-anchor="middle">Now</text>`;
-    else if (fut) s += `<text x="${cx}" y="${padT+ph+28}" fill="#4c564f" font-size="9.5" text-anchor="middle">Planned</text>`;
-    s += `</g>`;
-  });
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;
-  el._data = data;
-  $('trendLegend').innerHTML = GROUPS.map(g => `<span><i style="background:${g.col}"></i>${g.label}</span>`).join('') + `<span style="margin-left:auto"><i style="background:#7d887f;opacity:.45"></i>Planned (Future Months)</span>`;
+function useWorkbook(wb){
+  MODEL = buildModel(wb);
+  if (!MODEL.months.length) return showGate('error', null, 'No month tabs (like "27 Jan") were found in the workbook.');
+  state.idx = pickMonth(); state.house = false;
+  $('gate').classList.add('hide'); $('dash').classList.remove('hide');
+  renderFoot(); render();
 }
-
-document.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (b && !b.dataset.act){
-    if (b.dataset.p) state.period = b.dataset.p;
-    if (b.dataset.o) state.owner = b.dataset.o;
-    if (b.dataset.p || b.dataset.o){ hideTip(); render(); }
-    return;
-  }
-  const tb = e.target.closest('.tb');
-  if (tb && tb.dataset.p){ state.period = tb.dataset.p; hideTip(); render(); window.scrollTo({top:0, behavior:'smooth'}); }
+function showGate(kind, msg, err){
+  $('dash').classList.add('hide'); $('gate').classList.remove('hide'); $('cycBox').classList.add('hide'); $('viewSeg').classList.add('hide'); $('dayBox').classList.add('hide');
+  const e = err ? `<div class="err">${esc(err)}</div>` : '', fileBtn = '<button class="secondary" data-act="file">Or open the file from this device</button>';
+  let h;
+  if (kind === 'loading') h = `<div class="spin"></div><p>${esc(msg)}</p>`;
+  else if (kind === 'signin') h = `<h2>Connect to OneDrive</h2><p>Sign in with the Microsoft account that holds your Finances workbook. You only need to do this once on each device.</p>${e}<button class="primary" data-act="signin">Sign In with Microsoft</button>${fileBtn}`;
+  else if (kind === 'notfound') h = `<h2>Can't Find the Workbook</h2><p>Signed in as ${esc(account && account.username)}, but there's no "${esc(FILE_NAMES.join('" or "'))}" with a Savings Pots tab. Paste its location from File Explorer:</p><input type="text" id="pathIn" placeholder="C:\\Users\\…\\OneDrive\\Documents\\Life\\Finances\\Finances.xlsx" value="${esc(localStorage.getItem(LS_PATH) || '')}"><button class="primary" data-act="path">Look Here</button><button class="secondary" data-act="retry">Search Again</button><br>${fileBtn}<br><button class="secondary" data-act="signout">Use a Different Microsoft Account</button>`;
+  else h = `<h2>Something Went Wrong</h2>${e}<button class="primary" data-act="retry">Try Again</button>${fileBtn}<br><button class="secondary" data-act="signout">Sign Out</button>`;
+  $('gateBody').innerHTML = h;
+}
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act;
+  if (act === 'signin'){ try { await pca.loginRedirect({scopes:SCOPES, prompt:'select_account'}); } catch (e){ showGate('signin', null, e.message); } }
+  if (act === 'retry' || act === 'refresh') loadFromOneDrive();
+  if (act === 'file') $('fileIn').click();
+  if (act === 'path'){ const v = $('pathIn').value.trim(); if (v) localStorage.setItem(LS_PATH, v); localStorage.removeItem(LS_FILE_ID); loadFromOneDrive(); }
+  if (act === 'signout'){ localStorage.removeItem(LS_FILE_ID); localStorage.removeItem(LS_PATH); if (account) await pca.logoutRedirect({account, postLogoutRedirectUri:location.origin + location.pathname}); else showGate('signin'); }
 });
-
-/* tooltips: hover with a mouse, tap on a tablet */
-const tip = $('tip');
-function place(x, y){
-  tip.style.display = 'block';
-  tip.style.left = Math.max(8, Math.min(x+14, innerWidth - tip.offsetWidth - 8)) + 'px';
-  tip.style.top  = Math.max(8, Math.min(y+14, innerHeight - tip.offsetHeight - 8)) + 'px';
-}
-function showTileTip(el, x, y){
-  const r = VIEW.R[+el.dataset.i], t = today();
-  const gTot = sum(VIEW.R.filter(z => z.g === r.g)), pv = VIEW.prevByKey.get(billKey(r));
-  const status = r.paid ? (r.src === 'actual' ? 'Taken (From Bank)' : 'Taken') : (r.due < t ? 'Due (Not Ticked)' : 'Due');
-  tip.innerHTML = `<div class="h">${esc(r.p)}</div>
-    <div class="r">Amount<b>${money(r.amt)}${r.share<1?' (Half Of '+money(r.full)+')':''}</b></div>
-    ${r.src==='actual' && r.plan!=null && Math.abs(r.plan - r.a) > 0.005 ? `<div class="r">Planned<b>${money(r.plan*r.share)}</b></div>` : ''}
-    <div class="r">Of All Bills<b>${pct(r.amt/VIEW.tot)}</b></div>
-    <div class="r">Of ${G(r.g).label}<b>${pct(r.amt/gTot)}</b></div>
-    <div class="r">Category<b>${esc(r.c)}</b></div>
-    ${r.s ? `<div class="r">Type<b>${esc(r.s)}</b></div>` : ''}
-    <div class="r">Paid By<b>${r.o==='JNT'?'Joint':esc(r.o)}</b></div>
-    <div class="r">${status}<b>${dkey(r.due)}</b></div>
-    <div class="r">Last Month<b>${pv == null ? 'Not Billed' : money(pv)}</b></div>`;
-  place(x, y);
-  document.querySelectorAll('.tile.sel').forEach(z => z.classList.remove('sel')); el.classList.add('sel');
-}
-function showBarTip(g, x, y){
-  const x0 = $('trend')._data.find(d => d.m.id === g.dataset.p); if (!x0) return;
-  tip.innerHTML = `<div class="h">${esc(x0.m.id)}${x0.m.start > today() ? ' · Planned' : ''}</div>` + x0.parts.filter(p => p.v).map(p => `<div class="r">${p.g.label}<b>${money(p.v)}</b></div>`).join('') + `<div class="r">Total<b>${money(x0.tot)}</b></div>`;
-  place(x, y);
-}
-function hideTip(){ tip.style.display = 'none'; document.querySelectorAll('.tile.sel').forEach(z => z.classList.remove('sel')); }
-document.addEventListener('pointermove', e => {
-  if (e.pointerType !== 'mouse') return;
-  const tl = e.target.closest('.tile'), tb = e.target.closest('.tb');
-  if (tl) showTileTip(tl, e.clientX, e.clientY); else if (tb && tb.dataset.p) showBarTip(tb, e.clientX, e.clientY); else hideTip();
+$('fileIn').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const wb = XLSX.read(await f.arrayBuffer(), {type:'array'}); FILE_META = {name:f.name, modified:new Date(f.lastModified), source:'device'}; useWorkbook(wb); }
+  catch (err){ showGate('error', null, "Couldn't read that file: " + err.message); }
+  e.target.value = '';
 });
-document.addEventListener('pointerdown', e => {
-  if (e.pointerType === 'mouse') return;
-  const tl = e.target.closest('.tile'); tl ? showTileTip(tl, e.clientX, e.clientY) : hideTip();
-});
-let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => MODEL && !$('dash').classList.contains('hide') && render(), 120); });
 
 /* =========================================================================
    START
@@ -850,17 +814,78 @@ let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() 
   if (window.PREVIEW_XLSX_B64){ // offline preview build only
     const bin = atob(window.PREVIEW_XLSX_B64), buf = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
-    FILE_META = {name:'Finances.xlsx', modified:new Date(), source:'preview'};
-    return useWorkbook(buf.buffer);
+    FILE_META = {name:'Finances (Revamp).xlsx', modified:new Date(), source:'preview'};
+    return useWorkbook(XLSX.read(buf, {type:'array'}));
   }
-  try {
-    await initAuth();
-    if (account) loadFromOneDrive(); else showGate('signin');
-  } catch (e) {
-    console.error(e);
-    showGate('signin', null, 'Sign-In Could Not Start: ' + (e.errorCode || e.message));
-  }
+  try { await initAuth(); if (account) loadFromOneDrive(); else showGate('signin'); }
+  catch (e){ console.error(e); showGate('signin', null, 'Sign-in could not start: ' + (e.errorCode || e.message)); }
 })();
+
+/* =========================================================================
+   JOINT POTS (live from the Joint Tracker's shared Firestore database)
+   Same project, key and pay-period rules as home/finance-jnt/index.html
+   ========================================================================= */
+const JP = {
+  project:'atoalh-pots', key:'AIzaSyDIB_ztBaofZYfhfV5OdvFFT81JxSpVTdI',
+  pots:[{id:'shopping', name:'Shopping', col:'#6582fc', def:200}, {id:'petrol', name:'Petrol', col:'#a36bf9', def:150},
+        {id:'bobby', name:'Bobby', col:'#E2702C', def:0}, {id:'joint', name:'Joint Purchases', col:'#00B050', def:0},
+        {id:'home', name:'Home Maintenance', col:'#FF96F6', def:100}],
+  payOverrides:{'2026-12':21}, legacyPeriod:'2026-10'
+};
+const jpRoot = `https://firestore.googleapis.com/v1/projects/${JP.project}/databases/(default)/documents`;
+const pad2 = n => String(n).padStart(2, '0');
+const keyOf = (y, m0) => { const d = new Date(y, m0, 1); return d.getFullYear() + '-' + pad2(d.getMonth() + 1); };
+const parseKey = k => ({y:+k.slice(0, 4), m0:+k.slice(5, 7) - 1});
+const addPeriods = (k, n) => { const p = parseKey(k); return keyOf(p.y, p.m0 + n); };
+function easter(y){ const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+  h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+  mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return new Date(y, mo - 1, da); }
+function lastMonday(y, m0){ const d = new Date(y, m0 + 1, 0); while (d.getDay() !== 1) d.setDate(d.getDate() - 1); return d; }
+function bankHoliday(d){ const y = d.getFullYear(), e = easter(y), same = h => h.getFullYear() === y && h.getMonth() === d.getMonth() && h.getDate() === d.getDate();
+  return [new Date(y, e.getMonth(), e.getDate() - 2), new Date(y, e.getMonth(), e.getDate() + 1), lastMonday(y, 4), lastMonday(y, 7), new Date(y, 11, 25), new Date(y, 11, 26)].some(same); }
+function payDate(k){ const p = parseKey(k); if (JP.payOverrides[k]) return new Date(p.y, p.m0, JP.payOverrides[k]);
+  const d = new Date(p.y, p.m0, 25); while (d.getDay() === 0 || d.getDay() === 6 || bankHoliday(d)) d.setDate(d.getDate() - 1); return d; }
+function jpPeriod(){ const n = today(), t = new Date(n.getFullYear(), n.getMonth(), n.getDate()); let k = keyOf(t.getFullYear(), t.getMonth()); if (t < payDate(k)) k = addPeriods(k, -1); return k; }
+async function jpFetch(path, opts){ const r = await fetch(jpRoot + path + '?key=' + JP.key, opts); const j = await r.json().catch(() => null);
+  if (!r.ok){ const e = new Error((Array.isArray(j) ? j[0] : j)?.error?.message || 'HTTP ' + r.status); e.status = r.status; throw e; } return j; }
+async function loadJointPots(){
+  const k = jpPeriod(), sync = $('jpSync');
+  try {
+    const [cfg, rows] = await Promise.all([
+      jpFetch('/config/current').catch(e => { if (e.status === 404) return {}; throw e; }),
+      jpFetch(':runQuery', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({structuredQuery:{from:[{collectionId:'spends'}],
+        where:{fieldFilter:{field:{fieldPath:'cycle'}, op:'IN', value:{arrayValue:{values:[{stringValue:k}, {stringValue:k + '-25'}]}}}}}})})]);
+    const F = (cfg && cfg.fields) || {};
+    const alloc = id => { const f = F['p_' + k.replace('-', '_') + '_' + id]; if (f) return parseInt(f.integerValue, 10) || 0;
+      if (k === JP.legacyPeriod && F['alloc_' + id]) return parseInt(F['alloc_' + id].integerValue, 10) || 0; return JP.pots.find(p => p.id === id).def; };
+    const spends = (rows || []).filter(r => r.document).map(r => { const f = r.document.fields || {};
+      return {pot:f.pot?.stringValue || '', amount:parseInt(f.amount?.integerValue, 10) || 0, note:f.note?.stringValue || '', who:f.who?.stringValue || '', ts:parseInt(f.ts?.integerValue, 10) || 0}; });
+    renderJointPots(k, alloc, spends);
+    sync.textContent = 'Live · updated ' + new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+  } catch (e){ console.error(e); sync.textContent = "Couldn't reach the Joint Tracker (" + (e.status ? 'HTTP ' + e.status : 'offline') + ')'; }
+}
+function renderJointPots(k, alloc, spends){
+  const start = payDate(k), next = payDate(addPeriods(k, 1)), t = today(), day0 = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  const total = Math.round((next - start) / 864e5), gone = Math.min(total, Math.max(0, Math.round((day0 - start) / 864e5))), daysLeft = Math.max(1, total - gone), pace = gone / total;
+  const pots = JP.pots.map(p => { const a = alloc(p.id), sp = sum(spends.filter(s => s.pot === p.id), s => s.amount); return {...p, a, sp, left:a - sp}; }).filter(p => p.a || p.sp);
+  $('jpots').innerHTML = pots.length ? pots.map(p => { const used = p.a ? p.sp / p.a : (p.sp ? 1 : 0), cls = p.left < 0 ? ' over' : (p.a && p.left < p.a * .25 ? ' low' : '');
+    return `<div class="jpot" style="--c:${p.col}"><h3><span>${esc(p.name)}</span><small>${gbp(p.sp)} of ${gbp(p.a)}</small></h3>
+      <div class="left${cls}">${gbp(p.left)}<span style="font-size:14px;font-weight:600;color:var(--muted)"> left</span></div>
+      <div class="tr" title="White line: where spending would be if spread evenly to today"><i style="width:${Math.min(used, 1) * 100}%"></i>${p.a ? `<b style="left:calc(${pace * 100}% - 1px)"></b>` : ''}</div>
+      <p>${p.left > 0 ? `${gbp(p.left / daysLeft)} a day for ${daysLeft} day${daysLeft > 1 ? 's' : ''}` : p.left < 0 ? 'Over budget' : 'All used'}${p.a && used > pace + .1 ? ' · ahead of pace' : ''}</p></div>`; }).join('')
+    : '<p class="empty">No joint pots set up for this period in the Joint Tracker.</p>';
+  const last = spends.sort((a, b) => b.ts - a.ts).slice(0, 4);
+  $('jlog').innerHTML = last.length ? last.map(s => { const p = JP.pots.find(x => x.id === s.pot) || {name:s.pot, col:'#888'}, d = new Date(s.ts);
+    return `<div class="li"><span class="d">${dstr(d)}</span><span class="n"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${p.col};margin-right:8px"></span>${esc(s.note || p.name)}${s.who ? `<small style="color:var(--muted)"> · ${esc(s.who)}</small>` : ''}</span><span class="a">${gbp(s.amount)}</span></div>`; }).join('')
+    : '<p class="empty">No spends logged yet this period.</p>';
+}
+if (!window.PREVIEW_XLSX_B64){
+  loadJointPots();
+  setInterval(() => { if (!document.hidden) loadJointPots(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadJointPots(); });
+} else if (window.PREVIEW_JP){ renderJointPots(window.PREVIEW_JP.k, id => window.PREVIEW_JP.alloc[id] || 0, window.PREVIEW_JP.spends); $('jpSync').textContent = 'Preview data'; }
+
+}
 </script>
 </body>
 </html>
