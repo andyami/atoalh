@@ -762,7 +762,7 @@ async function loadFromOneDrive(){
     const tk = await token();
     for (const meta of await candidates(tk)){
       const buf = await download(meta, tk), wb = XLSX.read(buf, {type:'array'});
-      if (!isNewFormat(wb)) continue;
+      if (!isNewFormat(wb) || !buildModel(wb).months.length) continue;
       localStorage.setItem(LS_FILE_ID, meta.id);
       FILE_META = {name:meta.name, modified:new Date(meta.lastModifiedDateTime), source:'onedrive'};
       return useWorkbook(wb);
@@ -776,7 +776,9 @@ async function loadFromOneDrive(){
 }
 function useWorkbook(wb){
   MODEL = buildModel(wb);
-  if (!MODEL.months.length) return showGate('error', null, 'No month tabs (like "27 Jan") were found in the workbook.');
+  if (!MODEL.months.length) return showGate('error', null, isNewFormat(wb)
+    ? 'No month tabs (like "27 Jan") were found in the workbook. Check the tab names are two digits, a space, then the month (e.g. 27 Jan).'
+    : `"${FILE_META?.name || 'That file'}" looks like the old Finances workbook (it has no Savings Pots tab). Open the new Finances.xlsx instead.`);
   state.idx = pickMonth(); state.house = false;
   $('gate').classList.add('hide'); $('dash').classList.remove('hide');
   renderFoot(); render();
