@@ -618,7 +618,7 @@ function renderPots(){
   const cur = MODEL.months[pickMonth()], items = cur ? cur.items : [];
   const ovAmt = Math.max(sum(items.filter(i => i.type === 'Overflow')), 0), elig = MODEL.pots.filter(p => p.gets && (!p.tgt || p.bal < p.tgt));
   const monthly = n => sum(items.filter(i => i.type === 'Savings' && i.n === n)) + (elig.some(p => p.n === n) ? ovAmt / elig.length : 0);
-  const pots = MODEL.pots.filter(p => p.bal || p.tgt || monthly(p.n));
+  const pots = MODEL.pots.filter(p => p.bal || p.tgt || monthly(p.n) || /^investments/i.test(p.n));
   $('saveTot').textContent = gbp(sum(MODEL.pots, p => p.bal));
   $('saveNote').textContent = 'Total Savings, as last updated in the sheet' + (FILE_META?.modified ? ` (file saved ${dstr(FILE_META.modified)})` : '');
   $('pots').innerHTML = pots.length ? pots.map(p => { const pc = p.tgt ? Math.min(p.bal / p.tgt, 1) : null, r = 26, cc = 2 * Math.PI * r, mo = monthly(p.n);
