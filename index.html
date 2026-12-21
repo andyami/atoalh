@@ -3,337 +3,739 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ATO ALH — Home</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Home Hub">
+<meta name="theme-color" content="#000000">
+<title>ATO ALH — Home Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="vendor/msal-browser-4.30.0.min.js"></script>
 <style>
-  :root {
-    --bg: #0c0e0d;
-    --card: #141714;
-    --text: #dde6df;
-    --muted: #8a9088;
-    --faint: #6b7168;
-    --gold: #c8a97a;
-    --c-andrew: #A48300;
-    --c-andrew-fitness: #C59100;
-    --c-ami: #216A39;
-    --c-ami-fitness: #55B080;
-    --c-bobby: #EF6C00;
-    --c-joint: #A79B8E;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Instrument Sans', system-ui, sans-serif;
-    font-variant-numeric: tabular-nums;
-  }
-  .wrap {
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 28px 20px 60px;
-  }
-  .header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 20px;
-  }
-  .header .date {
-    font-family: 'Instrument Sans', system-ui, sans-serif;
-    font-size: 13px;
-    color: var(--muted);
-    letter-spacing: .02em;
-  }
-  .header h1 {
-    font-family: 'Instrument Sans', system-ui, sans-serif;
-    font-size: 24px;
-    font-weight: 600;
-    margin: 4px 0 0;
-  }
-  .dash-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    border: 1px solid var(--gold);
-    color: var(--gold);
-    border-radius: 999px;
-    padding: 8px 16px;
-    font-size: 12px;
-    font-family: 'Instrument Sans', system-ui, sans-serif;
-    text-decoration: none;
-    flex-shrink: 0;
-  }
-  .weather {
-    background: var(--card);
-    border-radius: 12px;
-    padding: 14px 16px;
-    margin-bottom: 22px;
-    font-size: 14px;
-  }
-  .weather .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-  .grid {
-    display: flex;
-    flex-direction: column;
-  }
-  .section { margin-bottom: 22px; }
-  .section-label {
-    font-family: 'Instrument Sans', system-ui, sans-serif;
-    font-size: 11px;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: .05em;
-    margin-bottom: 8px;
-  }
-  .day-block {
-    background: var(--card);
-    border-radius: 10px;
-    padding: 0 14px;
-    margin-bottom: 6px;
-  }
-  .event-line {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 0;
-    font-size: 14px;
-  }
-  .event-line + .event-line { border-top: 1px solid rgba(255,255,255,0.06); }
-  .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-  .time { font-size: 12px; color: var(--muted); width: 48px; flex-shrink: 0; }
-  .faint { color: var(--faint); }
-  .empty-state {
-    text-align: center;
-    padding: 16px;
-    color: var(--faint);
-    font-size: 13px;
-    background: var(--card);
-    border-radius: 10px;
-  }
-  .exercise-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    background: var(--card);
-    border-radius: 10px;
-    padding: 12px 14px;
-    margin-bottom: 6px;
-  }
-  .exercise-row .dot { margin-top: 5px; }
-  .exercise-name { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
-  .exercise-plan { font-size: 14px; }
-  .day-sub-label {
-    font-size: 11px;
-    color: var(--muted);
-    margin: 12px 0 4px;
-  }
-  .day-sub-label:first-child { margin-top: 0; }
-  @media (min-width: 700px) {
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
-  }
+/* Home Hub: built for the kitchen Fire HD 10 (1280×800 CSS px), also fine on desktop.
+   No color-mix() or other very new CSS, so it runs on Fire OS 7's browser/WebView. */
+:root{color-scheme:dark;
+  --bg:#000;--card:#0e0f10;--card2:#151618;--line:#222428;--ink:#f2f3f5;--muted:#9a9fa8;--dim:#6b7079;
+  --ato:#C99B14;--ato2:#E2B93B;--alh:#2F9E57;--alh2:#55B080;--jnt:#A0805F;--bobby:#E2702C;
+  --save:#4A9EFF;--warn:#F5A524;--ok:#3FB97A}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+.hub{height:100vh;min-height:640px;padding:20px 24px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px;position:relative;max-width:1920px;margin:0 auto}
+
+/* Header */
+.top{display:flex;align-items:center;gap:22px}
+.clock{font-size:60px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.when b{display:block;font-size:20px;font-weight:700;line-height:1.2}
+.when span{color:var(--muted);font-size:14px}
+.sp{flex:1}
+.now{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px 18px 8px 12px;min-height:62px}
+.now svg{width:44px;height:44px;flex:none}
+.now .t{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.now .d{font-size:13px;color:var(--muted);line-height:1.35}
+.now .d b{color:var(--ink);font-weight:700}
+.sync{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:13px;background:none;border:0;font:inherit;font-size:13px;cursor:pointer;padding:8px 0;min-height:44px}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.sync.bad i{background:var(--warn)}.sync.bad{color:var(--warn)}
+
+/* Main grid */
+.main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,3.4fr) minmax(0,3.6fr);gap:14px;min-height:0}
+.col{display:grid;gap:14px;min-height:0;grid-template-rows:auto auto minmax(0,1fr)}
+.col.mid{grid-template-rows:minmax(0,1fr) auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;min-height:0;overflow:hidden}
+.card h2{font-size:15px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.card h2 small{font-size:13px;font-weight:500;color:var(--muted)}
+.empty{color:var(--dim);font-size:14px;padding:6px 0}
+
+/* Agenda */
+.ag h3{font-size:13px;font-weight:700;color:var(--muted);margin:12px 0 4px;display:flex;justify-content:space-between}
+.ev{display:grid;grid-template-columns:4px 62px minmax(0,1fr);gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.ev:first-of-type{border-top:0}
+.ev i{height:28px;border-radius:2px;background:var(--c)}
+.ev .tm{font-size:14px;color:var(--muted);font-weight:600;white-space:nowrap}
+.ev .nm{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev.past .nm,.ev.past .tm{color:var(--dim)}
+.ev.big .nm{font-size:18px}
+.ev.sm{padding:6px 0}.ev.sm .nm{font-size:14px}.ev.sm i{height:20px}
+.more-ev{font-size:13px;color:var(--muted);padding:4px 0 0 78px}
+.legend{display:flex;gap:14px;margin-top:10px;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend span:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+
+/* Weather */
+.hrs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center}
+.hr{background:var(--card2);border-radius:12px;padding:10px 2px}
+.hr small{display:block;font-size:12px;color:var(--muted)}
+.hr svg{width:26px;height:26px;margin:4px auto 2px;display:block}
+.hr b{font-size:15px}
+.hr em{display:block;font-style:normal;font-size:11.5px;color:var(--save)}
+.days{margin-top:12px}
+.days h3{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:2px}
+.dy{display:grid;grid-template-columns:44px 28px minmax(0,1fr) 72px;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.dy svg{width:24px;height:24px}
+.dy .rg{height:6px;border-radius:3px;background:var(--card2);position:relative}
+.dy .rg i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#4A9EFF,#F5A524)}
+.dy .hl{text-align:right;color:var(--muted)}.dy .hl b{color:var(--ink)}
+
+/* Training */
+.tr{display:grid;grid-template-columns:10px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.tr:first-of-type{border-top:0}
+.tr i{width:10px;height:10px;border-radius:50%;background:var(--c);margin-top:6px}
+.tr small{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.tr span{font-size:15px;font-weight:600}
+.tr .rest{color:var(--dim);font-weight:500}
+
+/* Bobby */
+.bob{background:linear-gradient(160deg,#3b1c08 0%,#0e0f10 72%);border-color:#4d2a12}
+.bob h2{color:#FFB27A}
+.paw{display:flex;align-items:center;gap:8px}.paw svg{width:20px;height:20px;fill:var(--bobby)}
+.meals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 10px}
+.meal{display:flex;align-items:center;gap:10px;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;text-align:left}
+.meal .o{width:64px;height:64px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;border:3px solid var(--bobby);color:#FFB27A;background:rgba(226,112,44,.08);transition:transform .12s,background .2s}
+.meal:active .o{transform:scale(.94)}
+.meal.on .o{background:var(--bobby);color:#1a0c03;box-shadow:0 8px 24px rgba(226,112,44,.35)}
+.meal.on .o svg{width:30px;height:30px}
+.meal .l{font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.3}
+.meal .l b{display:block;color:var(--ink);font-size:14px}
+.meal:focus-visible .o{outline:3px solid #fff;outline-offset:3px}
+.tab{display:flex;align-items:center;gap:12px;width:100%;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:6px 12px;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-align:left;min-height:44px}
+.tab .bx{width:24px;height:24px;border-radius:8px;border:2px solid var(--dim);display:flex;align-items:center;justify-content:center;flex:none}
+.tab.on .bx{background:var(--ok);border-color:var(--ok)}
+.tab .bx svg{width:16px;height:16px;opacity:0}.tab.on .bx svg{opacity:1}
+.tab small{margin-left:auto;font-size:12.5px;color:var(--muted);font-weight:600}
+.tab.warn{border-color:#5a3d0b}.tab.warn small{color:var(--warn)}
+.tab:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.bob.busy .meals,.bob.busy .tab{opacity:.6;pointer-events:none}
+
+/* Bins */
+.bnext{display:flex;align-items:center;gap:14px}
+.bnext .dt b{display:block;font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
+.bnext .dt span{font-size:13px;color:var(--muted)}
+.pill{margin-left:auto;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--card2);color:var(--muted);white-space:nowrap}
+.pill.hot{background:#3a2a0a;color:var(--warn)}
+.bins{display:flex;gap:8px;margin:10px 0 8px;flex-wrap:wrap}
+.bin{flex:1 1 40%;display:flex;align-items:center;gap:6px;background:var(--card2);border-radius:10px;padding:5px 8px;font-size:13px;font-weight:600}
+.bin svg{width:18px;height:21px;flex:none}
+.bthen{display:flex;align-items:center;gap:8px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.bthen b{color:var(--ink)}
+.dots{display:flex;gap:5px}.dots i{width:12px;height:12px;border-radius:4px;background:var(--c)}
+
+/* Photos */
+.photos{position:relative;padding:0;min-height:150px;background:#08090a}
+.photos img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
+.photos img.show{opacity:1}
+.phmsg{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:16px;color:var(--muted);font-size:13.5px;line-height:1.4}
+.phmsg b{color:var(--ink);font-size:15px}
+.phmsg a{color:var(--save);font-weight:700;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:9px 16px;background:var(--card2)}
+.phmsg.hide{display:none}
+
+/* App row */
+.dock{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.app{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-decoration:none;color:var(--ink);font:inherit;cursor:pointer;min-height:64px;transition:transform .12s,border-color .2s}
+.app:active{transform:scale(.97)}
+.app:hover{border-color:var(--cb)}
+.app .ic{width:40px;height:40px;flex:none;border-radius:11px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--cb);background:var(--cf)}
+.app .ic svg{width:22px;height:22px;fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.app span{font-size:14.5px;font-weight:700;line-height:1.2}
+.app:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.app.more[aria-expanded=true]{border-color:var(--muted)}
+
+/* More list */
+.scrim{position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.show{opacity:1;pointer-events:auto}
+.sheet{position:absolute;right:24px;bottom:102px;width:380px;max-width:calc(100% - 48px);background:#121315;border:1px solid #2c2f35;border-radius:20px;padding:10px;box-shadow:0 20px 60px rgba(0,0,0,.7);opacity:0;transform:translateY(12px);pointer-events:none;transition:.2s}
+.sheet.show{opacity:1;transform:none;pointer-events:auto}
+.sheet h3{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:700;padding:6px 8px 8px}
+.sheet h3 button{background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:999px;width:40px;height:40px;font:inherit;font-size:18px;cursor:pointer}
+.row{display:flex;align-items:center;gap:12px;padding:0 10px;min-height:52px;border-radius:12px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:600}
+.row:hover,.row:active{background:var(--card2)}
+.row svg{width:20px;height:20px;fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.row small{margin-left:auto;color:var(--dim);font-size:12.5px;font-weight:600}
+.row+.row{border-top:1px solid var(--line)}
+
+/* Toast */
+.toast{position:absolute;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);background:#17181b;border:1px solid #2c2f35;border-radius:999px;padding:8px 8px 8px 18px;font-size:14px;display:flex;gap:14px;align-items:center;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
+.toast button{background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:40px}
+.toast.err{border-color:#5a3d0b;color:var(--warn)}
+
+/* Smaller screens (phones, narrow windows): stack and scroll */
+@media (max-width:1000px),(max-height:620px){
+  .hub{height:auto;min-height:100vh;padding:16px}
+  .top{flex-wrap:wrap;gap:12px}.clock{font-size:44px}.sync{display:none}
+  .main{grid-template-columns:1fr}.col{grid-template-rows:auto}
+  .dock{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sheet{position:fixed;bottom:16px;right:16px}.scrim{position:fixed}.toast{position:fixed;bottom:24px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
+<div class="hub">
+  <header class="top">
+    <div class="clock" id="clock">--:--</div>
+    <div class="when"><b id="greet">Hello</b><span id="date"></span></div>
+    <div class="sp"></div>
+    <div class="now" id="now"><span class="empty">Loading Weather…</span></div>
+    <button class="sync" id="sync" title="Refresh now"><i></i><span id="syncTxt">Loading…</span></button>
+  </header>
 
-<div class="wrap">
-  <div class="header">
-    <div>
-      <div class="date" id="date-label">Loading…</div>
-      <h1>☀️ Good Morning</h1>
-    </div>
-    <a class="dash-btn" href="https://andyami.github.io/atoalh/menu/">Dashboard</a>
-  </div>
+  <section class="main">
+    <div class="card ag" id="agenda"><h2>Today</h2><div class="empty">Loading Calendars…</div></div>
 
-  <div class="weather" id="weather">
-    <span>Loading weather…</span>
-  </div>
+    <div class="col mid">
+      <div class="card" id="weather"><h2>Weather</h2><div class="empty">Loading…</div></div>
+      <div class="card" id="training"><h2>Training Today</h2><div class="empty">Loading…</div></div>
+    </div>
 
-  <div class="grid">
-    <div class="col-left">
-      <div class="section">
-        <div class="section-label">Today</div>
-        <div id="today"><div class="empty-state">Loading…</div></div>
+    <div class="col">
+      <div class="card bob" id="bob">
+        <h2><span class="paw"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="6" cy="9" rx="2.2" ry="2.8"/><ellipse cx="10" cy="5.5" rx="2.2" ry="2.8"/><ellipse cx="14.5" cy="5.5" rx="2.2" ry="2.8"/><ellipse cx="18.5" cy="9" rx="2.2" ry="2.8"/><path d="M12.2 11c-3 0-6.2 3.6-6.2 6.4 0 2 1.5 2.9 3.2 2.9 1.3 0 2-.6 3-.6s1.7.6 3 .6c1.7 0 3.2-.9 3.2-2.9 0-2.8-3.2-6.4-6.2-6.4Z"/></svg>Bobby's Meals</span><small id="bobsum">Loading…</small></h2>
+        <div class="meals" id="meals"></div>
+        <button class="tab" id="tabs" aria-pressed="false"><span class="bx"><svg viewBox="0 0 24 24" fill="none" stroke="#06140c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>Tablets Given<small id="tabsnote">With Meal 1</small></button>
       </div>
-      <div class="section">
-        <div class="section-label" id="tomorrow-label">Tomorrow</div>
-        <div id="tomorrow"><div class="empty-state">Loading…</div></div>
-      </div>
+      <div class="card" id="binsCard"><h2>Bins</h2></div>
+      <div class="card photos" id="photos"><img id="ph0" alt=""><img id="ph1" alt=""><div class="phmsg" id="phmsg">Loading Photos…</div></div>
     </div>
-    <div class="col-right">
-      <div class="section">
-        <div class="section-label">Exercise · today</div>
-        <div id="exercise"><div class="empty-state">Loading…</div></div>
-      </div>
-      <div class="section">
-        <div class="section-label">Next up</div>
-        <div id="nextup"><div class="empty-state">Loading…</div></div>
-      </div>
-    </div>
-  </div>
+  </section>
+
+  <nav class="dock" id="dock" aria-label="Pages"></nav>
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-label="More Pages"><h3>More Pages<button id="close" aria-label="Close">×</button></h3><div id="list"></div></div>
+  <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="undo">Undo</button></div>
 </div>
 
 <script>
-// ---- Configuration ----
-// Fill this in once the Netlify function is deployed, e.g.
-// https://atoalh-brief.netlify.app/.netlify/functions/calendar-brief
-const CONFIG = {
-  PROXY_URL: 'https://atoalh-calendar.netlify.app/.netlify/functions/calendar-brief',
-  WEATHER_LAT: 53.5697,
-  WEATHER_LON: -2.8871,
+(function () {
+"use strict";
+
+/* =====================================================================
+   SETTINGS — the bits you might want to change
+   ===================================================================== */
+var CONFIG = {
+  // Same Netlify function the old Brief page used
+  CALENDAR_URL: "https://atoalh-calendar.netlify.app/.netlify/functions/calendar-brief",
+  // Weather location: Kirkby (L33). Change when you move.
+  LAT: 53.4826, LON: -2.8915,
+  // Shared storage for Bobby (same Firestore project as the Joint tracker)
+  FB_PROJECT: "atoalh-pots",
+  FB_KEY: "AIzaSyDIB_ztBaofZYfhfV5OdvFFT81JxSpVTdI",
+  BOBBY_DOC: "/config/bobby",
+  // Refresh timers (minutes)
+  CAL_EVERY: 10, WEATHER_EVERY: 15, BOBBY_EVERY: 0.5,
+  // Full reload once a night so the tablet picks up new versions of this page
+  NIGHTLY_RELOAD_HOUR: 3
 };
 
-const CAL_META = {
-  andrew: { name: 'Andrew', color: 'var(--c-andrew)' },
-  ami: { name: 'Ami', color: 'var(--c-ami)' },
-  bobby: { name: 'Bobby', color: 'var(--c-bobby)' },
-  joint: { name: 'Joint', color: 'var(--c-joint)' },
+/* Bins (Knowsley, L33 — collection day Monday). From the council's
+   April 2026 – March 2027 calendar: maroon and grey alternate weekly, the food
+   caddy goes every week, the blue garden bin every 3 weeks from March to
+   November. MOVES shifts bank-holiday collections (normal date → new date).
+   Update once a year when the new calendar arrives. */
+var BINS = {
+  list: [
+    { name: "Grey Bin",   colour: "#8F949B", every: 2, from: "2026-12-07" },
+    { name: "Maroon Bin", colour: "#B0372C", every: 2, from: "2026-12-14" },
+    { name: "Blue Bin",   colour: "#2F8FD8", every: 3, from: "2027-03-01", months: [3, 4, 5, 6, 7, 8, 9, 10, 11] },
+    { name: "Food Caddy", colour: "#5E6268", every: 1, from: "2026-12-07", caddy: true }
+  ],
+  MOVES: {
+    "2026-12-21": "2026-12-19"   // Christmas week (Mon 28 Dec and Mon 4 Jan stay as normal)
+  }
 };
 
-const EXERCISE_META = {
-  andrewFitness: { name: 'Andrew', color: 'var(--c-andrew-fitness)' },
-  amiFitness: { name: 'Ami', color: 'var(--c-ami-fitness)' },
+/* Photos: a OneDrive folder, read with the same Microsoft sign-in as the
+   Finances page. Sign in there once on each device and the hub picks it up. */
+var PHOTOS = {
+  FOLDER: "Pictures/Home Hub",
+  EVERY_SECONDS: 30,
+  CLIENT_ID: "4224ec7d-8604-4ecb-99d0-f8c88e7723d6",
+  AUTHORITY: "https://login.microsoftonline.com/consumers",
+  SCOPES: ["Files.Read"],
+  SIGNIN_PAGE: "home/bills/index.html"
 };
 
-function localDateKey(d) {
-  return d.toLocaleDateString('en-CA');
-}
+var PEOPLE = {
+  andrew: { name: "Andrew", c: "var(--ato)" },
+  ami:    { name: "Ami",    c: "var(--alh)" },
+  bobby:  { name: "Bobby",  c: "var(--bobby)" },
+  joint:  { name: "Joint",  c: "var(--jnt)" }
+};
+var FITNESS = {
+  andrewFitness: { name: "Andrew", c: "var(--ato2)" },
+  amiFitness:    { name: "Ami",    c: "var(--alh2)" }
+};
 
-function dayLabel(d) {
-  return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-}
+var DOCK = [
+  ["Spending",    "people", "#A36BF9", "home/finance-jnt/index.html"],
+  ["Finances",    "chart",  "#4A9EFF", "home/bills/index.html"],
+  ["FH Finances", "house",  "#6582FC", "home/house-calculator/index.html"],
+  ["Recipes",     "chef",   "#C8A97A", "home/recipe-database/index.html"],
+  ["First Home",  "house",  "#FF6B5C", "home/first-home/index.html"],
+  ["ATO Hub",     "pulse",  "#E6B800", "ato-life/hub/index.html"]
+];
+var MORE = [
+  ["ATO",               "wallet", "Finances",      "home/finance-ato/index.html"],
+  ["ALH",               "wallet", "Finances",      "home/finance-alh/index.html"],
+  ["Meal Prep Planner", "box",    "Food",          "home/meal-prep-planner/index.html"],
+  ["TV Tracker",        "tv",     "Other",         "home/tv-show-tracker/index.html"],
+  ["Book Library",      "books",  "Other",         "home/book-library/index.html"],
+  ["Temporary",         "clip",   "Other",         "home/temporary/index.html"],
+  ["BIFL Shopping",     "bag",    "Other",         "home/bifl/index.html"],
+  ["SRS&P",             "dumb",   "Life & Health", "ato-life/srsandp/index.html"]
+];
 
-function formatTime(iso) {
-  return new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-}
-
-function eventTimeLabel(ev) {
-  return ev.allDay ? 'All Day' : formatTime(ev.start);
-}
-
-function renderFullDay(elId, list) {
-  const el = document.getElementById(elId);
-  if (!list || !list.length) {
-    el.innerHTML = '<div class="empty-state">Nothing scheduled</div>';
-    return;
-  }
-  const rows = list.map(({ meta, event }) =>
-    '<div class="event-line"><span class="dot" style="background:' + meta.color + '"></span>' +
-    '<span class="time">' + eventTimeLabel(event) + '</span>' +
-    '<span class="title">' + event.summary + '</span></div>'
-  ).join('');
-  el.innerHTML = '<div class="day-block">' + rows + '</div>';
-}
-
-async function loadBrief() {
-  const today = new Date();
-  const todayKey = localDateKey(today);
-  const tomorrow = new Date(today);
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  const tomorrowKey = localDateKey(tomorrow);
-  const nextDays = [];
-  for (let i = 2; i <= 6; i++) {
-    const d = new Date(today);
-    d.setDate(d.getDate() + i);
-    nextDays.push(d);
-  }
-
-  document.getElementById('date-label').textContent =
-    today.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-  document.getElementById('tomorrow-label').textContent = 'Tomorrow · ' + dayLabel(tomorrow);
-
-  let data;
-  try {
-    const res = await fetch(CONFIG.PROXY_URL);
-    if (!res.ok) throw new Error('bad response');
-    data = await res.json();
-  } catch (e) {
-    ['today', 'tomorrow', 'nextup', 'exercise'].forEach((id) => {
-      document.getElementById(id).innerHTML = '<div class="empty-state">Unable to load calendars right now</div>';
-    });
-    return;
-  }
-
-  const dayEvents = {};
-  Object.entries(CAL_META).forEach(([key, meta]) => {
-    (data[key] || []).forEach((event) => {
-      const dKey = localDateKey(new Date(event.start));
-      (dayEvents[dKey] = dayEvents[dKey] || []).push({ meta, event });
-    });
+/* =====================================================================
+   Helpers
+   ===================================================================== */
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
   });
-  Object.values(dayEvents).forEach((list) => {
-    list.sort((a, b) => {
-      if (a.event.allDay !== b.event.allDay) return a.event.allDay ? -1 : 1;
-      return new Date(a.event.start) - new Date(b.event.start);
-    });
-  });
+}
+function pad(n) { return (n < 10 ? "0" : "") + n; }
+function dateKey(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function parseKey(k) { var p = k.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function addDays(d, n) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
+function hhmm(d) { return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+function hexA(hex, a) {
+  var n = parseInt(hex.slice(1), 16);
+  return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
+}
+// All-day events from Google come as "YYYY-MM-DD" (would parse as UTC); treat them as local.
+function evStart(ev) { return /^\d{4}-\d{2}-\d{2}$/.test(ev.start) ? parseKey(ev.start) : new Date(ev.start); }
+function evEnd(ev) { return ev.end ? (/^\d{4}-\d{2}-\d{2}$/.test(ev.end) ? parseKey(ev.end) : new Date(ev.end)) : null; }
 
-  renderFullDay('today', dayEvents[todayKey]);
-  renderFullDay('tomorrow', dayEvents[tomorrowKey]);
+/* =====================================================================
+   Icons
+   ===================================================================== */
+var WX = {
+  sun: '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="6" fill="#F5C542"/><g stroke="#F5C542" stroke-width="2.2" stroke-linecap="round"><path d="M16 3v3M16 26v3M3 16h3M26 16h3M6.8 6.8l2.1 2.1M23.1 23.1l2.1 2.1M6.8 25.2l2.1-2.1M23.1 8.9l2.1-2.1"/></g></svg>',
+  moon: '<svg viewBox="0 0 32 32"><path d="M21 22.5A9 9 0 0 1 13.5 8a9 9 0 1 0 11 11.6 9 9 0 0 1-3.5 2.9Z" fill="#C9CED6"/></svg>',
+  part: '<svg viewBox="0 0 32 32"><circle cx="12" cy="11" r="5" fill="#F5C542"/><path d="M12 26h12a4.5 4.5 0 0 0 .5-9 6.3 6.3 0 0 0-12.1-1A5 5 0 0 0 12 26Z" fill="#C9CED6"/></svg>',
+  cloud: '<svg viewBox="0 0 32 32"><path d="M10 24h13a5 5 0 0 0 .6-10A7 7 0 0 0 10.2 13 5.5 5.5 0 0 0 10 24Z" fill="#B9C0CB"/></svg>',
+  fog: '<svg viewBox="0 0 32 32"><g stroke="#9AA3B0" stroke-width="2.4" stroke-linecap="round"><path d="M6 11h20M4 16h24M7 21h18"/></g></svg>',
+  rain: '<svg viewBox="0 0 32 32"><path d="M10 19h13a5 5 0 0 0 .6-10A7 7 0 0 0 10.2 8 5.5 5.5 0 0 0 10 19Z" fill="#9AA3B0"/><g stroke="#4A9EFF" stroke-width="2.2" stroke-linecap="round"><path d="m11 22-1.5 4M16.5 22 15 26M22 22l-1.5 4"/></g></svg>',
+  snow: '<svg viewBox="0 0 32 32"><path d="M10 19h13a5 5 0 0 0 .6-10A7 7 0 0 0 10.2 8 5.5 5.5 0 0 0 10 19Z" fill="#9AA3B0"/><g fill="#E6F0FF"><circle cx="11" cy="24" r="1.6"/><circle cx="16" cy="26" r="1.6"/><circle cx="21" cy="24" r="1.6"/></g></svg>',
+  storm: '<svg viewBox="0 0 32 32"><path d="M10 19h13a5 5 0 0 0 .6-10A7 7 0 0 0 10.2 8 5.5 5.5 0 0 0 10 19Z" fill="#7E8794"/><path d="m16 19-3 6h3l-1.5 5 5-7h-3l2-4Z" fill="#F5C542"/></svg>'
+};
+var WX_TEXT = {
+  0: ["Clear", "sun"], 1: ["Mostly Clear", "sun"], 2: ["Partly Cloudy", "part"], 3: ["Overcast", "cloud"],
+  45: ["Fog", "fog"], 48: ["Fog", "fog"], 51: ["Light Drizzle", "rain"], 53: ["Drizzle", "rain"], 55: ["Heavy Drizzle", "rain"],
+  56: ["Freezing Drizzle", "rain"], 57: ["Freezing Drizzle", "rain"], 61: ["Light Rain", "rain"], 63: ["Rain", "rain"], 65: ["Heavy Rain", "rain"],
+  66: ["Freezing Rain", "rain"], 67: ["Freezing Rain", "rain"], 71: ["Light Snow", "snow"], 73: ["Snow", "snow"], 75: ["Heavy Snow", "snow"],
+  77: ["Snow Grains", "snow"], 80: ["Showers", "rain"], 81: ["Heavy Showers", "rain"], 82: ["Violent Showers", "rain"],
+  85: ["Snow Showers", "snow"], 86: ["Snow Showers", "snow"], 95: ["Thunderstorm", "storm"], 96: ["Thunderstorm", "storm"], 99: ["Thunderstorm", "storm"]
+};
+function wx(code, night) {
+  var w = WX_TEXT[code] || ["Mixed", "cloud"];
+  var icon = w[1];
+  if (night && icon === "sun") icon = "moon";
+  return { text: w[0], svg: WX[icon] };
+}
+var APPICON = {
+  wallet: '<path d="M5.5 7.5 15 4.2a1.2 1.2 0 0 1 1.5.8l.7 2.5"/><rect x="3" y="7.5" width="18" height="12.5" rx="2.6"/><path d="M21 11.5h-4.2a2 2 0 0 0 0 4H21"/>',
+  people: '<circle cx="9" cy="8.2" r="3.3"/><path d="M2.8 20c0-3.4 2.8-6.1 6.2-6.1s6.2 2.7 6.2 6.1"/><circle cx="16.8" cy="9" r="2.6"/><path d="M16.6 14c2.7.2 4.7 2.6 4.7 5.5"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  house: '<path d="M3 11.2 12 4l9 7.2"/><path d="M5.5 9.4V20h13V9.4"/><path d="M10 20v-5.2a2 2 0 0 1 4 0V20"/>',
+  box: '<rect x="2.5" y="6" width="19" height="3.6" rx="1.4"/><path d="M4 9.6V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9.6M12 9.6V20"/>',
+  chef: '<path d="M7 13.8a4 4 0 0 1-.6-7.9A5.6 5.6 0 0 1 12 2.8a5.6 5.6 0 0 1 5.6 3.1 4 4 0 0 1-.6 7.9"/><path d="M7 13.5V20h10v-6.5M7 16.8h10"/>',
+  tv: '<rect x="2.5" y="6" width="19" height="13" rx="2.6"/><path d="m8 2.5 4 3.5 4-3.5M8.5 21.5h7"/>',
+  books: '<rect x="3.5" y="4" width="4.5" height="16" rx="1"/><rect x="8" y="4" width="4.5" height="16" rx="1"/><path d="m14.6 5.3 3.8-1.1a.8.8 0 0 1 1 .6l3.3 13.9a.8.8 0 0 1-.6 1l-3.8 1a.8.8 0 0 1-1-.6L14 6.3a.8.8 0 0 1 .6-1Z"/>',
+  clip: '<rect x="4.5" y="4.5" width="15" height="17" rx="2.4"/><rect x="8.5" y="2.5" width="7" height="4" rx="1.2"/><path d="M8.5 11.5h7M8.5 15.5h4.5"/>',
+  bag: '<path d="M4 7h16l-1.3 11.4a2 2 0 0 1-2 1.6H7.3a2 2 0 0 1-2-1.6Z"/><path d="M8.5 9.5V6a3.5 3.5 0 0 1 7 0v3.5"/>',
+  pulse: '<path d="M2.5 12.5h4l2.5-6 5 11.5 2.6-5.5h4.9"/>',
+  dumb: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
+  more: '<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/>'
+};
+var TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="#1a0c03" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 
-  const nextupEl = document.getElementById('nextup');
-  nextupEl.innerHTML = nextDays.map((d) => {
-    const list = dayEvents[localDateKey(d)];
-    const label = '<div class="day-sub-label">' + dayLabel(d) + '</div>';
-    if (!list || !list.length) {
-      return label + '<div class="empty-state">Nothing scheduled</div>';
+/* =====================================================================
+   Clock
+   ===================================================================== */
+var lastDay = dateKey(new Date());
+function tick() {
+  var d = new Date(), h = d.getHours();
+  $("clock").textContent = hhmm(d);
+  $("date").textContent = d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  $("greet").textContent = h < 12 ? "Good Morning" : h < 18 ? "Good Afternoon" : "Good Evening";
+  // New day: redraw everything that depends on the date
+  if (dateKey(d) !== lastDay) { lastDay = dateKey(d); renderBins(); loadCalendars(); drawBobby(); }
+}
+
+/* =====================================================================
+   Sync status
+   ===================================================================== */
+var failures = {};
+function setStatus(part, ok) {
+  if (ok) delete failures[part]; else failures[part] = true;
+  var bad = Object.keys(failures);
+  $("sync").className = "sync" + (bad.length ? " bad" : "");
+  $("syncTxt").textContent = bad.length ? "Can't Reach " + bad.join(", ") : "Updated " + hhmm(new Date());
+}
+
+/* =====================================================================
+   Weather (Open-Meteo, no key needed)
+   ===================================================================== */
+function loadWeather() {
+  var url = "https://api.open-meteo.com/v1/forecast?latitude=" + CONFIG.LAT + "&longitude=" + CONFIG.LON +
+    "&current=temperature_2m,weather_code,is_day" +
+    "&hourly=temperature_2m,weather_code,precipitation_probability,is_day" +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+    "&forecast_days=7&timezone=Europe%2FLondon";
+  return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+    var cur = wx(d.current.weather_code, !d.current.is_day);
+    $("now").innerHTML = cur.svg + '<div class="t">' + Math.round(d.current.temperature_2m) + '°</div>' +
+      '<div class="d"><b>' + cur.text + '</b><br>H ' + Math.round(d.daily.temperature_2m_max[0]) + '° · L ' +
+      Math.round(d.daily.temperature_2m_min[0]) + '° · ' + (d.daily.precipitation_probability_max[0] || 0) + '% Rain</div>';
+
+    // Next 5 hours, starting from the next whole hour
+    var nowMs = Date.now(), hrs = [], i;
+    for (i = 0; i < d.hourly.time.length && hrs.length < 5; i++) {
+      var t = new Date(d.hourly.time[i]);
+      if (t.getTime() > nowMs - 1800000) hrs.push(i);   // from the current half hour onwards
     }
-    const rows = list.map(({ meta, event }) =>
-      '<div class="event-line"><span class="dot" style="background:' + meta.color + '"></span>' +
-      '<span class="time">' + eventTimeLabel(event) + '</span>' +
-      '<span class="title">' + event.summary + '</span></div>'
-    ).join('');
-    return label + '<div class="day-block">' + rows + '</div>';
-  }).join('');
+    var hourHtml = hrs.map(function (i) {
+      var w = wx(d.hourly.weather_code[i], !d.hourly.is_day[i]);
+      return '<div class="hr"><small>' + d.hourly.time[i].slice(11, 16) + '</small>' + w.svg +
+        '<b>' + Math.round(d.hourly.temperature_2m[i]) + '°</b><em>' + (d.hourly.precipitation_probability[i] || 0) + '%</em></div>';
+    }).join("");
 
-  const exerciseEl = document.getElementById('exercise');
-  exerciseEl.innerHTML = Object.entries(EXERCISE_META).map(([key, meta]) => {
-    const events = (data[key] || []).filter((ev) => localDateKey(new Date(ev.start)) === todayKey);
-    const plan = events.length
-      ? events.map((e) => eventTimeLabel(e) + ' · ' + e.summary).join('<br>')
-      : '<span class="faint">Nothing planned for today — rest day</span>';
-    return '<div class="exercise-row"><span class="dot" style="background:' + meta.color + '"></span>' +
-      '<div><div class="exercise-name">' + meta.name + '</div><div class="exercise-plan">' + plan + '</div></div></div>';
-  }).join('');
+    // Next 5 days (from tomorrow); bars on a shared scale
+    var lo = Math.min.apply(null, d.daily.temperature_2m_min.slice(1, 6)),
+        hi = Math.max.apply(null, d.daily.temperature_2m_max.slice(1, 6)), span = Math.max(1, hi - lo);
+    var dayHtml = "";
+    for (i = 1; i <= 5 && i < d.daily.time.length; i++) {
+      var mn = d.daily.temperature_2m_min[i], mx = d.daily.temperature_2m_max[i];
+      dayHtml += '<div class="dy"><b>' + parseKey(d.daily.time[i]).toLocaleDateString("en-GB", { weekday: "short" }) + '</b>' +
+        wx(d.daily.weather_code[i]).svg +
+        '<div class="rg"><i style="left:' + ((mn - lo) / span * 100) + '%;right:' + ((hi - mx) / span * 100) + '%"></i></div>' +
+        '<div class="hl">' + Math.round(mn) + '° <b>' + Math.round(mx) + '°</b></div></div>';
+    }
+    $("weather").innerHTML = '<h2>Weather<small>Next 5 Hours</small></h2><div class="hrs">' + hourHtml +
+      '</div><div class="days"><h3>Next 5 Days</h3>' + dayHtml + '</div>';
+    setStatus("Weather", true);
+  }).catch(function () { setStatus("Weather", false); });
 }
 
-async function loadWeather() {
-  const el = document.getElementById('weather');
-  try {
-    const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + CONFIG.WEATHER_LAT +
-      '&longitude=' + CONFIG.WEATHER_LON +
-      '&current=temperature_2m,weather_code' +
-      '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
-      '&forecast_days=1&timezone=Europe%2FLondon';
-    const res = await fetch(url);
-    const data = await res.json();
-    const temp = Math.round(data.current.temperature_2m);
-    const desc = weatherDescription(data.current.weather_code);
-    const high = Math.round(data.daily.temperature_2m_max[0]);
-    const low = Math.round(data.daily.temperature_2m_min[0]);
-    const rain = Math.round(data.daily.precipitation_probability_max[0]);
-    el.innerHTML = '<div>' + temp + '°C, ' + desc + '</div>' +
-      '<div class="sub">H:' + high + '° L:' + low + '° · ' + rain + '% chance of rain</div>';
-  } catch (e) {
-    el.innerHTML = '<span class="faint">Weather unavailable</span>';
+/* =====================================================================
+   Calendars (Netlify proxy → Google Calendar)
+   ===================================================================== */
+var calData = null;
+function loadCalendars() {
+  return fetch(CONFIG.CALENDAR_URL).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (d) { calData = d; renderCalendars(); setStatus("Calendars", true); })
+    .catch(function () {
+      setStatus("Calendars", false);
+      if (!calData) {
+        $("agenda").innerHTML = '<h2>Today</h2><div class="empty">Can\'t load the calendars right now. Trying again shortly.</div>';
+        $("training").innerHTML = '<h2>Training Today</h2><div class="empty">Waiting for calendars…</div>';
+      }
+    });
+}
+function eventsFor(day) {
+  var key = dateKey(day), out = [];
+  Object.keys(PEOPLE).forEach(function (k) {
+    (calData[k] || []).forEach(function (ev) {
+      var s = evStart(ev), e = evEnd(ev);
+      var on = dateKey(s) === key;
+      // Multi-day all-day events also show on the days they cover
+      if (!on && ev.allDay && e && s <= day && e > day) on = true;
+      if (on) out.push({ ev: ev, who: PEOPLE[k], s: s, e: e });
+    });
+  });
+  out.sort(function (a, b) {
+    if (!!a.ev.allDay !== !!b.ev.allDay) return a.ev.allDay ? -1 : 1;
+    return a.s - b.s;
+  });
+  return out;
+}
+function evRow(x, cls, label) {
+  var now = new Date(), past = false;
+  if (!x.ev.allDay) past = (x.e || new Date(x.s.getTime() + 3600000)) < now;
+  var time = label || (x.ev.allDay ? "All Day" : hhmm(x.s));
+  return '<div class="ev ' + cls + (past ? " past" : "") + '" style="--c:' + x.who.c + '"><i></i><span class="tm">' +
+    esc(time) + '</span><span class="nm">' + esc(x.ev.summary || "Busy") + '</span></div>';
+}
+function renderCalendars() {
+  if (!calData) return;
+  var today = new Date(), tomorrow = addDays(today, 1);
+  var t = eventsFor(today), tm = eventsFor(tomorrow);
+  var MAX_T = 5, MAX_TM = 4;
+  var html = '<h2>Today<small>' + (t.length ? t.length + (t.length === 1 ? " Event" : " Events") : "") + '</small></h2>';
+  html += t.length ? t.slice(0, MAX_T).map(function (x) { return evRow(x, "big"); }).join("") : '<div class="empty">Nothing scheduled</div>';
+  if (t.length > MAX_T) html += '<div class="more-ev">+' + (t.length - MAX_T) + ' More</div>';
+
+  html += '<h3><span>Tomorrow</span><span>' + tomorrow.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) + '</span></h3>';
+  html += tm.length ? tm.slice(0, MAX_TM).map(function (x) { return evRow(x, "sm"); }).join("") : '<div class="empty">Nothing scheduled</div>';
+  if (tm.length > MAX_TM) html += '<div class="more-ev">+' + (tm.length - MAX_TM) + ' More</div>';
+
+  // Coming Up: first 3 events in the next 2–6 days
+  var later = [];
+  for (var i = 2; i <= 6 && later.length < 3; i++) {
+    var day = addDays(today, i), label = day.toLocaleDateString("en-GB", { weekday: "short", day: "numeric" });
+    eventsFor(day).forEach(function (x) {
+      if (later.length < 3 && dateKey(x.s) === dateKey(day)) later.push(evRow(x, "sm", label));
+    });
   }
+  if (later.length) html += '<h3><span>Coming Up</span></h3>' + later.join("");
+  html += '<div class="legend">' + Object.keys(PEOPLE).map(function (k) {
+    return '<span style="--c:' + PEOPLE[k].c + '">' + PEOPLE[k].name + '</span>';
+  }).join("") + '</div>';
+  $("agenda").innerHTML = html;
+
+  // Training Today
+  var key = dateKey(today);
+  $("training").innerHTML = '<h2>Training Today</h2>' + Object.keys(FITNESS).map(function (k) {
+    var evs = (calData[k] || []).filter(function (ev) { return dateKey(evStart(ev)) === key; });
+    var plan = evs.length ? evs.map(function (ev) {
+      return esc((ev.allDay ? "" : hhmm(evStart(ev)) + " · ") + (ev.summary || "Session"));
+    }).join("<br>") : '<span class="rest">Rest Day</span>';
+    return '<div class="tr" style="--c:' + FITNESS[k].c + '"><i></i><div><small>' + FITNESS[k].name + '</small><span>' + plan + '</span></div></div>';
+  }).join("");
 }
 
-function weatherDescription(code) {
-  const map = {
-    0: 'clear', 1: 'mostly clear', 2: 'partly cloudy', 3: 'overcast',
-    45: 'foggy', 48: 'foggy', 51: 'light drizzle', 53: 'drizzle', 55: 'heavy drizzle',
-    61: 'light rain', 63: 'rain', 65: 'heavy rain', 71: 'light snow', 73: 'snow',
-    75: 'heavy snow', 80: 'showers', 81: 'heavy showers', 82: 'violent showers',
-    95: 'thunderstorm',
+/* =====================================================================
+   Bobby (shared through Firestore so every device sees the same)
+   Document fields: date (YYYY-MM-DD), m1, m2 (time logged or ""), tabs (bool)
+   ===================================================================== */
+var FB_ROOT = "https://firestore.googleapis.com/v1/projects/" + CONFIG.FB_PROJECT + "/databases/(default)/documents";
+var bob = { date: dateKey(new Date()), m1: "", m2: "", tabs: false };
+var bobLoaded = false, prevBob = null, toastTimer;
+
+function bobToday() {
+  // A saved day that isn't today means nothing logged yet today
+  return bob.date === dateKey(new Date()) ? bob : { date: dateKey(new Date()), m1: "", m2: "", tabs: false };
+}
+function drawBobby() {
+  var b = bobToday(), done = [b.m1, b.m2];
+  $("meals").innerHTML = [0, 1].map(function (i) {
+    var on = !!done[i];
+    return '<button class="meal' + (on ? " on" : "") + '" data-i="' + i + '" aria-pressed="' + on + '" aria-label="Meal ' + (i + 1) +
+      (on ? ", given at " + done[i] + ". Tap to clear." : ", not given yet. Tap to log.") + '">' +
+      '<span class="o">' + (on ? TICK : i + 1) + '</span><span class="l"><b>' + (on ? "Fed " + esc(done[i]) : "Not Yet") +
+      '</b>Meal ' + (i + 1) + '</span></button>';
+  }).join("");
+  var n = done.filter(Boolean).length;
+  $("bobsum").textContent = !bobLoaded ? "Loading…" : n === 2 ? "All Done Today" : n + " of 2 Today";
+  var t = $("tabs"), warn = b.m1 && !b.tabs;
+  t.className = "tab" + (b.tabs ? " on" : "") + (warn ? " warn" : "");
+  t.setAttribute("aria-pressed", b.tabs);
+  $("tabsnote").textContent = warn ? "Not Ticked Yet" : "With Meal 1";
+}
+function fromDoc(doc) {
+  var f = (doc && doc.fields) || {};
+  return {
+    date: f.date ? f.date.stringValue : "",
+    m1: f.m1 ? f.m1.stringValue : "",
+    m2: f.m2 ? f.m2.stringValue : "",
+    tabs: f.tabs ? !!f.tabs.booleanValue : false
   };
-  return map[code] || 'mixed conditions';
+}
+function loadBobby() {
+  return fetch(FB_ROOT + CONFIG.BOBBY_DOC + "?key=" + CONFIG.FB_KEY).then(function (r) {
+    if (r.status === 404) return null;           // first ever use
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  }).then(function (doc) {
+    if (doc) bob = fromDoc(doc);
+    bobLoaded = true; drawBobby(); setStatus("Bobby", true);
+  }).catch(function () { bobLoaded = true; drawBobby(); setStatus("Bobby", false); });
+}
+function saveBobby(next, msg) {
+  prevBob = bobToday();
+  bob = next; drawBobby(); toast(msg, true);
+  var body = { fields: {
+    date: { stringValue: next.date }, m1: { stringValue: next.m1 }, m2: { stringValue: next.m2 },
+    tabs: { booleanValue: !!next.tabs }, updated: { timestampValue: new Date().toISOString() }
+  } };
+  $("bob").classList.add("busy");
+  return fetch(FB_ROOT + CONFIG.BOBBY_DOC + "?key=" + CONFIG.FB_KEY, {
+    method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+  }).then(function (r) {
+    if (!r.ok) throw new Error(r.status);
+    setStatus("Bobby", true);
+  }).catch(function () {
+    bob = prevBob; drawBobby(); setStatus("Bobby", false);
+    toast("Couldn't save. Check the Wi-Fi and try again.", false, true);
+  }).then(function () { $("bob").classList.remove("busy"); });
+}
+function copyBob() { var b = bobToday(); return { date: b.date, m1: b.m1, m2: b.m2, tabs: b.tabs }; }
+
+$("meals").addEventListener("click", function (e) {
+  var btn = e.target.closest(".meal"); if (!btn) return;
+  var i = +btn.getAttribute("data-i"), key = i ? "m2" : "m1", next = copyBob();
+  if (next[key]) { next[key] = ""; saveBobby(next, "Meal " + (i + 1) + " Cleared"); }
+  else { next[key] = hhmm(new Date()); saveBobby(next, "Meal " + (i + 1) + " Logged at " + next[key]); }
+});
+$("tabs").addEventListener("click", function () {
+  var next = copyBob(); next.tabs = !next.tabs;
+  saveBobby(next, next.tabs ? "Tablets Ticked" : "Tablets Unticked");
+});
+$("undo").addEventListener("click", function () {
+  $("toast").classList.remove("show");
+  if (prevBob) { var p = prevBob; prevBob = null; saveBobby(p, "Undone"); prevBob = null; $("undo").style.display = "none"; }
+});
+function toast(msg, canUndo, isErr) {
+  $("toastMsg").textContent = msg;
+  $("undo").style.display = canUndo ? "" : "none";
+  $("toast").className = "toast show" + (isErr ? " err" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { $("toast").className = "toast"; }, 5000);
 }
 
-loadBrief();
-loadWeather();
-</script>
+/* =====================================================================
+   Bins
+   ===================================================================== */
+function binSvg(b) {
+  if (b.caddy) return '<svg viewBox="0 0 24 28"><path d="M5 11h14l-1 12a1.5 1.5 0 0 1-1.5 1.4h-9A1.5 1.5 0 0 1 6 23Z" fill="' + b.colour + '"/><path d="M4 9h16v3H4z" fill="#7A7F86"/></svg>';
+  return '<svg viewBox="0 0 24 28"><rect x="3" y="4" width="18" height="3" rx="1" fill="' + b.colour + '"/><path d="M4.5 8h15l-1.4 15.5a1.6 1.6 0 0 1-1.6 1.5H7.5a1.6 1.6 0 0 1-1.6-1.5Z" fill="' + b.colour + '"/><circle cx="8" cy="26" r="1.6" fill="#555"/><circle cx="16" cy="26" r="1.6" fill="#555"/></svg>';
+}
+function binCollections(fromDay, count) {
+  // Build {dateKey: [bins]} for the coming weeks, then apply bank-holiday moves
+  var map = {}, start = addDays(fromDay, -7);
+  BINS.list.forEach(function (b) {
+    var ref = parseKey(b.from), step = b.every * 7;
+    var diff = Math.round((start - ref) / 86400000);
+    var first = addDays(ref, Math.ceil(diff / step) * step);
+    for (var d = first; d < addDays(fromDay, 70); d = addDays(d, step)) {
+      if (b.months && b.months.indexOf(d.getMonth() + 1) < 0) continue;
+      var k = dateKey(d); k = BINS.MOVES[k] || k;
+      (map[k] = map[k] || []).push(b);
+    }
+  });
+  var todayK = dateKey(fromDay);
+  return Object.keys(map).filter(function (k) { return k >= todayK; }).sort().slice(0, count)
+    .map(function (k) { return { key: k, bins: map[k] }; });
+}
+function renderBins() {
+  var today = new Date(), next = binCollections(today, 2);
+  if (!next.length) { $("binsCard").innerHTML = '<h2>Bins</h2><div class="empty">No dates set</div>'; return; }
+  var n = next[0], d = parseKey(n.key);
+  var days = Math.round((d - parseKey(dateKey(today))) / 86400000);
+  var pill = days === 0 ? ["Collection Today", true] : days === 1 ? ["Out Tonight", true] :
+             days === 2 ? ["Out Tomorrow Night", true] : ["In " + days + " Days", false];
+  var html = '<h2>Bins<small>Out the Night Before</small></h2>' +
+    '<div class="bnext"><div class="dt"><b>' + d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) +
+    '</b><span>Next Collection</span></div><span class="pill' + (pill[1] ? " hot" : "") + '">' + pill[0] + '</span></div>' +
+    '<div class="bins">' + n.bins.map(function (b) { return '<div class="bin">' + binSvg(b) + esc(b.name) + '</div>'; }).join("") + '</div>';
+  if (next[1]) {
+    var t = next[1];
+    html += '<div class="bthen"><span style="flex:1">Then <b>' + parseKey(t.key).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) +
+      '</b></span><span class="dots">' + t.bins.map(function (b) { return '<i style="--c:' + b.colour + '"></i>'; }).join("") +
+      '</span><span>' + esc(t.bins.map(function (b) { return b.name.split(" ")[0]; }).join(", ")) + '</span></div>';
+  }
+  $("binsCard").innerHTML = html;
+}
 
+/* =====================================================================
+   Photos (OneDrive folder → rotating card)
+   ===================================================================== */
+var pca = null, msAccount = null, photoList = [], photoIdx = -1, photoLayer = 0, photoTimer = null;
+function photoMsg(html) { var m = $("phmsg"); m.innerHTML = html || ""; m.className = "phmsg" + (html ? "" : " hide"); }
+function msalBase() {
+  // Use the Finances page as redirect URI: it's already registered in Azure
+  return (location.origin + location.pathname).replace(/[^\/]*$/, "") + PHOTOS.SIGNIN_PAGE;
+}
+function initPhotos() {
+  if (!window.msal) { photoMsg("<b>Photos</b>Couldn't load the Microsoft sign-in library."); return; }
+  pca = new msal.PublicClientApplication({
+    auth: { clientId: PHOTOS.CLIENT_ID, authority: PHOTOS.AUTHORITY, redirectUri: msalBase(), navigateToLoginRequestUrl: false },
+    cache: { cacheLocation: "localStorage" }
+  });
+  pca.initialize().then(function () {
+    msAccount = pca.getActiveAccount() || pca.getAllAccounts()[0] || null;
+    if (!msAccount) return needSignIn();
+    loadPhotos();
+  }).catch(function () { photoMsg("<b>Photos</b>Sign-in isn't working on this device."); });
+}
+function needSignIn() {
+  photoMsg('<b>Photos</b>Sign in to Microsoft on the Finances page once, then come back.<a href="' + PHOTOS.SIGNIN_PAGE + '">Open Finances</a>');
+}
+function msToken() {
+  return pca.acquireTokenSilent({ scopes: PHOTOS.SCOPES, account: msAccount }).then(function (r) { return r.accessToken; });
+}
+function loadPhotos() {
+  if (!pca || !msAccount) return;
+  var url = "https://graph.microsoft.com/v1.0/me/drive/root:/" + encodeURI(PHOTOS.FOLDER) +
+    ":/children?$top=200&$select=id,name,file,image&$expand=thumbnails($select=large)";
+  msToken().then(function (tok) {
+    return fetch(url, { headers: { Authorization: "Bearer " + tok } });
+  }).then(function (r) {
+    if (r.status === 404) throw { folder: true };
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  }).then(function (d) {
+    photoList = (d.value || []).filter(function (f) {
+      return f.file && /^image\//.test(f.file.mimeType || "") && f.thumbnails && f.thumbnails[0] && f.thumbnails[0].large;
+    }).map(function (f) { return f.thumbnails[0].large.url; });
+    // Shuffle so it isn't always the same order
+    for (var i = photoList.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = photoList[i]; photoList[i] = photoList[j]; photoList[j] = t; }
+    photoIdx = -1;
+    if (!photoList.length) return photoMsg("<b>Photos</b>Add some photos to the OneDrive folder<br>“" + esc(PHOTOS.FOLDER) + "”.");
+    photoMsg(""); nextPhoto();
+    clearInterval(photoTimer); photoTimer = setInterval(nextPhoto, PHOTOS.EVERY_SECONDS * 1000);
+  }).catch(function (e) {
+    if (e && e.folder) return photoMsg("<b>Photos</b>Create a OneDrive folder called<br>“" + esc(PHOTOS.FOLDER) + "” and add photos.");
+    if (e && window.msal && e instanceof msal.InteractionRequiredAuthError) return needSignIn();
+    if (!photoList.length) photoMsg("<b>Photos</b>Can't reach OneDrive right now.");
+  });
+}
+function nextPhoto() {
+  if (!photoList.length) return;
+  photoIdx = (photoIdx + 1) % photoList.length;
+  var next = $("ph" + (1 - photoLayer)), cur = $("ph" + photoLayer);
+  next.onload = function () { next.className = "show"; cur.className = ""; photoLayer = 1 - photoLayer; };
+  next.onerror = function () { loadPhotos(); };   // links expire after a while: fetch fresh ones
+  next.src = photoList[photoIdx];
+}
+
+/* =====================================================================
+   App row and More list
+   ===================================================================== */
+$("dock").innerHTML = DOCK.map(function (a) {
+  return '<a class="app" href="' + a[3] + '" style="--c:' + a[2] + ';--cb:' + hexA(a[2], .55) + ';--cf:' + hexA(a[2], .1) + '">' +
+    '<span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + APPICON[a[1]] + '</svg></span><span>' + esc(a[0]) + '</span></a>';
+}).join("") +
+  '<button class="app more" id="more" style="--c:#9A9FA8;--cb:' + hexA("#9A9FA8", .55) + ';--cf:' + hexA("#9A9FA8", .1) + '" aria-expanded="false" aria-controls="sheet">' +
+  '<span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + APPICON.more + '</svg></span><span>More</span></button>';
+$("list").innerHTML = MORE.map(function (a) {
+  return '<a class="row" href="' + a[3] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + APPICON[a[1]] + '</svg>' + esc(a[0]) + '<small>' + esc(a[2]) + '</small></a>';
+}).join("");
+function sheet(on) {
+  $("sheet").classList.toggle("show", on); $("scrim").classList.toggle("show", on);
+  $("more").setAttribute("aria-expanded", on);
+}
+$("more").addEventListener("click", function () { sheet(!$("sheet").classList.contains("show")); });
+$("scrim").addEventListener("click", function () { sheet(false); });
+$("close").addEventListener("click", function () { sheet(false); });
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") sheet(false); });
+
+/* =====================================================================
+   Start and keep fresh
+   ===================================================================== */
+function refreshAll() { loadWeather(); loadCalendars(); loadBobby(); renderBins(); }
+$("sync").addEventListener("click", refreshAll);
+
+tick(); drawBobby(); refreshAll(); initPhotos();
+setInterval(loadPhotos, 60 * 60000);            // thumbnail links expire, so refresh the list hourly
+setInterval(tick, 10000);
+setInterval(loadWeather, CONFIG.WEATHER_EVERY * 60000);
+setInterval(loadCalendars, CONFIG.CAL_EVERY * 60000);
+setInterval(loadBobby, CONFIG.BOBBY_EVERY * 60000);
+setInterval(renderCalendars, 60000);                 // fade past events
+// Catch up straight away when the screen wakes or Wi-Fi returns
+document.addEventListener("visibilitychange", function () { if (!document.hidden) refreshAll(); });
+window.addEventListener("online", refreshAll);
+// Nightly full reload picks up any new version of this page
+(function scheduleReload() {
+  var now = new Date(), at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), CONFIG.NIGHTLY_RELOAD_HOUR, 0, 0);
+  if (at <= now) at = addDays(at, 1), at.setHours(CONFIG.NIGHTLY_RELOAD_HOUR);
+  setTimeout(function () { location.reload(); }, at - now);
+})();
+})();
+</script>
 </body>
 </html>
