@@ -40,8 +40,9 @@ body{background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,system-ui,sans
 .sync.bad i{background:var(--warn)}.sync.bad{color:var(--warn)}
 
 /* Main grid */
-.main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,3.4fr) minmax(0,3.6fr);gap:14px;min-height:0}
-.col{display:grid;gap:14px;min-height:0;grid-template-rows:auto auto minmax(0,1fr)}
+.main{display:grid;grid-template-columns:minmax(0,4.4fr) minmax(0,3fr) minmax(0,4.6fr);gap:14px;min-height:0}
+.col{display:grid;gap:14px;min-height:0;grid-template-rows:auto minmax(0,1fr)}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);gap:14px;min-height:0}
 .col.mid{grid-template-rows:minmax(0,1fr) auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;min-height:0;overflow:hidden}
 .card h2{font-size:15px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
@@ -58,6 +59,11 @@ body{background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,system-ui,sans
 .ev.past .nm,.ev.past .tm{color:var(--dim)}
 .ev.big .nm{font-size:18px}
 .ev.sm{padding:6px 0}.ev.sm .nm{font-size:14px}.ev.sm i{height:20px}
+.ev.wk .nm em{font-style:normal;color:var(--muted);font-weight:600;margin-right:8px}
+.ev.cont{border-top-color:transparent;padding-top:2px}
+.ag{display:flex;flex-direction:column}
+.ag .list{overflow-y:auto;min-height:0;flex:1;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.ag .list::-webkit-scrollbar{display:none}
 .more-ev{font-size:13px;color:var(--muted);padding:4px 0 0 78px}
 .legend{display:flex;gap:14px;margin-top:10px;font-size:12px;color:var(--muted)}
 .legend span{display:flex;align-items:center;gap:6px}
@@ -108,18 +114,21 @@ body{background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,system-ui,sans
 .tab:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .bob.busy .meals,.bob.busy .tab{opacity:.6;pointer-events:none}
 
-/* Bins */
-.bnext{display:flex;align-items:center;gap:14px}
-.bnext .dt b{display:block;font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
-.bnext .dt span{font-size:13px;color:var(--muted)}
-.pill{margin-left:auto;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--card2);color:var(--muted);white-space:nowrap}
+/* Bins (tall, narrow card) */
+#binsCard{display:flex;flex-direction:column;padding:16px 14px}
+#binsCard h2{margin-bottom:12px}
+.bnext .dt span{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.bnext .dt b{display:block;font-size:20px;font-weight:800;letter-spacing:-.01em;line-height:1.15;margin-top:2px}
+.pill{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--card2);color:var(--muted);white-space:nowrap}
 .pill.hot{background:#3a2a0a;color:var(--warn)}
-.bins{display:flex;gap:8px;margin:10px 0 8px;flex-wrap:wrap}
-.bin{flex:1 1 40%;display:flex;align-items:center;gap:6px;background:var(--card2);border-radius:10px;padding:5px 8px;font-size:13px;font-weight:600}
-.bin svg{width:18px;height:21px;flex:none}
-.bthen{display:flex;align-items:center;gap:8px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
-.bthen b{color:var(--ink)}
-.dots{display:flex;gap:5px}.dots i{width:12px;height:12px;border-radius:4px;background:var(--c)}
+.bins{display:grid;gap:8px;margin:12px 0}
+.bin{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:600}
+.bin svg{width:20px;height:24px;flex:none}
+.bthen{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);font-weight:600}
+.bthen b{display:block;color:var(--ink);font-size:14px;margin:2px 0 6px}
+.bthen ul{list-style:none;display:grid;gap:4px}
+.bthen li{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.bthen li i{width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}
 
 /* Photos */
 .photos{position:relative;padding:0;min-height:150px;background:#08090a}
@@ -195,8 +204,10 @@ body{background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,system-ui,sans
         <div class="meals" id="meals"></div>
         <button class="tab" id="tabs" aria-pressed="false"><span class="bx"><svg viewBox="0 0 24 24" fill="none" stroke="#06140c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>Tablets Given<small id="tabsnote">With Meal 1</small></button>
       </div>
+      <div class="duo">
       <div class="card" id="binsCard"><h2>Bins</h2></div>
       <div class="card photos" id="photos"><img id="ph0" alt=""><img id="ph1" alt=""><div class="phmsg" id="phmsg">Loading Photos…</div></div>
+      </div>
     </div>
   </section>
 
@@ -249,7 +260,7 @@ var BINS = {
    Finances page. Sign in there once on each device and the hub picks it up. */
 var PHOTOS = {
   FOLDER: "Pictures/Home Hub",
-  EVERY_SECONDS: 30,
+  EVERY_SECONDS: 300,           // change photo every 5 minutes
   CLIENT_ID: "4224ec7d-8604-4ecb-99d0-f8c88e7723d6",
   AUTHORITY: "https://login.microsoftonline.com/consumers",
   SCOPES: ["Files.Read"],
@@ -463,8 +474,9 @@ function renderCalendars() {
   if (!calData) return;
   var today = new Date(), tomorrow = addDays(today, 1);
   var t = eventsFor(today), tm = eventsFor(tomorrow);
-  var MAX_T = 5, MAX_TM = 4;
-  var html = '<h2>Today<small>' + (t.length ? t.length + (t.length === 1 ? " Event" : " Events") : "") + '</small></h2>';
+  var MAX_T = 5, MAX_TM = 5;
+  var head = '<h2>Today<small>' + (t.length ? t.length + (t.length === 1 ? " Event" : " Events") : "") + '</small></h2>';
+  var html = '';
   html += t.length ? t.slice(0, MAX_T).map(function (x) { return evRow(x, "big"); }).join("") : '<div class="empty">Nothing scheduled</div>';
   if (t.length > MAX_T) html += '<div class="more-ev">+' + (t.length - MAX_T) + ' More</div>';
 
@@ -472,15 +484,18 @@ function renderCalendars() {
   html += tm.length ? tm.slice(0, MAX_TM).map(function (x) { return evRow(x, "sm"); }).join("") : '<div class="empty">Nothing scheduled</div>';
   if (tm.length > MAX_TM) html += '<div class="more-ev">+' + (tm.length - MAX_TM) + ' More</div>';
 
-  // Coming Up: first 3 events in the next 2–6 days
-  var later = [];
-  for (var i = 2; i <= 6 && later.length < 3; i++) {
+  // Rest of the week: every event from day 2 to day 7, day label on the first row of each day
+  var week = "";
+  for (var i = 2; i <= 7; i++) {
     var day = addDays(today, i), label = day.toLocaleDateString("en-GB", { weekday: "short", day: "numeric" });
-    eventsFor(day).forEach(function (x) {
-      if (later.length < 3 && dateKey(x.s) === dateKey(day)) later.push(evRow(x, "sm", label));
+    eventsFor(day).forEach(function (x, n) {
+      var tm = x.ev.allDay ? "" : '<em>' + hhmm(x.s) + '</em>';
+      week += '<div class="ev sm wk' + (n ? " cont" : "") + '" style="--c:' + x.who.c + '"><i></i><span class="tm">' +
+        (n ? "" : esc(label)) + '</span><span class="nm">' + tm + esc(x.ev.summary || "Busy") + '</span></div>';
     });
   }
-  if (later.length) html += '<h3><span>Coming Up</span></h3>' + later.join("");
+  html += '<h3><span>Rest of the Week</span></h3>' + (week || '<div class="empty">Nothing else this week</div>');
+  html = head + '<div class="list">' + html + '</div>';
   html += '<div class="legend">' + Object.keys(PEOPLE).map(function (k) {
     return '<span style="--c:' + PEOPLE[k].c + '">' + PEOPLE[k].name + '</span>';
   }).join("") + '</div>';
@@ -617,15 +632,15 @@ function renderBins() {
   var days = Math.round((d - parseKey(dateKey(today))) / 86400000);
   var pill = days === 0 ? ["Collection Today", true] : days === 1 ? ["Out Tonight", true] :
              days === 2 ? ["Out Tomorrow Night", true] : ["In " + days + " Days", false];
-  var html = '<h2>Bins<small>Out the Night Before</small></h2>' +
-    '<div class="bnext"><div class="dt"><b>' + d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) +
-    '</b><span>Next Collection</span></div><span class="pill' + (pill[1] ? " hot" : "") + '">' + pill[0] + '</span></div>' +
+  function when(k) { return parseKey(k).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }); }
+  var html = '<h2>Bins</h2>' +
+    '<div class="bnext"><div class="dt"><span>Next Collection</span><b>' + when(n.key) + '</b></div>' +
+    '<span class="pill' + (pill[1] ? " hot" : "") + '">' + pill[0] + '</span></div>' +
     '<div class="bins">' + n.bins.map(function (b) { return '<div class="bin">' + binSvg(b) + esc(b.name) + '</div>'; }).join("") + '</div>';
   if (next[1]) {
-    var t = next[1];
-    html += '<div class="bthen"><span style="flex:1">Then <b>' + parseKey(t.key).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) +
-      '</b></span><span class="dots">' + t.bins.map(function (b) { return '<i style="--c:' + b.colour + '"></i>'; }).join("") +
-      '</span><span>' + esc(t.bins.map(function (b) { return b.name.split(" ")[0]; }).join(", ")) + '</span></div>';
+    html += '<div class="bthen">Then<b>' + when(next[1].key) + '</b><ul>' + next[1].bins.map(function (b) {
+      return '<li><i style="--c:' + b.colour + '"></i>' + esc(b.name) + '</li>';
+    }).join("") + '</ul></div>';
   }
   $("binsCard").innerHTML = html;
 }
