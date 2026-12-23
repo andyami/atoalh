@@ -254,6 +254,8 @@ const FILE_NAMES = ['Finances (Revamp).xlsx', 'Finances.xlsx'];  // first one fo
 const GRAPH      = 'https://graph.microsoft.com/v1.0';
 const LS_FILE_ID = 'atoalh.finances.fileId';
 const LS_PATH    = 'atoalh.finances.filePath';
+// Where the workbook normally lives in OneDrive. Tried before searching, because OneDrive search can miss or lag behind renamed files.
+const KNOWN_PATHS = ['/Documents/Life/Finances/Finances.xlsx'];
 /* House move progress: change these two dates when they firm up */
 const HOUSE_FROM = new Date(2026, 10, 26, 12);   // 26 Nov 2026
 const HOUSE_TO   = new Date(2027, 3, 30, 12);    // 30 Apr 2027 (expected completion)
@@ -749,6 +751,7 @@ async function candidates(tk){
   if (id){ try { add(await graph(`/me/drive/items/${encodeURIComponent(id)}`, tk)); } catch (e){ if (e.status !== 404) throw e; localStorage.removeItem(LS_FILE_ID); } }
   const saved = cleanPath(localStorage.getItem(LS_PATH));
   if (saved){ try { add(await graph(`/me/drive/root:${encodeURI(saved)}`, tk)); } catch (e){ if (e.status !== 404) throw e; } }
+  for (const p of KNOWN_PATHS){ try { add(await graph(`/me/drive/root:${encodeURI(p)}`, tk)); } catch (e){ if (e.status !== 404) throw e; } }
   for (const name of FILE_NAMES){
     const s = await graph(`/me/drive/root/search(q='${encodeURIComponent(name.replace(/\.xlsx$/, '').replace(/[()]/g, ' '))}')?$select=id,name,lastModifiedDateTime&$top=50`, tk);
     const hits = (s.value || []).filter(f => (f.name || '').toLowerCase() === name.toLowerCase()).sort((a, b) => new Date(b.lastModifiedDateTime) - new Date(a.lastModifiedDateTime));
