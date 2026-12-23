@@ -141,12 +141,12 @@ body{background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,system-ui,sans
 
 /* App row */
 .dock{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
-.app{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-decoration:none;color:var(--ink);font:inherit;cursor:pointer;min-height:64px;transition:transform .12s,border-color .2s}
+.app{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-decoration:none;color:var(--ink);font:inherit;cursor:pointer;min-height:64px;transition:transform .12s,border-color .2s}
 .app:active{transform:scale(.97)}
 .app:hover{border-color:var(--cb)}
-.app .ic{width:40px;height:40px;flex:none;border-radius:11px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--cb);background:var(--cf)}
-.app .ic svg{width:22px;height:22px;fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.app span{font-size:14.5px;font-weight:700;line-height:1.2}
+.app .ic{width:46px;height:46px;flex:none;border-radius:13px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--cb);background:var(--cf)}
+.app .ic svg{width:26px;height:26px;fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.app > span:not(.ic){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}   /* names kept for screen readers only */
 .app:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .app.more[aria-expanded=true]{border-color:var(--muted)}
 
@@ -281,7 +281,7 @@ var FITNESS = {
 var DOCK = [
   ["Spending",    "people", "#A36BF9", "home/finance-jnt/index.html"],
   ["Finances",    "chart",  "#4A9EFF", "home/bills/index.html"],
-  ["FH Finances", "house",  "#6582FC", "home/house-calculator/index.html"],
+  ["FH Finances", "pound",  "#6582FC", "home/house-calculator/index.html"],
   ["Recipes",     "chef",   "#C8A97A", "home/recipe-database/index.html"],
   ["First Home",  "house",  "#FF6B5C", "home/first-home/index.html"],
   ["ATO Hub",     "pulse",  "#E6B800", "ato-life/hub/index.html"]
@@ -359,6 +359,7 @@ var APPICON = {
   bag: '<path d="M4 7h16l-1.3 11.4a2 2 0 0 1-2 1.6H7.3a2 2 0 0 1-2-1.6Z"/><path d="M8.5 9.5V6a3.5 3.5 0 0 1 7 0v3.5"/>',
   pulse: '<path d="M2.5 12.5h4l2.5-6 5 11.5 2.6-5.5h4.9"/>',
   dumb: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
+  pound: '<circle cx="12" cy="12" r="9"/><path d="M14.8 8.6a2.6 2.6 0 0 0-5 1v6.2M8.3 12.4h5M8.3 15.8h7.4"/>',
   more: '<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/>'
 };
 var TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="#1a0c03" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
@@ -711,10 +712,10 @@ function nextPhoto() {
    App row and More list
    ===================================================================== */
 $("dock").innerHTML = DOCK.map(function (a) {
-  return '<a class="app" href="' + a[3] + '" style="--c:' + a[2] + ';--cb:' + hexA(a[2], .55) + ';--cf:' + hexA(a[2], .1) + '">' +
+  return '<a class="app" href="' + a[3] + '" title="' + esc(a[0]) + '" aria-label="' + esc(a[0]) + '" style="--c:' + a[2] + ';--cb:' + hexA(a[2], .55) + ';--cf:' + hexA(a[2], .1) + '">' +
     '<span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + APPICON[a[1]] + '</svg></span><span>' + esc(a[0]) + '</span></a>';
 }).join("") +
-  '<button class="app more" id="more" style="--c:#9A9FA8;--cb:' + hexA("#9A9FA8", .55) + ';--cf:' + hexA("#9A9FA8", .1) + '" aria-expanded="false" aria-controls="sheet">' +
+  '<button class="app more" id="more" title="More" aria-label="More" style="--c:#9A9FA8;--cb:' + hexA("#9A9FA8", .55) + ';--cf:' + hexA("#9A9FA8", .1) + '" aria-expanded="false" aria-controls="sheet">' +
   '<span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + APPICON.more + '</svg></span><span>More</span></button>';
 $("list").innerHTML = MORE.map(function (a) {
   return '<a class="row" href="' + a[3] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + APPICON[a[1]] + '</svg>' + esc(a[0]) + '<small>' + esc(a[2]) + '</small></a>';
