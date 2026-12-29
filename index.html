@@ -44,6 +44,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,system-ui,sans
 .col{display:grid;gap:14px;min-height:0;grid-template-rows:auto minmax(0,1fr)}
 .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);gap:14px;min-height:0}
 .col.mid{grid-template-rows:minmax(0,1fr) auto}
+.col.left{grid-template-rows:minmax(0,7fr) minmax(0,3fr)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;min-height:0;overflow:hidden}
 .card h2{font-size:15px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
 .card h2 small{font-size:13px;font-weight:500;color:var(--muted)}
@@ -68,6 +69,19 @@ body{background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,system-ui,sans
 .legend{display:flex;gap:14px;margin-top:10px;font-size:12px;color:var(--muted)}
 .legend span{display:flex;align-items:center;gap:6px}
 .legend span:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+
+/* Reminders */
+.rem{display:flex;flex-direction:column}
+.rem h2{margin-bottom:6px}
+.rem .list{overflow-y:auto;min-height:0;flex:1;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.rem .list::-webkit-scrollbar{display:none}
+.rm{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;border-top:1px solid var(--line)}
+.rm:first-child{border-top:0}
+.rm i{width:14px;height:14px;border-radius:50%;border:2px solid var(--jnt)}
+.rm span{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm small{font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.rm small.over{color:#E5534B}.rm small.today{color:var(--warn)}
+.rem h2 small.old{color:var(--warn)}
 
 /* Weather */
 .hrs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center}
@@ -191,7 +205,10 @@ body{background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,system-ui,sans
   </header>
 
   <section class="main">
-    <div class="card ag" id="agenda"><h2>Today</h2><div class="empty">Loading Calendars…</div></div>
+    <div class="col left">
+      <div class="card ag" id="agenda"><h2>Today</h2><div class="empty">Loading Calendars…</div></div>
+      <div class="card rem" id="reminders"><h2>Reminders</h2><div class="empty">Loading…</div></div>
+    </div>
 
     <div class="col mid">
       <div class="card" id="weather"><h2>Weather</h2><div class="empty">Loading…</div></div>
@@ -234,6 +251,8 @@ var CONFIG = {
   FB_KEY: "AIzaSyDIB_ztBaofZYfhfV5OdvFFT81JxSpVTdI",
   BOBBY_DOC: "/config/bobby",
   // Refresh timers (minutes)
+  REMINDERS_LIST: "Life",                 // Apple Reminders list to show (name, any case)
+  REMINDERS_EVERY: 5,
   CAL_EVERY: 10, WEATHER_EVERY: 15, BOBBY_EVERY: 0.5,
   // Full reload once a night so the tablet picks up new versions of this page
   NIGHTLY_RELOAD_HOUR: 3
@@ -386,6 +405,75 @@ function setStatus(part, ok) {
   var bad = Object.keys(failures);
   $("sync").className = "sync" + (bad.length ? " bad" : "");
   $("syncTxt").textContent = bad.length ? "Can't Reach " + bad.join(", ") : "Updated " + hhmm(new Date());
+}
+
+/* =====================================================================
+   Reminders (the ATO Hub's "hub reminders" iPhone Shortcut posts every open
+   reminder to the sync Worker; we read the same copy). The Worker address and
+   key are never in this public file: they come from the ATO Hub's sync
+   settings in this browser (localStorage "atoHub_sync", same site).
+   ===================================================================== */
+var remData = null;
+try { remData = JSON.parse(localStorage.getItem("homeHub_rem") || "null"); } catch (e) {}
+function remCfg() {
+  try { var c = JSON.parse(localStorage.getItem("atoHub_sync") || "null"); return c && c.url && c.token ? c : null; }
+  catch (e) { return null; }
+}
+function remWhen(due) {
+  if (!due) return null;
+  var t = /^\d{4}-\d{2}-\d{2}$/.test(due) ? parseKey(due) : new Date(Date.parse(String(due).replace(/(\.\d{3})\d+/, "$1")));
+  if (isNaN(t)) return null;
+  return { t: t, day: dateKey(t), time: (t.getHours() || t.getMinutes()) ? hhmm(t) : "" };
+}
+var DAYS3 = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MON3 = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function renderReminders() {
+  var el = $("reminders"), cfg = remCfg();
+  if (!cfg) {
+    el.innerHTML = '<h2>Reminders</h2><div class="empty">To show the ' + esc(CONFIG.REMINDERS_LIST) +
+      ' list here, open the ATO Hub on this device once and connect Sync in its settings.</div>';
+    return;
+  }
+  if (!remData) { el.innerHTML = '<h2>Reminders</h2><div class="empty">Loading…</div>'; return; }
+  var want = CONFIG.REMINDERS_LIST.toLowerCase(), lists = remData.lists || [];
+  var list = lists.filter(function (l) { return l.name.toLowerCase() === want; })[0] ||
+             lists.filter(function (l) { return l.name.toLowerCase().indexOf(want) > -1; })[0];
+  var head = '<h2>' + esc(list ? list.name : CONFIG.REMINDERS_LIST) + '<small>';
+  if (!list) {
+    el.innerHTML = head + '</small></h2><div class="empty">' + (remData.updatedAt ?
+      'No open reminders in this list (or the Shortcut doesn\'t send it).' : 'Waiting for the Shortcut to run on the iPhone.') + '</div>';
+    return;
+  }
+  var now = new Date(), today = dateKey(now), tmr = dateKey(addDays(now, 1));
+  var items = list.items.map(function (it) { return { title: it.title, w: remWhen(it.due) }; });
+  items.sort(function (a, b) { return a.w && b.w ? a.w.t - b.w.t : a.w ? -1 : b.w ? 1 : 0; });
+  var rows = items.map(function (it) {
+    var w = it.w, due = "", cls = "";
+    if (w) {
+      var over = w.day < today || (w.day === today && w.time && w.t < now);
+      var d = w.day === today ? "Today" : w.day === tmr ? "Tomorrow" : DAYS3[w.t.getDay()] + " " + w.t.getDate() + " " + MON3[w.t.getMonth()];
+      due = (over && w.day !== today ? "Overdue · " : "") + d + (w.time ? " " + w.time : "");
+      cls = over ? "over" : w.day === today ? "today" : "";
+    }
+    return '<div class="rm"><i></i><span>' + esc(it.title) + '</span><small class="' + cls + '">' + esc(due) + '</small></div>';
+  }).join("");
+  var age = remData.updatedAt ? (now - new Date(remData.updatedAt)) / 3600000 : 99;
+  var upd = remData.updatedAt ? new Date(remData.updatedAt) : null;
+  var when = upd ? (dateKey(upd) === today ? hhmm(upd) : DAYS3[upd.getDay()] + " " + hhmm(upd)) : "";
+  el.innerHTML = head.replace("<small>", '<small' + (age > 12 ? ' class="old" title="The iPhone Shortcut hasn\'t sent reminders for over 12 hours"' : '') + '>') +
+    items.length + " To Do" + (when ? " · Synced " + when : "") + '</small></h2>' +
+    '<div class="list">' + (rows || '<div class="empty">All done.</div>') + '</div>';
+}
+function loadReminders() {
+  var cfg = remCfg();
+  if (!cfg) { renderReminders(); return; }
+  fetch(cfg.url.replace(/\/+$/, "") + "/reminders", { cache: "no-store", headers: { "Authorization": "Bearer " + cfg.token } })
+    .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+    .then(function (j) {
+      remData = j; setStatus("Reminders", true);
+      try { localStorage.setItem("homeHub_rem", JSON.stringify(j)); } catch (e) {}
+      renderReminders();
+    })
+    .catch(function () { setStatus("Reminders", false); renderReminders(); });
 }
 
 /* =====================================================================
@@ -732,7 +820,7 @@ document.addEventListener("keydown", function (e) { if (e.key === "Escape") shee
 /* =====================================================================
    Start and keep fresh
    ===================================================================== */
-function refreshAll() { loadWeather(); loadCalendars(); loadBobby(); renderBins(); }
+function refreshAll() { loadWeather(); loadCalendars(); loadBobby(); renderBins(); loadReminders(); }
 $("sync").addEventListener("click", refreshAll);
 
 tick(); drawBobby(); refreshAll(); initPhotos();
@@ -741,6 +829,7 @@ setInterval(tick, 10000);
 setInterval(loadWeather, CONFIG.WEATHER_EVERY * 60000);
 setInterval(loadCalendars, CONFIG.CAL_EVERY * 60000);
 setInterval(loadBobby, CONFIG.BOBBY_EVERY * 60000);
+setInterval(loadReminders, CONFIG.REMINDERS_EVERY * 60000);
 setInterval(renderCalendars, 60000);                 // fade past events
 // Catch up straight away when the screen wakes or Wi-Fi returns
 document.addEventListener("visibilitychange", function () { if (!document.hidden) refreshAll(); });

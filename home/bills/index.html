@@ -322,7 +322,31 @@ function guessGroup(n){
   if (/pet|vet|dog|bobby|butternut|lv\b/.test(s)) return 'Bobby';
   return 'Other';
 }
+/* Workbook v2: panels side by side instead of one long list, so it is read by cell address */
+const isV2 = ws => /^Type Here/.test(str(ws.B3?.v));
+function parseMonthV2(ws, id, reg){
+  const v = a => ws[a] ? ws[a].v : null, num = a => typeof v(a) === 'number' ? v(a) : 0;
+  const start = xlDate(v('C2')) || tabStart(id); if (!start) return null;
+  const end = xlDate(v('D2')) || addDays(new Date(start.getFullYear(), start.getMonth() + 1, start.getDate(), 12), -1);
+  const items = [], add = o => items.push(Object.assign({o:'JNT', w:'JNT', g:'', d:null, due:start, plan:o.a, over:false, from:'NAT-J', to:'', paid:false, note:'', gets:null}, o));
+  const dueOf = day => { const n = parseInt(day, 10); if (!n) return start; const d = new Date(start.getFullYear(), start.getMonth() + (n >= start.getDate() ? 0 : 1), n, 12); return d > end ? end : d; };
+  for (let r = 6; r <= 37; r++){
+    const n = str(v('M' + r)); if (!n || typeof v('Q' + r) !== 'number') continue;
+    const type = str(v('AA' + r)) || 'Bill', o = str(v('N' + r)) || 'JNT', day = str(v('O' + r)), a = num('Q' + r), from = str(v('P' + r));
+    const rg = reg.get(norm(n)) || reg.get(norm(n.replace(/ \([^()]*\)$/, ''))), g = type === 'Savings Loan' ? 'Savings Loans' : rg ? rg.group : guessGroup(n);
+    const base = typeof v('AC' + r) === 'number' ? v('AC' + r) : a;
+    add({type, n, o, g, a, plan:base, over:base !== a, from, to:str(v('AB' + r)), d:parseInt(day, 10) || null, due:xlDate(v('AD' + r)) || dueOf(day), note:str(v('S' + r)),
+         w:type === 'Savings Loan' ? 'LOAN' : g === 'Bobby' || /bobby/i.test(from) ? 'BOBBY' : o === 'ATO' || o === 'ALH' ? o : 'JNT'});
+  }
+  for (let r = 23; r <= 28; r++) if (str(v('B' + r)) || num('C' + r)) add({type:'One-Off Bill', n:str(v('B' + r)) || 'One-Off Bill', g:'One-Off', a:num('C' + r), d:parseInt(str(v('D' + r)), 10) || null, due:dueOf(str(v('D' + r)))});
+  for (let r = 6; r <= 11; r++){ const n = str(v('F' + r)); if (n) add({type:'Pot', n, a:num('G' + r), ...(n === 'Office' ? {o:'ATO', w:'ATO', from:'NAT-P ATO'} : {})}); }
+  for (let r = 15; r <= 26; r++){ const n = str(v('F' + r)); if (n) add({type:'Savings', n, a:num('G' + r), to:'NAT-SAV', gets:str(v('H' + r)) === '✓', share:num('I' + r), balAfter:num('K' + r)}); }
+  add({type:'Overflow', n:'Overflow', a:num('W12')});
+  add({type:'Spends', n:'ATO Spends', o:'ATO', w:'ATO', a:num('C9')}); add({type:'Spends', n:'ALH Spends', o:'ALH', w:'ALH', a:num('C9') - num('C10')}); add({type:'Spends', n:'Beauty', o:'ALH', w:'ALH', a:num('C10')});
+  return {id, start, end, pay:{ATO:num('C5'), ALH:num('C6')}, items};
+}
 function parseMonth(ws, id, reg){
+  if (isV2(ws)) return parseMonthV2(ws, id, reg);
   const g = grid(ws);
   const start = xlDate(g[1]?.[1]) || tabStart(id);
   if (!start) return null;
@@ -332,7 +356,7 @@ function parseMonth(ws, id, reg){
   if (hr < 0) return null;
   const H = g[hr].map(str), ci = n => H.indexOf(n);
   const cTo = ci('To'), cOv = H.indexOf('Override £') >= 0 ? H.indexOf('Override £') : cTo + 2;
-  const cPaid = ci('Paid'), cNotes = ci('Notes'), cAmt = cOv + 1, cPlan = cTo + 1;
+  const cPaid = ci('Paid'), cNotes = ci('Notes'), cGets = ci('Gets Overflow'), cAmt = cOv + 1, cPlan = cTo + 1;
   const items = [];
   for (const r of g.slice(hr + 1)){
     if (!r) continue;
@@ -348,7 +372,7 @@ function parseMonth(ws, id, reg){
     const w = type === 'Savings Loan' ? 'LOAN' : (group === 'Bobby' || /bobby/i.test(str(r[4])) ? 'BOBBY' : (owner === 'ATO' || owner === 'ALH' ? owner : 'JNT'));
     const plan = typeof r[cPlan] === 'number' ? r[cPlan] : amt;
     items.push({type, n:name, o:owner, w, g:group, d:dayN || null, due, a:amt, plan, over:r[cOv] !== null && r[cOv] !== '' && r[cOv] !== undefined,
-                from:str(r[4]), to:str(r[cTo]), paid:str(r[cPaid]) === '✓', note:cNotes >= 0 ? str(r[cNotes]) : ''});
+                from:str(r[4]), to:str(r[cTo]), paid:str(r[cPaid]) === '✓', note:cNotes >= 0 ? str(r[cNotes]) : '', gets:cGets >= 0 ? str(r[cGets]) === '✓' : null});
   }
   return {id, start, end, pay, items};
 }
@@ -357,11 +381,11 @@ function readSavingsPots(wb){
   const ws = wb.Sheets['Savings Pots']; if (!ws) return [];
   const g = grid(ws), hr = g.findIndex(r => r && str(r[0]) === 'Pot');
   if (hr < 0) return [];
-  const H = g[hr].map(str), cT = H.findIndex(h => /^Target/.test(h)), cB = H.findIndex(h => /^Balance/.test(h)), cN = H.indexOf('Notes'), cG = H.indexOf('Gets Overflow');
+  const H = g[hr].map(str), cT = H.findIndex(h => /^Target/.test(h)), cB = H.findIndex(h => /^Balance/.test(h)), cN = H.indexOf('Notes'), cG = H.indexOf('Gets Overflow'), cS = H.findIndex(h => /^Starting Balance/.test(h));
   const out = [];
   for (const r of g.slice(hr + 1)){
-    if (!r || !str(r[0])) break;
-    out.push({n:str(r[0]), tgt:typeof r[cT] === 'number' && r[cT] > 0 ? r[cT] : null, bal:+r[cB] || 0, note:cN >= 0 ? str(r[cN]) : '', gets:cG >= 0 ? str(r[cG]) === '✓' : true});
+    if (!r || !str(r[0]) || str(r[0]) === 'Total') break;
+    out.push({start:cS >= 0 ? +r[cS] || 0 : null, n:str(r[0]), tgt:typeof r[cT] === 'number' && r[cT] > 0 ? r[cT] : null, bal:+r[cB] || 0, note:cN >= 0 ? str(r[cN]) : '', gets:cG >= 0 ? str(r[cG]) === '✓' : true});
   }
   return out;
 }
@@ -407,7 +431,10 @@ function buildModel(wb){
   }
   months.sort((a, b) => a.start - b.start);
   const house = wb.Sheets['House Example'] ? parseMonth(wb.Sheets['House Example'], 'House Example', reg) : null;
-  return {months, house, pots:readSavingsPots(wb), loans:readLoans(wb), hist:readHistory(wb), reg};
+  // v2 works balances out month by month, so use the latest payday reached rather than the day the file was last saved
+  const pots = readSavingsPots(wb), lastM = months.filter(m => m.start <= today()).pop();
+  pots.forEach(p => { if (p.start === null) return; const i = lastM && lastM.items.find(x => x.type === 'Savings' && x.n === p.n); p.bal = i && i.balAfter !== undefined ? i.balAfter : p.start; });
+  return {months, house, pots, loans:readLoans(wb), hist:readHistory(wb), reg};
 }
 
 /* =========================================================================
@@ -466,7 +493,7 @@ function renderKpis(){
     {l:'Already Taken', v:gbp(taken), s:`${pct(taken, totBill)}% of this month's bills, by due date`, bar:[[taken,'#C9CED6'],[toCome,'#26282d']]},
     {l:'Still to Come', v:gbp(toCome), s:`${S.bills.filter(b => !b.paid && b.a > 0).length} bills left this cycle`},
     {l:'Saving This Month', v:gbp(saving), s:`${pct(saving, moneyIn)}% of money in, including Overflow`, hero:1},
-    {l:'Overflow', v:gbp(overflow), s:overflow < 0 ? '<span class="bad">Short: more is going out than coming in</span>' : (sh => sh.pots.length ? `Split equally: ${gbp(sh.each)} each to ${sh.pots.length} pots` : 'No pots ticked to get it')(overflowShare())},
+    {l:'Overflow', v:gbp(overflow), s:overflow < 0 ? '<span class="bad">Short: more is going out than coming in</span>' : esc(overflowText(overflowSplit(m.items)))},
   ];
   $('kpis').innerHTML = k.map(x => { const tot = x.bar ? sum(x.bar, y => y[0]) : 0;
     return `<div class="kpi${x.hero ? ' hero' : ''}"><div class="l">${x.l}</div><div class="v">${x.v}</div><div class="s">${x.s}</div>${x.bar && tot ? `<div class="m">${x.bar.filter(y => y[0] > 0).map(([v, c]) => `<i style="width:${v / tot * 100}%;background:${c}"></i>`).join('')}</div>` : ''}</div>`; }).join('');
@@ -478,10 +505,10 @@ const ICON = {ok:'<svg viewBox="0 0 20 20" fill="none" stroke="#3FB97A" stroke-w
               info:'<svg viewBox="0 0 20 20" fill="none" stroke="#4A9EFF" stroke-width="2.2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 9v5M10 6v.5"/></svg>'};
 function renderHealth(){
   const {overflow, saving, moneyIn, totBill, bills, isHouse} = S;
-  const ok = overflow >= 0, sh = overflowShare();
+  const ok = overflow >= 0, sp = overflowSplit(S.m.items);
   $('hTitle').textContent = !ok ? 'Over Budget This Month' : 'On Track This Month';
   $('hTitle').className = 'big ' + (!ok ? 'bad' : 'ok');
-  $('hText').textContent = ok ? `Everything is covered, and ${gbp(overflow)} is spare. ${sh.pots.length ? `It splits equally across ${sh.pots.length} savings pots, ${gbp(sh.each)} each.` : 'No savings pots are ticked to get it.'}`
+  $('hText').textContent = ok ? `Everything is covered, and ${gbp(overflow)} is spare. ${sp.length ? overflowText(sp) + '.' : ''}`
                               : `The plan is ${gbp(-overflow)} short. Trim a pot or the savings for this month in the sheet.`;
   const loansLeft = sum(MODEL.loans, l => l.left), last = MODEL.loans.flatMap(l => l.plan).sort((a, b) => b.when - a.when)[0];
   const rows = [
@@ -497,10 +524,26 @@ function renderHealth(){
     <div><div style="font-weight:700">House Move ${p}% Complete</div><p>${100 - p}% to go, counted from ${dstr(HOUSE_FROM)} ${HOUSE_FROM.getFullYear()} to an expected completion of ${dstr(HOUSE_TO)} ${HOUSE_TO.getFullYear()}.</p></div>`;
 }
 
-/* Overflow is split equally between the pots ticked "Gets Overflow" that haven't reached their target */
-function overflowShare(){
-  const pots = MODEL.pots.filter(p => p.gets && (!p.tgt || p.bal < p.tgt)), ov = Math.max(S ? S.overflow : 0, 0);
-  return {pots, each:pots.length ? ov / pots.length : 0};
+/* Each month tab ticks which savings pots get its Overflow (older workbooks tick them on Savings Pots instead).
+   Ticked pots share it equally, never past their target; whatever is left over goes to General Savings. */
+function overflowSplit(items){
+  const ov = Math.max(sum(items.filter(i => i.type === 'Overflow')), 0), sav = items.filter(i => i.type === 'Savings');
+  if (ov < 0.005) return [];
+  if (sav.some(i => i.share !== undefined)) return sav.filter(i => i.share > 0.004).map(i => ({n:i.n, v:i.share}));   // v2 has already split it
+  if (!sav.some(i => i.gets !== null)){
+    const p = MODEL.pots.filter(p => p.gets && (!p.tgt || p.bal < p.tgt));
+    return p.map(x => ({n:x.n, v:ov / p.length}));
+  }
+  const on = sav.filter(i => i.gets), out = on.map(i => { const p = MODEL.pots.find(x => x.n === i.n), share = ov / on.length;
+    return {n:i.n, v:p && p.tgt && i.n !== 'General Savings' ? Math.min(share, Math.max(p.tgt - p.bal - i.a, 0)) : share}; });
+  const left = ov - sum(out, x => x.v);
+  if (left > 0.005){ const g = out.find(x => x.n === 'General Savings'); if (g) g.v += left; else out.push({n:'General Savings', v:left}); }
+  return out.filter(x => x.v > 0.004);
+}
+function overflowText(sp){
+  if (!sp.length) return 'Nothing spare this month';
+  if (sp.length === 1) return `All to ${sp[0].n}`;
+  return sp.every(x => Math.abs(x.v - sp[0].v) < 0.01) ? `Split equally: ${gbp(sp[0].v)} each to ${sp.length} pots` : sp.map(x => `${gbp(x.v)} to ${x.n}`).join(', ');
 }
 function flowData(){
   const {bills, pots, sav, ovf, spends} = S, b = bills.filter(x => x.type !== 'Pot Bill' && x.type !== 'Savings Loan');
@@ -510,7 +553,7 @@ function flowData(){
     {k:'Savings Loans', col:'#8E95A3', kids:bills.filter(x => x.type === 'Savings Loan').map(x => [x.n, x.a])},
     {k:'Pots', col:'#6582FC', kids:pots.map(p => [p.n, p.a, POT_COL[p.n]])},
     {k:'Savings', col:'#4A9EFF', kids:sav.map(p => [p.n, p.a, null, 'S:' + p.n])},
-    {k:'Overflow', col:'#7CC4FF', kids:(sh => sh.pots.length ? sh.pots.map(p => [p.n, sh.each, null, 'S:' + p.n]) : [['Unallocated', Math.max(S.overflow, 0)]])(overflowShare())},
+    {k:'Overflow', col:'#7CC4FF', kids:(sp => sp.length ? sp.map(p => [p.n, p.v, null, 'S:' + p.n]) : [['Unallocated', Math.max(S.overflow, 0)]])(overflowSplit(S.m.items))},
     {k:'Spends', col:'#A36BF9', kids:spends.map(p => [p.n, p.a, /^ATO/.test(p.n) ? HEX.ATO : /^ALH/.test(p.n) ? HEX.ALH : POT_COL[p.n]])},
   ];
   F.forEach((f, i) => { if (i !== 3) f.kids = f.kids.filter(k => k[1] > 0); });
@@ -618,13 +661,13 @@ function renderWeeks(){
 function renderPots(){
   // "Right Now": balances from the Savings Pots tab; monthly figure from the month that covers today
   const cur = MODEL.months[pickMonth()], items = cur ? cur.items : [];
-  const ovAmt = Math.max(sum(items.filter(i => i.type === 'Overflow')), 0), elig = MODEL.pots.filter(p => p.gets && (!p.tgt || p.bal < p.tgt));
-  const monthly = n => sum(items.filter(i => i.type === 'Savings' && i.n === n)) + (elig.some(p => p.n === n) ? ovAmt / elig.length : 0);
-  const pots = MODEL.pots.filter(p => p.bal || p.tgt || monthly(p.n) || /^investments/i.test(p.n));
+  const split = overflowSplit(items);
+  const monthly = n => sum(items.filter(i => i.type === 'Savings' && i.n === n)) + sum(split.filter(x => x.n === n), x => x.v);
+  const pots = MODEL.pots.filter(p => p.bal || p.tgt || monthly(p.n) || /^(investments|general savings|ATO savings|ALH savings)/i.test(p.n));
   $('saveTot').textContent = gbp(sum(MODEL.pots, p => p.bal));
   $('saveNote').textContent = 'Total Savings, as last updated in the sheet' + (FILE_META?.modified ? ` (file saved ${dstr(FILE_META.modified)})` : '');
   $('pots').innerHTML = pots.length ? pots.map(p => { const pc = p.tgt ? Math.min(p.bal / p.tgt, 1) : null, r = 26, cc = 2 * Math.PI * r, mo = monthly(p.n);
-    let by = ''; if (p.tgt && p.bal >= p.tgt) by = 'Target reached'; else if (p.tgt && mo > 0){ const n = Math.ceil((p.tgt - p.bal) / mo), d = new Date(cur.start.getFullYear(), cur.start.getMonth() + n - 1, 1); by = `Full by ${MON[d.getMonth()]} ${d.getFullYear()}`; }
+    let by = ''; if (p.tgt && p.bal >= p.tgt) by = 'Target reached'; else if (p.tgt && mo > 0){ const n = Math.ceil((p.tgt - p.bal) / mo), d = new Date(cur.start.getFullYear(), cur.start.getMonth() + n - (p.start === null ? 1 : 0), 1); by = `Full by ${MON[d.getMonth()]} ${d.getFullYear()}`; }
     return `<div class="pot"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" fill="none" stroke="#202226" stroke-width="7"/>${pc ? `<circle cx="32" cy="32" r="${r}" fill="none" stroke="#4A9EFF" stroke-width="7" stroke-linecap="round" stroke-dasharray="${cc * pc} ${cc}" transform="rotate(-90 32 32)"/>` : ''}<text x="32" y="37" text-anchor="middle" fill="#f2f3f5" font-size="13" font-weight="800">${pc != null ? Math.round(pc * 100) + '%' : '—'}</text></svg>
       <div><h3>${esc(p.n)}</h3><div class="bal">${gbp(p.bal)}${p.tgt ? `<span style="color:var(--muted);font-weight:600;font-size:13px"> of ${gbp(p.tgt)}</span>` : ''}</div><p>${mo ? gbp(mo) + ' going in this month' : 'Nothing going in this month'}${by ? ' · ' + by : ''}${p.note ? '<br>' + esc(p.note) : ''}</p></div></div>`; }).join('')
     : '<p class="empty">No pots found on the Savings Pots tab.</p>';
