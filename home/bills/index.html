@@ -322,12 +322,15 @@ function guessGroup(n){
   if (/pet|vet|dog|bobby|butternut|lv\b/.test(s)) return 'Bobby';
   return 'Other';
 }
-/* Workbook v2: panels side by side instead of one long list, so it is read by cell address */
-const isV2 = ws => /^Type Here/.test(str(ws.B3?.v));
+/* Workbook v2: panels side by side instead of one long list, so it is read by cell address.
+   The top two rows were later taken out, so rows are found from the ATO Pay row (5 before, 3 after). */
+const payRow = ws => [3, 5].find(r => str(ws['B' + r]?.v) === 'ATO Pay' && str(ws['F' + r]?.v) === 'Pot');
+const isV2 = ws => payRow(ws) !== undefined;
 function parseMonthV2(ws, id, reg){
-  const v = a => ws[a] ? ws[a].v : null, num = a => typeof v(a) === 'number' ? v(a) : 0;
-  const start = xlDate(v('C2')) || tabStart(id); if (!start) return null;
-  const end = xlDate(v('D2')) || addDays(new Date(start.getFullYear(), start.getMonth() + 1, start.getDate(), 12), -1);
+  const up = 5 - payRow(ws), at = a => a.replace(/\d+$/, r => r - up);   // addresses below are the original ones
+  const v = a => ws[at(a)] ? ws[at(a)].v : null, num = a => typeof v(a) === 'number' ? v(a) : 0;
+  const start = xlDate(v(up ? 'C3' : 'C2')) || tabStart(id); if (!start) return null;
+  const end = xlDate(v(up ? 'D3' : 'D2')) || addDays(new Date(start.getFullYear(), start.getMonth() + 1, start.getDate(), 12), -1);
   const items = [], add = o => items.push(Object.assign({o:'JNT', w:'JNT', g:'', d:null, due:start, plan:o.a, over:false, from:'NAT-J', to:'', paid:false, note:'', gets:null}, o));
   const dueOf = day => { const n = parseInt(day, 10); if (!n) return start; const d = new Date(start.getFullYear(), start.getMonth() + (n >= start.getDate() ? 0 : 1), n, 12); return d > end ? end : d; };
   for (let r = 6; r <= 37; r++){
