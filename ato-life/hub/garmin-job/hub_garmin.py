@@ -221,9 +221,11 @@ def label_from(title):
 def planned_list(cal):
     """Every planned run in the cached calendar, oldest first: [{d, km, mins, label, name}]."""
     out = []
-    for month in (cal.get("months") or {}).values():
+    for key, month in (cal.get("months") or {}).items():
         for it in month.get("calendarItems") or []:
             if not is_planned_run(it) or not it.get("date"):
+                continue
+            if not it["date"].startswith(key):     # a month can include days of its neighbours: count each run once
                 continue
             detail = (cal.get("workouts") or {}).get(str(it.get("workoutId"))) or {}
             metres = first_num(it, "distance", "estimatedDistanceInMeters") or first_num(detail, "estimatedDistanceInMeters")
