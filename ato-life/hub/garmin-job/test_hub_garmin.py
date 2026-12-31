@@ -209,6 +209,15 @@ class PlannedList(unittest.TestCase):
         self.assertEqual(got[0], {"d": "2026-12-09", "km": 7.0, "mins": 42, "label": "easy",
                                   "name": "RTR09 01 | 7km easy | ~42 min"})
 
+    def test_run_in_two_overlapping_months_is_listed_once(self):
+        def run(d, title):
+            return {"itemType": "workout", "sportTypeKey": "running", "date": d, "title": title, "distance": 6000}
+        dec, jan, later = run("2026-12-31", "a"), run("2027-01-02", "b"), run("2027-01-08", "c")
+        cal = {"months": {"2026-12": {"calendarItems": [dec, jan]},
+                          "2027-01": {"calendarItems": [dec, jan, later]}}, "workouts": {}}
+        self.assertEqual([(r["d"], r["name"]) for r in hg.planned_list(cal)],
+                         [("2026-12-31", "a"), ("2027-01-02", "b"), ("2027-01-08", "c")])
+
     def test_written_to_the_garmin_block_only_when_given(self):
         d = db()
         out, _ = hg.apply_garmin(hub(), TODAY, {}, set(), d)
